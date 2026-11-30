@@ -1,5 +1,5 @@
 /* CheckMap — service worker : appli hors ligne et cache des tuiles */
-const SHELL = 'checkmap-shell-v8', TILES = 'checkmap-tiles-v3', MAX_TILES = 800;
+const SHELL = 'checkmap-shell-v9', TILES = 'checkmap-tiles-v3', MAX_TILES = 800;
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './lib/leaflet/leaflet.css', './lib/leaflet/leaflet.js', './lib/leaflet/MarkerCluster.css', './lib/leaflet/leaflet.markercluster.js',
   './lib/maplibre/maplibre-gl.css', './lib/maplibre/maplibre-gl.js', './lib/maplibre/leaflet-maplibre-gl.js',

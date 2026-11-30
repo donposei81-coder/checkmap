@@ -41,7 +41,7 @@ En ligne : https://donposei81-coder.github.io/checkmap/
 - Temps de trajet : itinéraires de la Géoplateforme (`bdtopo-osrm`, réseau BD TOPO). Marche à 5 km/h et vélo à 15 km/h sur l'itinéraire piéton, voiture hors trafic. Zones de marche 5, 10 et 15 min : isochrones de la Géoplateforme (`bdtopo-valhalla`, distance parcourue à 5 km/h).
 - Fréquence des transports : horaires GTFS de transport.data.gouv.fr, pré-calculés en fichiers statiques (`outils/frequences`). Sans fichier de fréquence pour la zone, les lignes viennent d'Overpass.
 - Risques : API Géorisques. Prix : DVF via l'API du Cerema (URL de préproduction `apidf-preprod.cerema.fr`, à surveiller ; DVF ne couvre pas l'Alsace, la Moselle et Mayotte).
-- Fond de carte : OpenFreeMap (usage commercial autorisé, sans clé), plan IGN en secours (Licence Ouverte). Les mentions © restent affichées en bas de la carte.
+- Fond de carte : OpenFreeMap (usage commercial autorisé, sans clé), plan IGN en secours (Licence Ouverte). En bas de la carte, en petit : « © OpenMapTiles · © OpenStreetMap », mentions exigées par leurs licences ; OpenFreeMap est cité dans les crédits du panneau.
 - La Géoplateforme et OpenFreeMap n'ont pas de quota par appli ; la Géoplateforme limite le débit par adresse IP, donc par téléphone.
 
 ## Score sur 100

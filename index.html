@@ -44,6 +44,9 @@ button{cursor:pointer}
 #map{position:fixed;inset:0;background:#bcc5da}
 .leaflet-container{font:inherit}
 .leaflet-top{top:env(safe-area-inset-top)}
+/* Mentions de la carte : petites et discrètes, mais lisibles */
+.leaflet-container .leaflet-control-attribution{font-size:10px;line-height:1.5;padding:0 5px;background:rgba(255,255,255,.6);color:#5d6b78;border-top-left-radius:6px}
+.leaflet-container .leaflet-control-attribution a{color:inherit;text-decoration:none}
 
 /* Panneau légende */
 #panel{position:fixed;z-index:1000;top:14px;left:14px;bottom:14px;width:384px;display:flex;flex-direction:column;background:var(--panel);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden}
@@ -1194,11 +1197,12 @@ if (fromHash.cats) S.active = new Set(fromHash.cats);
 const servedOverHttp = /^https?:$/.test(location.protocol);
 const map = L.map('map', { zoomControl: false, attributionControl: true, maxZoom: 19 }).setView([46.6, 2.4], 6);
 L.control.zoom({ position: 'topright' }).addTo(map);
-map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+map.attributionControl.setPrefix(false);
 // Fond de carte sans clé et utilisable dans une appli commerciale : style maison sur les tuiles vectorielles
 // OpenFreeMap (schéma OpenMapTiles) ; en secours (pas de WebGL, tuiles injoignables), le plan de l'IGN.
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const OFM_ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · ' + OSM_ATTR;
+// Mentions obligatoires des licences : OpenMapTiles et OpenStreetMap (citer OpenFreeMap est facultatif : il est cité dans les crédits du panneau)
+const OFM_ATTR = '© <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · ' + OSM_ATTR;
 const OFM = 'https://tiles.openfreemap.org/';
 const IGN_ATTR = 'Fond © <a href="https://www.ign.fr/">IGN</a> · Géoplateforme';
 const ign = (layer, fmt, opt) => L.tileLayer(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,

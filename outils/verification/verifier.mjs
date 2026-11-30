@@ -205,6 +205,8 @@ for (const s of rapport.scenarios) {
     if (s.choixFonds) problemes.push(`${s.nom} : le choix des fonds de carte est encore là`);
     if (!s.marqueurs && !/^0/.test(s.score || '')) problemes.push(`${s.nom} : aucun repère sur la carte`);
     if (!s.zonesMarche) problemes.push(`${s.nom} : zones de marche absentes`);
+    if (s.carteGL && (!/OpenStreetMap/.test(s.mentions || '') || !/OpenMapTiles/.test(s.mentions || ''))) problemes.push(`${s.nom} : mentions OpenStreetMap / OpenMapTiles absentes (${s.mentions})`);
+    if (/Leaflet/.test(s.mentions || '')) problemes.push(`${s.nom} : la mention Leaflet est encore affichée`);
   }
   if (s.nom === 'plan-et-categorie') {
     if (!s.bandeau) problemes.push('catégorie seule : pas de bandeau sur la carte');
