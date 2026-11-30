@@ -149,7 +149,8 @@ button{cursor:pointer}
 .ci{flex:none;display:block}
 .pop .pt .ci{margin-right:2px}
 /* Une catégorie à la fois */
-.focus{position:fixed;z-index:1000;top:16px;left:50%;transform:translateX(-50%);margin-left:200px;display:flex;align-items:center;gap:10px;max-width:min(460px,calc(100vw - 460px));padding:6px 6px 6px 8px;border-radius:999px;background:#fff;color:#1b2a3a;box-shadow:0 8px 24px rgba(27,42,80,.28);font-size:14px;line-height:1.2}
+.focus{position:fixed;z-index:1000;top:16px;left:412px;right:66px;display:flex;justify-content:center;pointer-events:none}
+.focus .fp{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:min(480px,100%);padding:6px 6px 6px 8px;border-radius:999px;background:#fff;color:#1b2a3a;box-shadow:0 8px 24px rgba(27,42,80,.28);font-size:14px;line-height:1.2}
 .focus span{flex:1;min-width:0}
 .focus b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .focus small{color:#607184;font-size:12.5px}
@@ -388,7 +389,7 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
   .libb{display:none}
   #chat{inset:0;width:auto;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .status,.err{margin-left:0;top:calc(12px + env(safe-area-inset-top))}
-  .focus{margin-left:0;top:calc(10px + env(safe-area-inset-top));max-width:calc(100vw - 70px);left:calc(50% - 22px)}
+  .focus{top:calc(10px + env(safe-area-inset-top));left:10px;right:60px}
   .err{top:calc(60px + env(safe-area-inset-top))}
   .toast{bottom:calc(var(--peek) + 16px)}
 }
@@ -1704,7 +1705,7 @@ function renderFocus(){
   if (!c || !S.stats) { el.hidden = true; return; }
   const x = S.stats.per[c.id];
   el.hidden = false;
-  el.innerHTML = `${catIco(c, 30)}<span><b>${esc(c.name)}</b><small>${S.pending ? 'Chargement…' : x.n ? `${x.n} dans le rayon · le plus proche à ${x.band ? '≤ ' + x.band : walkMin(x.d)} min à pied` : 'aucun dans le rayon'}</small></span><button type="button" data-focus-off>Tout afficher</button>`;
+  el.innerHTML = `<div class="fp">${catIco(c, 30)}<span><b>${esc(c.name)}</b><small>${S.pending ? 'Chargement…' : x.n ? `${x.n} dans le rayon · le plus proche à ${x.band ? '≤ ' + x.band : walkMin(x.d)} min à pied` : 'aucun dans le rayon'}</small></span><button type="button" data-focus-off>Tout afficher</button></div>`;
 }
 $('#focus').addEventListener('click', e => { if (e.target.closest('[data-focus-off]')) setFocus(null); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.focus && $('#chat').hidden && $('#lib').hidden) setFocus(null); });
