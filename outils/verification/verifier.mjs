@@ -257,7 +257,7 @@ for (const s of rapport.scenarios) {
   if (s.nom === 'bas-du-panneau') {
     if (!/Bruit autour de l'adresse/.test(s.bruitAir || '')) problemes.push(`bruit : non affiché (${(s.bruitAir || '').slice(0, 120)})`);
     if (!/µg\/m³/.test(s.bruitAir || '')) problemes.push(`qualité de l'air : non affichée (${(s.bruitAir || '').slice(0, 200)})`);
-    if (!/wa\.me\/\?text=.*#lat=/.test((s.partage || {}).whatsapp || '')) problemes.push(`partage WhatsApp : lien incorrect (${(s.partage || {}).whatsapp})`);
+    if (!/wa\.me\/\?text=[\s\S]*#lat=/.test((s.partage || {}).whatsapp || '')) problemes.push(`partage WhatsApp : lien incorrect (${(s.partage || {}).whatsapp})`);
     if (!s.comparaison || s.comparaison.colonnes < 2) problemes.push('comparaison : tableau absent après une deuxième adresse');
     const an = s.annonces || {};
     if (!/^Trouvé/.test((an.texte || {}).resultat || '') || !/Lyon/.test((an.texte || {}).adresse || '')) problemes.push(`annonce (texte) : ${JSON.stringify(an.texte)}`);
