@@ -19,18 +19,19 @@ En ligne : https://donposei81-coder.github.io/checkmap/
 
 ## Fonctionnalités
 - Recherche d'adresse avec autocomplétion, clic sur la carte, repère déplaçable, géolocalisation.
-- Rayon 500 m à 1,5 km, score sur 100 et détail par catégorie (15 catégories, 4 univers), repères regroupés.
+- Rayon 500 m à 1,5 km, score sur 100 et détail par catégorie : 36 catégories en 6 univers (alimentation et commerces, santé, enfance et éducation, sport-nature-culture, services, mobilité). Dans chaque univers, seules les catégories cochées sont affichées ; « + N autres » montre le reste.
+- Sur la carte, chaque lieu est une épingle à la couleur de son univers avec le pictogramme de sa catégorie (le même que dans la liste). Les repères proches sont regroupés : un groupe d'une seule catégorie montre son pictogramme, un groupe mélangé une couronne aux couleurs des univers.
+- Toucher le nom d'une catégorie n'affiche plus qu'elle sur la carte, avec un bandeau (« Pharmacies : 4 dans le rayon… ») et les 3 lieux les plus proches dans la liste ; « Tout afficher » revient à l'ensemble.
 - Temps de marche réels : zones à 5, 10 et 15 min sur le réseau piéton et « Score 15 minutes ».
 - Mes lieux importants : travail, école, famille… avec le temps de trajet à pied, à vélo et en voiture depuis chaque adresse testée.
-- Fiche de l'adresse : risques naturels et technologiques (Géorisques), prix médian au m² des ventes récentes (DVF), transports en commun avec la fréquence de chaque ligne (attente aux heures de pointe, premier et dernier passage) quand les fichiers de fréquence sont publiés, sinon les lignes OpenStreetMap à moins de 400 m.
+- Résumé sous le score (transports, prix, risques), détaillé après les catégories : risques naturels et technologiques (Géorisques), prix médian au m² des ventes récentes (DVF), transports en commun avec la fréquence de chaque ligne (attente aux heures de pointe, premier et dernier passage) quand les fichiers de fréquence sont publiés, sinon les lignes OpenStreetMap à moins de 400 m. Les lignes et fréquences sont dans l'univers Mobilité.
 - Favoris et historique consultables hors ligne, notes de visite et photos (stockées sur l'appareil).
 - Bilan partageable en image PNG ou PDF (feuille de partage du téléphone si disponible).
 - Comparaison A / B, lien partageable, assistant qui comprend des phrases en français.
 
-## Styles de carte (bouton calques, le choix est retenu)
-- **Lagon** (par défaut), **Soleil (jour)** et **Néon nuit** : styles vectoriels maison (une palette chacun) sur les tuiles OpenFreeMap, rendus avec MapLibre GL.
-- **Plan classique** et **Plan épuré** : styles Liberty et Positron d'OpenFreeMap.
-- **Plan IGN** et **Photo aérienne (IGN)** : tuiles images de la Géoplateforme (France et outre-mer). Elles servent aussi de secours : si WebGL ou les tuiles OpenFreeMap ne répondent pas, l'appli passe directement au Plan IGN.
+## Plan
+- Un seul plan, dessiné par l'appli (style « Brume ») sur les tuiles vectorielles OpenFreeMap avec MapLibre GL : sol bleu-gris, rues claires et larges, voies rapides couleur sable, eau turquoise, parcs vert sauge, bâtiments bleus en relief (le toit est décalé selon la hauteur du bâtiment et les façades sont dessinées dessous, à partir du zoom 15).
+- Secours automatique : si WebGL ou les tuiles OpenFreeMap ne répondent pas, l'appli affiche le Plan IGN (Géoplateforme, France et outre-mer).
 
 ## Services utilisés (sans clé, utilisables dans une appli commerciale)
 - Bibliothèques (Leaflet, Leaflet.markercluster, MapLibre GL, jsPDF) et police Overpass : copiées dans `lib/` avec leurs licences, servies avec l'appli et embarquées dans l'appli iOS. Aucun CDN.
@@ -39,7 +40,7 @@ En ligne : https://donposei81-coder.github.io/checkmap/
 - Temps de trajet : itinéraires de la Géoplateforme (`bdtopo-osrm`, réseau BD TOPO). Marche à 5 km/h et vélo à 15 km/h sur l'itinéraire piéton, voiture hors trafic. Zones de marche 5, 10 et 15 min : isochrones de la Géoplateforme (`bdtopo-valhalla`, distance parcourue à 5 km/h).
 - Fréquence des transports : horaires GTFS de transport.data.gouv.fr, pré-calculés en fichiers statiques (`outils/frequences`). Sans fichier de fréquence pour la zone, les lignes viennent d'Overpass.
 - Risques : API Géorisques. Prix : DVF via l'API du Cerema (URL de préproduction `apidf-preprod.cerema.fr`, à surveiller ; DVF ne couvre pas l'Alsace, la Moselle et Mayotte).
-- Fonds de carte : OpenFreeMap (usage commercial autorisé, sans clé) et IGN (Licence Ouverte). Les mentions © restent affichées en bas de la carte.
+- Fond de carte : OpenFreeMap (usage commercial autorisé, sans clé), plan IGN en secours (Licence Ouverte). Les mentions © restent affichées en bas de la carte.
 - La Géoplateforme et OpenFreeMap n'ont pas de quota par appli ; la Géoplateforme limite le débit par adresse IP, donc par téléphone.
 
 ## Score sur 100

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 const SITE = process.env.SITE || 'http://127.0.0.1:8080/';
 const DONNEES = process.env.DONNEES || 'https://donposei81-coder.github.io/checkmap/';   // lieux/ et freq/ publiés
 const SORTIE = process.env.SORTIE || 'verification';
+const LIEUX_DIR = process.env.LIEUX_DIR || '';   // lieux recalculés pour l'essai (sinon ceux publiés en ligne)
 fs.mkdirSync(SORTIE, { recursive: true });
 
 const rapport = { site: SITE, debut: new Date().toISOString(), scenarios: [] };
@@ -49,6 +50,8 @@ async function contexte(mobile){
   // Les fichiers de lieux et de fréquences ne sont pas dans le dépôt : on prend ceux publiés en ligne
   await ctx.route(/\/(lieux|freq)\//, async route => {
     const u = new URL(route.request().url());
+    const local = LIEUX_DIR && u.pathname.replace(/^.*?\/lieux\//, LIEUX_DIR + '/');
+    if (local && /\/lieux\//.test(u.pathname) && fs.existsSync(local)) return route.fulfill({ status: 200, body: fs.readFileSync(local), contentType: local.endsWith('.json') ? 'application/json' : 'text/plain' });
     const cible = new URL(u.pathname.replace(/^.*?\/(lieux|freq)\//, '$1/'), DONNEES).href;
     try { await route.fulfill({ response: await route.fetch({ url: cible }) }); } catch { await route.abort(); }
   });
@@ -67,10 +70,13 @@ const etat = page => page.evaluate(() => {
   return {
     score: t('scoreV'), adresse: t('placeLabel'), erreur: t('err'), statut: t('status'),
     q15: t('q15'), trajets: t('trips'), fiche: t('fiche'),
-    marqueurs: document.querySelectorAll('.xm, .cl').length,
+    marqueurs: document.querySelectorAll('.pm, .cl').length,
+    epingles: document.querySelectorAll('.pm').length,
+    resume: t('brief'),
     zonesMarche: document.querySelectorAll('.leaflet-overlay-pane path').length,
     carteGL: !!document.querySelector('canvas.maplibregl-canvas'),
-    fond: [...document.querySelectorAll('.leaflet-control-layers-base input')].findIndex(i => i.checked),
+    planSecours: !!document.querySelector('img.leaflet-tile[src*="wmts"]'),
+    choixFonds: document.querySelectorAll('.leaflet-control-layers').length,
     mentions: (document.querySelector('.leaflet-control-attribution') || {}).innerText,
     theme: document.body.className
   };
@@ -107,20 +113,33 @@ for (const a of ADRESSES) {
   await ctx.close();
 }
 
-// 2. Chaque fond de carte, sur ordinateur
+// 2. Le plan (relief des bâtiments, de près) et l'affichage d'une seule catégorie, sur ordinateur
 {
-  const s = { nom: 'fonds-de-carte', appareil: 'ordinateur', fonds: [] }; rapport.scenarios.push(s);
+  const s = { nom: 'plan-et-categorie', appareil: 'ordinateur' }; rapport.scenarios.push(s);
   const ctx = await contexte(false), page = await ctx.newPage(); suivre(page, s);
+  await page.goto(SITE + 'index.html#lat=45.75780&lon=4.83200&r=500');
+  await attendreScore(page); await pause(6000);
+  Object.assign(s, await etat(page));
+  await capture(page, 'plan-quartier');
+  // une seule catégorie : le bandeau apparaît et seules ses épingles restent
+  const cat = await page.evaluate(() => { const b = [...document.querySelectorAll('#cats [data-go]')].find(x => !x.disabled); if (!b) return null; b.click(); return b.dataset.go; });
+  await pause(2500);
+  s.categorie = cat;
+  s.bandeau = await page.evaluate(() => { const f = document.getElementById('focus'); return f && !f.hidden ? f.innerText.replace(/\s*\n+\s*/g, ' | ') : null; });
+  s.pictosAffiches = await page.evaluate(() => [...new Set([...document.querySelectorAll('.pm path, .cl.one path')].map(p => p.getAttribute('d')).filter(d => !d.startsWith('M15 36.5')))].length);
+  await capture(page, 'une-categorie');
+  await page.click('[data-focus-off]').catch(() => {});
+  // de près : bâtiments en relief
+  for (let i = 0; i < 2; i++) { await page.click('.leaflet-control-zoom-in'); await pause(1200); }
+  await pause(5000);
+  await capture(page, 'plan-de-pres');
+  // toutes les catégories, à Paris : nombre de lieux trouvés pour chacune
   await page.goto(SITE + 'index.html#lat=48.86745&lon=2.36362&r=800');
-  await attendreScore(page); await pause(5000);
-  const noms = await page.$$eval('.leaflet-control-layers-base label', l => l.map(x => x.innerText.trim()));
-  for (let i = 0; i < noms.length; i++) {
-    await page.evaluate(i => document.querySelectorAll('.leaflet-control-layers-base input')[i].click(), i);
-    await pause(7000);
-    const e = await etat(page);
-    s.fonds.push({ nom: noms[i], actif: e.fond === i, theme: e.theme, carteGL: e.carteGL, mentions: e.mentions });
-    await capture(page, `fond-${i + 1}`);
-  }
+  await attendreScore(page); await pause(2000);
+  await page.evaluate(() => document.querySelector('[data-pack=all]').click());
+  await pause(3000);
+  s.toutesCategories = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#cats .cat')].map(c => [c.querySelector('.nm').innerText.trim(), c.querySelector('.meta').innerText.trim()])));
+  await capture(page, 'toutes-categories');
   await ctx.close();
 }
 
@@ -171,10 +190,18 @@ for (const s of rapport.scenarios) {
   if ('score' in s) {
     if (!/\d/.test(s.score || '')) problemes.push(`${s.nom} : pas de score (${s.erreur || 'sans message'})`);
     if (!s.adresse || /^-?\d+\.\d+, -?\d+\.\d+$/.test(s.adresse)) problemes.push(`${s.nom} : adresse du point introuvable`);
-    if (!s.carteGL) problemes.push(`${s.nom} : fond Lagon non affiché`);
+    if (!s.carteGL || s.planSecours) problemes.push(`${s.nom} : plan CheckMap non affiché${s.planSecours ? ' (plan IGN de secours)' : ''}`);
+    if (s.choixFonds) problemes.push(`${s.nom} : le choix des fonds de carte est encore là`);
+    if (!s.epingles && !/^0/.test(s.score || '')) problemes.push(`${s.nom} : aucune épingle sur la carte`);
     if (!s.zonesMarche) problemes.push(`${s.nom} : zones de marche absentes`);
   }
-  if (s.fonds) for (const f of s.fonds) if (!f.actif) problemes.push(`fond « ${f.nom} » remplacé par un autre (ne répond pas)`);
+  if (s.nom === 'plan-et-categorie') {
+    if (!s.bandeau) problemes.push('catégorie seule : pas de bandeau sur la carte');
+    if (s.pictosAffiches > 1 && s.categorie !== 'transport') problemes.push(`catégorie seule : ${s.pictosAffiches} pictogrammes différents affichés`);
+    const vides = Object.entries(s.toutesCategories || {}).filter(([, m]) => /aucun/.test(m)).map(([n]) => n);
+    s.categoriesVides = vides;
+    if (vides.length > 6) problemes.push(`Paris : ${vides.length} catégories sans aucun lieu (${vides.join(', ')})`);
+  }
   if (s.suggestions) for (const [q, l] of Object.entries(s.suggestions)) if (!l.length || /indisponibles|Aucune suggestion/.test(l[0])) problemes.push(`recherche « ${q} » : ${l[0] || 'rien'}`);
   if (s.nom === 'bilan' && !s.pdf) problemes.push('bilan : PDF non créé');
 }

@@ -9,6 +9,11 @@ on:
     workflows: ['Publier CheckMap']
     types: [completed]
   workflow_dispatch:
+    inputs:
+      extrait:
+        description: 'Lieux recalculés avec le script de la branche pour un extrait Geofabrik (vide : lieux publiés en ligne)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -27,10 +32,20 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.48.2
           npx playwright install --with-deps chromium
+      - name: Lieux d'essai (script de la branche)
+        if: github.event_name == 'workflow_dispatch' && inputs.extrait != ''
+        env:
+          EXTRAIT: ${{ inputs.extrait }}
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
+          python outils/lieux/lieux_osm.py --extrait "$EXTRAIT" --sortie lieux --cache /tmp/osm --efface
+          python outils/lieux/lieux_osm.py --sortie lieux --verifie 48.86745,2.36362
       - name: Parcours avec les vrais services
         env:
           # Après une publication : le site en ligne ; sinon : la copie du dépôt servie ici
           SITE: ${{ github.event_name == 'workflow_run' && 'https://donposei81-coder.github.io/checkmap/' || 'http://127.0.0.1:8080/' }}
+          # Lieux recalculés ici : servis en priorité, ceux publiés en ligne ailleurs
+          LIEUX_DIR: ${{ github.event_name == 'workflow_dispatch' && inputs.extrait != '' && 'lieux' || '' }}
         run: |
           python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 1
