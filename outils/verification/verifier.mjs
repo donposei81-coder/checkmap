@@ -192,7 +192,7 @@ for (const s of rapport.scenarios) {
     if (!s.adresse || /^-?\d+\.\d+, -?\d+\.\d+$/.test(s.adresse)) problemes.push(`${s.nom} : adresse du point introuvable`);
     if (!s.carteGL || s.planSecours) problemes.push(`${s.nom} : plan CheckMap non affiché${s.planSecours ? ' (plan IGN de secours)' : ''}`);
     if (s.choixFonds) problemes.push(`${s.nom} : le choix des fonds de carte est encore là`);
-    if (!s.epingles && !/^0/.test(s.score || '')) problemes.push(`${s.nom} : aucune épingle sur la carte`);
+    if (!s.marqueurs && !/^0/.test(s.score || '')) problemes.push(`${s.nom} : aucun repère sur la carte`);
     if (!s.zonesMarche) problemes.push(`${s.nom} : zones de marche absentes`);
   }
   if (s.nom === 'plan-et-categorie') {

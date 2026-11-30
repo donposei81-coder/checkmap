@@ -1224,7 +1224,7 @@ function glStyle(C){
   const h = ['to-number', ['coalesce', ['get', 'render_height'], 5]];
   const lift = k => ['interpolate', ['linear'], ['zoom'], 15, ['literal', [k * 0.08, -k / 4]], 16, ['literal', [k * 0.15, -k / 2]], 17, ['literal', [k * 0.3, -k]], 18, ['literal', [k * 0.6, -2 * k]], 19, ['literal', [k * 0.9, -3 * k]]];
   const relief = [];
-  [[-1, 8, 3.5], [8, 16, 6], [16, 30, 10], [30, 1e5, 16]].forEach(([lo, hi, k], i) => {
+  [[-1, 8, 5], [8, 16, 7.5], [16, 30, 11], [30, 1e5, 17]].forEach(([lo, hi, k], i) => {
     const filter = ['all', ['>', h, lo], ['<=', h, hi]], bld = { type: 'fill', ...src, 'source-layer': 'building', minzoom: 15, filter }, n = i + 2;
     for (let j = 0; j < n; j++) relief.push({ id: `bld-wall-${i}-${j}`, ...bld, paint: { 'fill-color': C.wall[Math.min(3, Math.round(j * 3 / (n - 1)))], 'fill-translate': lift(k * j / n) } });
     relief.push({ id: `bld-roof-${i}`, ...bld, paint: { 'fill-color': C.roof[i], 'fill-outline-color': C.roofLine, 'fill-translate': lift(k) } });
