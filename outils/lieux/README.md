@@ -1,8 +1,11 @@
 # Lieux du quotidien (OpenStreetMap)
 
 `lieux_osm.py` prépare, pour toute la France (métropole et outre-mer), les lieux que CheckMap compte autour d'une adresse :
-commerces alimentaires, restaurants, santé, écoles et crèches, parcs, sport, poste et banques, arrêts de transport,
-bornes de recharge, stations vélos, toilettes. Ce sont les mêmes étiquettes que la requête Overpass de l'appli.
+commerces alimentaires, restaurants, cafés et bars, tabac-presse, santé (médecins, pharmacies, dentistes, kinés et infirmiers,
+laboratoires, hôpitaux, opticiens, vétérinaires), crèches, écoles, collèges et lycées, aires de jeux, bibliothèques, parcs, sport,
+piscines, cinémas et lieux culturels, poste, banques et distributeurs, mairies, police, coiffeurs, laveries, toilettes,
+arrêts de transport, stations vélos, bornes de recharge, parkings publics et stations-service.
+Ce sont les mêmes étiquettes que la requête Overpass de l'appli.
 
 L'appli lit d'abord ces fichiers statiques (une ou deux secondes, aucune limite de requêtes) et n'interroge les serveurs
 publics Overpass qu'en secours : dossier absent, erreur réseau, ou aucun lieu dans la zone (hors de France par exemple).
@@ -10,7 +13,7 @@ publics Overpass qu'en secours : dossier absent, erreur réseau, ou aucun lieu d
 ## Utilisation
 Il faut Python 3.9+ et osmium-tool (`sudo apt install osmium-tool`, ou `brew install osmium-tool` sur Mac).
 
-    python lieux_osm.py --sortie lieux --cache cache-osm --efface   # France entière, environ 20 min
+    python lieux_osm.py --sortie lieux --cache cache-osm --efface   # France entière, 30 à 80 min selon le téléchargement
     python lieux_osm.py --extrait https://download.geofabrik.de/europe/france/reunion-latest.osm.pbf
     python lieux_osm.py --verifie 48.8675,2.3636                     # résumé autour d'un point
 

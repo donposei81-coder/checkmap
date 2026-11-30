@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lieux du quotidien pour CheckMap, extraits d'OpenStreetMap.
 
-Commerces, santé, écoles, parcs, sport, poste, arrêts de transport, bornes, vélos, toilettes :
+Commerces, cafés, santé, écoles et crèches, parcs, sport, culture, services, transports, parkings, bornes… :
 les mêmes lieux que ceux demandés à l'API Overpass, mais calculés une fois par semaine à partir
 des extraits Geofabrik et découpés en tuiles de 0,05°. L'appli lit les tuiles autour de
 l'adresse analysée ; elle n'interroge Overpass qu'en secours.
@@ -47,10 +47,13 @@ COLONNES = ['name', 'brand', 'network', 'operator', 'shop', 'amenity', 'leisure'
 
 # Mêmes étiquettes que la requête Overpass de l'appli (index.html, buildQuery)
 FILTRES = [
-    'nwr/shop=bakery,pastry,supermarket,convenience,greengrocer,butcher,cheese,seafood,farm',
-    'nwr/amenity=restaurant,cafe,fast_food,marketplace,doctors,clinic,hospital,pharmacy,dentist,school,kindergarten,childcare,post_office,bank,charging_station,bicycle_rental,toilets',
-    'nwr/healthcare=doctor,dentist,physiotherapist',
-    'nwr/leisure=park,playground,garden,fitness_centre,sports_centre,swimming_pool',
+    'nwr/shop=bakery,pastry,supermarket,convenience,greengrocer,butcher,cheese,seafood,deli,farm,tobacco,newsagent,kiosk,'
+    'optician,hairdresser,beauty,laundry,dry_cleaning',
+    'nwr/amenity=restaurant,cafe,fast_food,bar,pub,marketplace,doctors,clinic,hospital,pharmacy,dentist,veterinary,'
+    'school,kindergarten,childcare,library,cinema,theatre,arts_centre,post_office,bank,atm,townhall,police,'
+    'charging_station,bicycle_rental,parking,fuel,toilets',
+    'nwr/healthcare=doctor,dentist,physiotherapist,nurse,laboratory,sample_collection',
+    'nwr/leisure=park,playground,garden,fitness_centre,sports_centre,sports_hall,swimming_pool',
     'n/highway=bus_stop',
     'nwr/railway=station,halt,tram_stop',
 ]
@@ -68,7 +71,8 @@ for _f in FILTRES:
 
 def garde(t):
     """Garde les lieux demandés (et pas les nœuds voisins qu'osmium ajoute pour dessiner les surfaces),
-    sans ce que l'appli ignorerait de toute façon : lieux privés, piscines de jardin, jardins sans nom."""
+    sans ce que l'appli ignorerait de toute façon : lieux privés, piscines de jardin, jardins sans nom,
+    parkings privés, de clients ou sans nom (sauf parkings souterrains et à étages)."""
     if not any(t.get(k) in v for k, v in VALEURS.items()):
         return False
     if t.get('access') in ('private', 'no'):
@@ -79,6 +83,10 @@ def garde(t):
         return False
     if lei == 'garden' and not autres and not t.get('name'):
         return False
+    if t.get('amenity') == 'parking':
+        seul = not any(t.get(k) in VALEURS[k] for k in ('shop', 'healthcare', 'railway', 'highway', 'leisure'))
+        if seul and (t.get('access') == 'customers' or not (t.get('name') or t.get('parking') in ('multi-storey', 'underground'))):
+            return False
     return True
 
 
