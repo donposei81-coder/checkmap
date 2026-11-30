@@ -113,12 +113,21 @@ def propre(v):
     return ' '.join(str(v).split())[:120]
 
 
-def telecharge(url, dest):
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
+def telecharge(url, dest, essais=5):
+    """Téléchargement avec nouveaux essais (coupures réseau passagères)."""
     tmp = dest + '.part'
-    with urllib.request.urlopen(req, timeout=120) as r, open(tmp, 'wb') as f:
-        shutil.copyfileobj(r, f, 1 << 22)
-    os.replace(tmp, dest)
+    for n in range(essais):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA})
+            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, 'wb') as f:
+                shutil.copyfileobj(r, f, 1 << 22)
+            os.replace(tmp, dest)
+            return
+        except Exception as e:
+            if n == essais - 1:
+                raise
+            log(f'  nouvel essai dans {30 * 2 ** n} s ({e})')
+            time.sleep(30 * 2 ** n)
 
 
 def osmium(*args):
@@ -238,7 +247,7 @@ def main():
 
     os.makedirs(a.sortie, exist_ok=True)
     os.makedirs(a.cache, exist_ok=True)
-    lieux, vus, zones = [], set(), []
+    lieux, vus, zones, echecs = [], set(), [], []
     if a.geojson:
         n, bb = lit_geojsonseq(a.geojson, lieux, vus)
         zones.append({'nom': os.path.basename(a.geojson), 'lieux': n, 'rectangle': bb})
@@ -256,13 +265,15 @@ def main():
                     telecharge(src, pbf)
             n, bb = lit_extrait(nom, pbf, a.cache, lieux, vus)
             zones.append({'nom': nom, 'source': src if distant else os.path.basename(src), 'lieux': n, 'rectangle': bb})
-        except Exception as e:                      # un extrait manquant n'empêche pas les autres
-            log(f'  {nom} : ignoré ({e})')
+        except Exception as e:
+            log(f'  {nom} : échec ({e})')
+            echecs.append(nom)
         finally:
             if distant and a.efface and os.path.exists(pbf):
                 os.remove(pbf)
-    if not lieux:
-        sys.exit('Aucun lieu : rien n\'est écrit.')
+    # Un extrait manquant : on n'écrit rien, les lieux déjà publiés restent en place
+    if echecs or not lieux:
+        sys.exit(f'Extraits en échec ({", ".join(echecs)}) : rien n\'est écrit.' if echecs else 'Aucun lieu : rien n\'est écrit.')
     nt, nd, ns = ecrit_tuiles(lieux, a.sortie)
     with open(os.path.join(a.sortie, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump({'v': 1, 'genere': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
