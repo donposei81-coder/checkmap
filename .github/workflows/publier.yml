@@ -1,13 +1,14 @@
 # Publie l'appli web, les lieux du quotidien et les fréquences des transports sur GitHub Pages.
 # - À chaque modification de l'appli sur main : publication rapide, avec les dernières données calculées.
 # - Chaque lundi à 4 h (heure de Paris), et à la demande (onglet Actions > Publier CheckMap > Run workflow) :
-#   nouveau calcul des lieux (OpenStreetMap, environ 20 min) et des horaires (transport.data.gouv.fr, plusieurs heures).
+#   nouveau calcul des lieux (OpenStreetMap, environ 20 min), de la qualité de l'air (Ineris, 2 min)
+#   et des horaires (transport.data.gouv.fr, plusieurs heures).
 name: Publier CheckMap
 
 on:
   push:
     branches: [main]
-    paths: ['*.html', '*.webmanifest', 'sw.js', 'icon*', 'lib/**', '.github/workflows/publier.yml']
+    paths: ['*.html', '*.webmanifest', 'sw.js', 'icon*', 'lib/**', 'outils/air/**', '.github/workflows/publier.yml']
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -69,7 +70,7 @@ jobs:
               echo "Reprise de la publication $ID"
             fi
           fi
-          for d in lieux freq; do
+          for d in lieux freq air; do
             if [ -f "/tmp/ancien/$d/index.json" ]; then mv "/tmp/ancien/$d" "site/$d"; echo "  $d : repris"; else echo "  $d : aucune donnée"; fi
           done
           rm -rf /tmp/ancien /tmp/ancien.zip
@@ -82,6 +83,16 @@ jobs:
           QUI=(); IFS=',' read -ra L <<< "$EXTRAIT"; for u in "${L[@]}"; do u=$(echo "$u" | xargs); [ -n "$u" ] && QUI+=(--extrait "$u"); done
           python outils/lieux/lieux_osm.py "${QUI[@]}" --sortie /tmp/lieux --cache /tmp/osm --efface
           rm -rf site/lieux && mv /tmp/lieux site/lieux
+      - name: Qualité de l'air (calcul)
+        id: air
+        # Avec les lieux, ou si aucune donnée n'a encore été publiée. En cas d'échec, l'ancienne version reste.
+        continue-on-error: true
+        run: |
+          if [ "$CALC_LIEUX" != "true" ] && [ -f site/air/index.json ]; then echo "Qualité de l'air : déjà calculée"; exit 0; fi
+          python outils/air/air_ineris.py --sortie /tmp/air
+          python outils/air/air_ineris.py --sortie /tmp/air --verifie 75056
+          rm -rf site/air && mv /tmp/air site/air
+          echo "nouveau=true" >> "$GITHUB_OUTPUT"
       - name: Fréquences des transports (calcul)
         if: env.CALC_HORAIRES == 'true'
         env:
@@ -91,13 +102,14 @@ jobs:
           python outils/frequences/gtfs_frequences.py "${QUI[@]}" --sortie /tmp/freq --cache /tmp/gtfs --efface --duree-max 290
           rm -rf site/freq && mv /tmp/freq site/freq
       - name: Données (sauvegarde pour les publications suivantes)
-        if: env.CALC_LIEUX == 'true' || env.CALC_HORAIRES == 'true'
+        if: env.CALC_LIEUX == 'true' || env.CALC_HORAIRES == 'true' || steps.air.outputs.nouveau == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: donnees
           path: |
             site/lieux
             site/freq
+            site/air
           retention-days: 90
           include-hidden-files: true
           if-no-files-found: ignore

@@ -1,5 +1,5 @@
 /* CheckMap — service worker : appli hors ligne et cache des tuiles */
-const SHELL = 'checkmap-shell-v8', TILES = 'checkmap-tiles-v3', MAX_TILES = 800;
+const SHELL = 'checkmap-shell-v9', TILES = 'checkmap-tiles-v3', MAX_TILES = 800;
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './lib/leaflet/leaflet.css', './lib/leaflet/leaflet.js', './lib/leaflet/MarkerCluster.css', './lib/leaflet/leaflet.markercluster.js',
   './lib/maplibre/maplibre-gl.css', './lib/maplibre/maplibre-gl.js', './lib/maplibre/leaflet-maplibre-gl.js',
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // API : toujours le réseau
-  if (/overpass|photon\.komoot|georisques|cerema|api\.gouv/.test(url.host) || (url.host === 'data.geopf.fr' && !url.pathname.startsWith('/wmts')) || /\/(freq|lieux)\//.test(url.pathname)) return;
+  if (/overpass|photon\.komoot|georisques|cerema|api\.gouv/.test(url.host) || (url.host === 'data.geopf.fr' && !url.pathname.startsWith('/wmts')) || /\/(freq|lieux|air)\//.test(url.pathname)) return;
   // Tuiles, polices et style de carte : cache d'abord, mise à jour en arrière-plan
   if (url.host === 'tiles.openfreemap.org' || url.host === 'data.geopf.fr') {
     e.respondWith(caches.open(TILES).then(async c => {

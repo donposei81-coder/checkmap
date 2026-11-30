@@ -9,6 +9,7 @@ const SITE = process.env.SITE || 'http://127.0.0.1:8080/';
 const DONNEES = process.env.DONNEES || 'https://donposei81-coder.github.io/checkmap/';   // lieux/ et freq/ publiés
 const SORTIE = process.env.SORTIE || 'verification';
 const LIEUX_DIR = process.env.LIEUX_DIR || '';   // lieux recalculés pour l'essai (sinon ceux publiés en ligne)
+const AIR_DIR = process.env.AIR_DIR || '';       // qualité de l'air calculée pour l'essai (sinon celle publiée en ligne)
 fs.mkdirSync(SORTIE, { recursive: true });
 
 const rapport = { site: SITE, debut: new Date().toISOString(), scenarios: [] };
@@ -47,12 +48,16 @@ async function contexte(mobile){
   const ctx = await browser.newContext(mobile
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', acceptDownloads: true }
     : { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', acceptDownloads: true });
-  // Les fichiers de lieux et de fréquences ne sont pas dans le dépôt : on prend ceux publiés en ligne
-  await ctx.route(/\/(lieux|freq)\//, async route => {
+  // Les fichiers de lieux, de fréquences et de qualité de l'air ne sont pas dans le dépôt : on prend ceux publiés en ligne
+  await ctx.route(/\/(lieux|freq|air)\//, async route => {
     const u = new URL(route.request().url());
     const local = LIEUX_DIR && u.pathname.replace(/^.*?\/lieux\//, LIEUX_DIR + '/');
     if (local && /\/lieux\//.test(u.pathname) && fs.existsSync(local)) return route.fulfill({ status: 200, body: fs.readFileSync(local), contentType: local.endsWith('.json') ? 'application/json' : 'text/plain' });
-    const cible = new URL(u.pathname.replace(/^.*?\/(lieux|freq)\//, '$1/'), DONNEES).href;
+    if (AIR_DIR && /\/air\//.test(u.pathname)) {
+      const f = u.pathname.replace(/^.*?\/air\//, AIR_DIR + '/');
+      return fs.existsSync(f) ? route.fulfill({ status: 200, body: fs.readFileSync(f), contentType: 'application/json' }) : route.fulfill({ status: 404, body: 'absent' });
+    }
+    const cible = new URL(u.pathname.replace(/^.*?\/(lieux|freq|air)\//, '$1/'), DONNEES).href;
     try { await route.fulfill({ response: await route.fetch({ url: cible }) }); } catch { await route.abort(); }
   });
   return ctx;
@@ -194,6 +199,47 @@ for (const a of ADRESSES) {
   await ctx.close();
 }
 
+// 5. En bas du panneau : bruit et air, partage, comparaison de deux adresses, annonce immobilière
+{
+  const s = { nom: 'bas-du-panneau', appareil: 'ordinateur' }; rapport.scenarios.push(s);
+  const ctx = await contexte(false), page = await ctx.newPage(); suivre(page, s);
+  const envPret = () => page.waitForFunction(() => document.getElementById('ficheEnv').innerText.length > 40 && !document.querySelector('#ficheEnv .spin'), null, { timeout: 45000 }).catch(() => {});
+  const montrer = async id => { await page.evaluate(i => document.getElementById(i).scrollIntoView({ block: 'start' }), id); await pause(600); };
+  await page.goto(SITE + 'index.html#lat=48.86745&lon=2.36362&r=800');
+  await attendreScore(page); await envPret();
+  s.bruitAir = await page.evaluate(() => document.getElementById('ficheEnv').innerText.replace(/\s*\n+\s*/g, ' | '));
+  await montrer('secEnv'); await capture(page, 'bruit-air');
+  // partage : liens WhatsApp et SMS préparés au moment du clic (la page reste ouverte)
+  s.partage = await page.evaluate(() => {
+    document.addEventListener('click', e => { if (e.target.closest('#shWa, #shSms')) e.preventDefault(); });
+    const wa = document.getElementById('shWa'); wa.click();
+    return { whatsapp: decodeURIComponent(wa.href).slice(0, 300), sms: !document.getElementById('shSms').hidden, bouton: document.getElementById('shareBtn').textContent };
+  });
+  // comparaison : République gardée, puis place Bellecour à Lyon par la recherche
+  await page.click('#pinBtn').catch(() => {});
+  const avant = await page.evaluate(() => location.hash);
+  await page.fill('#q', 'place bellecour lyon'); await page.press('#q', 'Enter');
+  await page.waitForFunction(h => location.hash !== h, avant, { timeout: 15000 }).catch(() => {});
+  await attendreScore(page); await envPret(); await pause(1500);
+  s.comparaison = await page.evaluate(() => ({ colonnes: Math.max(0, document.querySelectorAll('#compare thead th').length - 1), lignes: [...document.querySelectorAll('#compare tbody tr')].slice(0, 7).map(r => r.innerText.replace(/\s+/g, ' ').trim()) }));
+  await montrer('secCompare'); await capture(page, 'comparaison');
+  // annonce immobilière : un texte, un lien avec la ville et le quartier, un lien sans lieu
+  s.annonces = {};
+  for (const [nom, txt] of [
+    ['texte', 'Appartement 3 pièces 65 m² Lyon 3ème (69003). Quartier Montchat, proche commodités.'],
+    ['lien-ville-quartier', 'https://www.seloger.com/annonces/achat/appartement/bordeaux-33/chartrons/245678912.htm'],
+    ['lien-sans-lieu', 'https://www.leboncoin.fr/ad/ventes_immobilieres/2412345678']
+  ]) {
+    const h0 = await page.evaluate(() => location.hash);
+    await page.fill('#adText', txt); await page.click('#adForm [type=submit]');
+    await page.waitForFunction(() => document.querySelector('#adOut .ad-ok, #adOut .note'), null, { timeout: 25000 }).catch(() => {});
+    if (await page.$('#adOut .ad-ok')) { await page.waitForFunction(h => location.hash !== h, h0, { timeout: 15000 }).catch(() => {}); await attendreScore(page); }
+    s.annonces[nom] = await page.evaluate(() => ({ resultat: document.getElementById('adOut').innerText.replace(/\s*\n+\s*/g, ' | '), adresse: document.getElementById('placeLabel').textContent }));
+    if (nom === 'texte') { await montrer('secAd'); await capture(page, 'annonce'); }
+  }
+  await ctx.close();
+}
+
 // Contrôles : le parcours échoue si l'un d'eux ne passe pas
 const problemes = [];
 for (const s of rapport.scenarios) {
@@ -205,6 +251,18 @@ for (const s of rapport.scenarios) {
     if (s.choixFonds) problemes.push(`${s.nom} : le choix des fonds de carte est encore là`);
     if (!s.marqueurs && !/^0/.test(s.score || '')) problemes.push(`${s.nom} : aucun repère sur la carte`);
     if (!s.zonesMarche) problemes.push(`${s.nom} : zones de marche absentes`);
+    if (s.carteGL && (!/OpenStreetMap/.test(s.mentions || '') || !/OpenMapTiles/.test(s.mentions || ''))) problemes.push(`${s.nom} : mentions OpenStreetMap / OpenMapTiles absentes (${s.mentions})`);
+    if (/Leaflet/.test(s.mentions || '')) problemes.push(`${s.nom} : la mention Leaflet est encore affichée`);
+  }
+  if (s.nom === 'bas-du-panneau') {
+    if (!/Bruit autour de l'adresse/.test(s.bruitAir || '')) problemes.push(`bruit : non affiché (${(s.bruitAir || '').slice(0, 120)})`);
+    if (!/µg\/m³/.test(s.bruitAir || '')) problemes.push(`qualité de l'air : non affichée (${(s.bruitAir || '').slice(0, 200)})`);
+    if (!/wa\.me\/\?text=.*#lat=/.test((s.partage || {}).whatsapp || '')) problemes.push(`partage WhatsApp : lien incorrect (${(s.partage || {}).whatsapp})`);
+    if (!s.comparaison || s.comparaison.colonnes < 2) problemes.push('comparaison : tableau absent après une deuxième adresse');
+    const an = s.annonces || {};
+    if (!/^Trouvé/.test((an.texte || {}).resultat || '') || !/Lyon/.test((an.texte || {}).adresse || '')) problemes.push(`annonce (texte) : ${JSON.stringify(an.texte)}`);
+    if (!/^Trouvé/.test((an['lien-ville-quartier'] || {}).resultat || '') || !/Bordeaux/.test((an['lien-ville-quartier'] || {}).adresse || '')) problemes.push(`annonce (lien) : ${JSON.stringify(an['lien-ville-quartier'])}`);
+    if (!/Copiez/.test((an['lien-sans-lieu'] || {}).resultat || '')) problemes.push(`annonce (lien sans lieu) : ${JSON.stringify(an['lien-sans-lieu'])}`);
   }
   if (s.nom === 'plan-et-categorie') {
     if (!s.bandeau) problemes.push('catégorie seule : pas de bandeau sur la carte');

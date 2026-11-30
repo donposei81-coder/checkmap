@@ -44,6 +44,9 @@ button{cursor:pointer}
 #map{position:fixed;inset:0;background:#bcc5da}
 .leaflet-container{font:inherit}
 .leaflet-top{top:env(safe-area-inset-top)}
+/* Mentions de la carte : petites et discrètes, mais lisibles */
+.leaflet-container .leaflet-control-attribution{font-size:10px;line-height:1.5;padding:0 5px;background:rgba(255,255,255,.6);color:#5d6b78;border-top-left-radius:6px}
+.leaflet-container .leaflet-control-attribution a{color:inherit;text-decoration:none}
 
 /* Panneau légende */
 #panel{position:fixed;z-index:1000;top:14px;left:14px;bottom:14px;width:384px;display:flex;flex-direction:column;background:var(--panel);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden}
@@ -105,7 +108,7 @@ button{cursor:pointer}
 .cat.off .nm,.cat.off .meta{opacity:.5}
 .cat.off .bar{display:none}
 
-.cmp{margin-top:16px;padding:14px;border-radius:14px;border:1.5px dashed var(--brown)}
+.cmp{margin-top:4px}
 .cmp h3{margin:0 0 8px;font-size:15px}
 .cmp table{width:100%;border-collapse:collapse;font-size:14px}
 .cmp th,.cmp td{padding:6px 4px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -243,6 +246,26 @@ button{cursor:pointer}
 .link{border:0;background:none;color:var(--mag-ink);font-weight:800;font-size:15px;min-height:40px;padding:0 4px}
 .pform{display:grid;gap:8px;margin-top:8px}
 .pform input{height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px}
+.pform textarea{min-height:76px;resize:vertical;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);font:inherit;font-size:16px}
+.actions.share3{grid-template-columns:repeat(auto-fit,minmax(0,1fr));margin-top:8px}
+.actions a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+#secShare .actions:first-of-type{margin-top:10px}
+#shWa{border-color:#25d366;color:#0f7a3c}
+#shSms{border-color:#7fb2ff;color:#1f4fb8}
+.cmp-l{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.cmp-l li{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.cmp-l li span{flex:1;min-width:0}
+.cmp-l .k{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#13242e;color:#fff;font-weight:800;font-size:12px}
+.cmp-l .k.cur{background:var(--mag,#ff3d8b)}
+.cmp-l button{flex:none;border:0;background:none;font-size:18px;line-height:1;color:var(--mute);padding:2px 6px}
+.env-sum{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px}
+.env-sum .lv{grid-row:auto;padding:3px 8px}
+#adOut .hint{margin:8px 0 0}
+#adOut b{font-weight:800}
+#adOut .note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff4e5;color:#7a4300;font-size:14px;line-height:1.4}
+#adOut .ad-ok{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#e8f8ef;color:#0f5c32;font-size:14px;line-height:1.4}
+#adOut .ad-ok b{display:block}
+#compare .btns{display:flex;gap:8px}
 .pform .row{display:flex;gap:8px;justify-content:flex-end}
 .trip{display:grid;grid-template-columns:32px minmax(0,1fr) 36px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .trip:first-child{border-top:0}
@@ -314,7 +337,6 @@ body.lagon .chip[aria-pressed=true]{border-color:#ff3d8b;color:#d81b66;backgroun
 body.lagon .cat input,body.lagon .uni input{accent-color:#ff3d8b}
 body.lagon .search input:focus,body.lagon #ask:focus{border-color:#14afd0}
 body.lagon .btn.dark{background:linear-gradient(135deg,#ff3d8b,#ff7a59);border-color:transparent;color:#fff}
-body.lagon .cmp{border-color:#14afd0}
 body.lagon #fab{background:linear-gradient(135deg,#ff3d8b,#ff7a59);box-shadow:0 10px 26px rgba(255,61,139,.45)}
 body.lagon .sheet header,body.lagon #chat header{background:linear-gradient(90deg,#14afd0,#1fc9b5);color:#fff}
 body.lagon .m.u{background:linear-gradient(135deg,#ff3d8b,#ff7a59);color:#fff}
@@ -350,7 +372,7 @@ body.lagon .btn{border-color:#cfe3ea;background:#fff}
 body.lagon #favBtn{border-color:#ffc94d;color:#9a5b00}
 body.lagon #favBtn[aria-pressed=true]{background:linear-gradient(135deg,#ffd34d,#ffb300);border-color:transparent;color:#5a3500}
 body.lagon #shareBtn{border-color:#7fdcec;color:#08799a}
-body.lagon #pinBtn{border-color:#c3b2ff;color:#5b3fd6}
+body.lagon #pinBtn{border-color:#c3b2ff;color:#5b3fd6;margin-top:10px;width:100%}
 body.lagon .btn.dark{background:linear-gradient(120deg,#ff3d8b,#ff7a59 60%,#ffb300);box-shadow:0 6px 16px rgba(255,61,139,.3)}
 body.lagon #fab{background:linear-gradient(120deg,#ff3d8b,#ff7a59,#ffb300,#ff3d8b);background-size:300% 100%;animation:flow 6s linear infinite;box-shadow:0 10px 26px rgba(255,61,139,.45)}
 body.lagon #fab svg{animation:bob 2.6s ease-in-out infinite}
@@ -442,7 +464,6 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
 
     <p class="hint" style="margin:8px 0 0">Cochez ce qui compte pour vous. Touchez un nom pour ne voir que ces lieux sur la carte.</p>
     <div id="cats"><p class="hint" style="margin-top:16px">Chargement des lieux du quartier…</p></div>
-    <div id="compare"></div>
 
     <section class="uni info" id="secRisks" style="--u1:#e5484d;--u2:#ff8a4c">
       <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="M12 8v4.5M12 15.5h.01"/></svg>Risques à l'adresse</h2>
@@ -452,9 +473,13 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
       <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M6 9v11h12V9"/><path d="M14.3 12.2a2.6 2.6 0 1 0 0 4.1M9.6 13.6h3.4M9.6 15h3.4"/></svg>Prix de l'immobilier</h2>
       <div id="fichePrice"><p class="hint">Choisissez une adresse.</p></div>
     </section>
+    <section class="uni info" id="secEnv" style="--u1:#4f63d9;--u2:#1fb5c9">
+      <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-4v13l-4-4H4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Bruit et qualité de l'air</h2>
+      <div id="ficheEnv"><p class="hint">Choisissez une adresse.</p></div>
+    </section>
 
     <section class="card" style="--k1:#8b5cf6;--k2:#2f62ff">
-      <div class="card-h"><h2>Mes lieux importants</h2><button type="button" class="link" id="addPlaceBtn">+ Ajouter</button></div>
+      <div class="card-h"><h2>Mes trajets : travail, école…</h2><button type="button" class="link" id="addPlaceBtn">+ Ajouter</button></div>
       <form id="placeForm" class="pform" hidden autocomplete="off">
         <div class="chips" id="placeKinds"></div>
         <input id="placeName" maxlength="40" placeholder="Nom (ex. Bureau, École de Léa)" aria-label="Nom du lieu">
@@ -464,13 +489,33 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
       <div id="trips"></div>
     </section>
 
-    <div class="actions">
-      <button class="btn" id="favBtn" type="button" aria-pressed="false">☆ Enregistrer</button>
-      <button class="btn dark" id="bilanBtn" type="button">Partager le bilan</button>
-      <button class="btn" id="shareBtn" type="button">Partager le lien</button>
-      <button class="btn" id="pinBtn" type="button">Comparer…</button>
-    </div>
-    <p class="credits">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL), extraits Geofabrik mis à jour chaque semaine. Fond de carte <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (style CheckMap), plan <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> en secours. Adresses, itinéraires et zones de marche : Géoplateforme de l'IGN (Licence Ouverte). Distances à vol d'oiseau, temps de marche estimés avec 30 % de détour.</p>
+    <section class="card" id="secCompare" style="--k1:#0b98a8;--k2:#2f62ff">
+      <div class="card-h"><h2>Comparer des adresses</h2></div>
+      <div id="compare"></div>
+    </section>
+
+    <section class="card" id="secAd" style="--k1:#ff7a00;--k2:#ff2f7e">
+      <div class="card-h"><h2>Une annonce immobilière ?</h2></div>
+      <form id="adForm" class="pform" autocomplete="off">
+        <textarea id="adText" rows="3" placeholder="Collez le lien ou le texte de l'annonce" aria-label="Lien ou texte de l'annonce"></textarea>
+        <div class="row"><button type="submit" class="btn sm dark">Trouver le quartier</button></div>
+      </form>
+      <div id="adOut"><p class="hint">CheckMap retrouve l'adresse, le quartier ou la ville de l'annonce et lance le bilan.</p></div>
+    </section>
+
+    <section class="card" id="secShare" style="--k1:#12b05a;--k2:#2f62ff">
+      <div class="card-h"><h2>Enregistrer et partager</h2></div>
+      <div class="actions">
+        <button class="btn" id="favBtn" type="button" aria-pressed="false">☆ Enregistrer</button>
+        <button class="btn dark" id="bilanBtn" type="button">Bilan en image ou PDF</button>
+      </div>
+      <div class="actions share3">
+        <a class="btn" id="shWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" id="shSms" href="#">SMS</a>
+        <button class="btn" id="shareBtn" type="button">Copier le lien</button>
+      </div>
+    </section>
+    <p class="credits">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL), extraits Geofabrik mis à jour chaque semaine. Fond de carte <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (style CheckMap), plan <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> en secours. Adresses, itinéraires et zones de marche : Géoplateforme de l'IGN (Licence Ouverte). Bruit : routes et voies ferrées de la BD TOPO (IGN) et plans d'exposition au bruit des aéroports (DGAC). Qualité de l'air : <a href="https://www.ineris.fr/" target="_blank" rel="noopener">Ineris</a>, concentrations annuelles par commune (Licence Ouverte). Distances à vol d'oiseau, temps de marche estimés avec 30 % de détour.</p>
     <p class="legal"><a href="confidentialite.html">Confidentialité</a><a href="assistance.html">Assistance</a></p>
   </div>
 </aside>
@@ -1177,7 +1222,7 @@ function scoreLabel(s){
 const S = {
   center: null, label: '', r: 800,
   active: new Set(PACKS.emmenagement.cats),
-  places: [], stats: null, cmpA: null, tok: 0, labelTok: 0,
+  places: [], stats: null, cmp: [], tok: 0, labelTok: 0,   // cmp : adresses gardées pour la comparaison (2 au plus)
   focus: null,                                     // catégorie affichée seule sur la carte
   route: null,                                     // itinéraire à pied affiché vers un lieu
   open: new Set(store.get('cm:open', []))          // univers dont toutes les catégories sont visibles
@@ -1194,11 +1239,12 @@ if (fromHash.cats) S.active = new Set(fromHash.cats);
 const servedOverHttp = /^https?:$/.test(location.protocol);
 const map = L.map('map', { zoomControl: false, attributionControl: true, maxZoom: 19 }).setView([46.6, 2.4], 6);
 L.control.zoom({ position: 'topright' }).addTo(map);
-map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+map.attributionControl.setPrefix(false);
 // Fond de carte sans clé et utilisable dans une appli commerciale : style maison sur les tuiles vectorielles
 // OpenFreeMap (schéma OpenMapTiles) ; en secours (pas de WebGL, tuiles injoignables), le plan de l'IGN.
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const OFM_ATTR = '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · ' + OSM_ATTR;
+// Mentions obligatoires des licences : OpenMapTiles et OpenStreetMap (citer OpenFreeMap est facultatif : il est cité dans les crédits du panneau)
+const OFM_ATTR = '© <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · ' + OSM_ATTR;
 const OFM = 'https://tiles.openfreemap.org/';
 const IGN_ATTR = 'Fond © <a href="https://www.ign.fr/">IGN</a> · Géoplateforme';
 const ign = (layer, fmt, opt) => L.tileLayer(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&TILEMATRIXSET=PM&FORMAT=${fmt}&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`,
@@ -1334,8 +1380,16 @@ const pinIcon = (fill, letter) => L.divIcon({
 const ringIcon = L.divIcon({ className: 'ringpin', iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -16], html: '<i></i><i></i><b></b>' });
 const centerMarker = L.marker([0, 0], { icon: ringIcon, draggable: true, autoPan: true, zIndexOffset: 1000, keyboard: true, title: 'Point analysé (déplaçable)' });
 const circle = L.circle([0, 0], { radius: S.r, color: '#ff3d8b', weight: 2.5, dashArray: '6 7', fillColor: '#ffffff', fillOpacity: 0.1, interactive: false });
-const aMarker = L.marker([0, 0], { icon: pinIcon('#13242e', 'A'), zIndexOffset: 900, title: 'Point A (comparaison)' });
-const aCircle = L.circle([0, 0], { radius: S.r, color: '#0077b6', weight: 1.5, dashArray: '3 6', fill: false, interactive: false });
+// Adresses gardées pour la comparaison : repère lettré et rayon en pointillés
+const cmpLayer = L.layerGroup().addTo(map);
+const CMP_K = ['A', 'B', 'C'];
+function drawCmp(){
+  cmpLayer.clearLayers();
+  S.cmp.forEach((p, i) => {
+    L.marker(p.c, { icon: pinIcon('#13242e', CMP_K[i]), zIndexOffset: 900, title: `${CMP_K[i]} : ${p.label}` }).bindTooltip(`${CMP_K[i]} : ${esc(p.label)}`).addTo(cmpLayer);
+    L.circle(p.c, { radius: S.r, color: '#0077b6', weight: 1.5, dashArray: '3 6', fill: false, interactive: false }).addTo(cmpLayer);
+  });
+}
 // Regroupement des repères, désactivé à partir du zoom 17. Un groupe d'une seule catégorie montre son pictogramme,
 // un groupe mélangé une couronne aux couleurs des univers.
 const layer = (L.markerClusterGroup ? L.markerClusterGroup({
@@ -1597,7 +1651,7 @@ async function analyze(){
     const res = await getPlaces(S.center, S.r, slow);
     if (tok !== S.tok) return;
     S.places = res.places; S.failed = false; S.placesFor = placeKey(S.center);
-    if (S.cmpA) S.cmpA.places = (await getPlaces(S.cmpA.c, S.r, slow)).places;
+    for (const p of S.cmp) p.places = (await getPlaces(p.c, S.r, slow)).places;
     if (tok !== S.tok) return;
     hideError();
     if (res.stale) toast('Serveurs indisponibles : affichage des données en cache.');
@@ -1786,7 +1840,7 @@ function renderRadii(){
 }
 $('#radii').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) setRadius(+b.dataset.r); });
 function setRadius(r){
-  S.r = r; circle.setRadius(r); aCircle.setRadius(r);
+  S.r = r; circle.setRadius(r); drawCmp();
   renderRadii(); fitView(); return analyze();
 }
 
@@ -1803,47 +1857,68 @@ $('#packs').addEventListener('click', e => {
 });
 
 /* Comparaison A / B */
-function pinA(){
-  if (!S.center) return;
-  S.cmpA = { c: S.center.slice(), label: S.label, places: S.places };
-  aMarker.setLatLng(S.cmpA.c).addTo(map).bindTooltip('A : ' + S.label);
-  aCircle.setLatLng(S.cmpA.c).setRadius(S.r).addTo(map);
-  render();
+// Comparer 2 ou 3 adresses : on garde jusqu'à deux adresses, l'adresse affichée fait la dernière colonne
+const sameSpot = (a, b) => dist(a, b) < 30;
+function pinCmp(){
+  if (!S.center || S.cmp.length >= 2 || S.cmp.some(p => sameSpot(p.c, S.center))) return false;
+  S.cmp.push({ c: S.center.slice(), label: S.label, places: S.places, fiche: S.fiche, env: S.env });
+  drawCmp(); render(); return true;
 }
-function clearA(){ S.cmpA = null; aMarker.remove(); aCircle.remove(); render(); }
-$('#pinBtn').addEventListener('click', () => {
-  pinA();
-  toast('Point A épinglé. Cherchez ou cliquez une autre adresse pour la comparer.');
-  if (!isMobile()) q.focus();
-});
+function unpinCmp(i){ S.cmp.splice(i, 1); drawCmp(); render(); }
+// Résumé d'une adresse pour le tableau : transports, prix, risques, bruit, air (quand ils sont connus)
+function cmpExtras(f, e){
+  const tr = f && (f.freq ? FREQ_SHORT(f.freq.perHour) : f.lines ? `${f.lines.reduce((k, l) => k + l.refs.length, 0)} lignes` : null);
+  const pr = f && f.price && (f.price.appart || f.price.maison);
+  const rk = f && f.risks ? f.risks.filter(r => r.level >= 2).length : null;
+  return { tr, pr, prv: pr || null, rk, br: e && e.noise ? e.noise.level : null, air: e && e.air && e.air.level != null ? e.air.level : null };
+}
 function renderCompare(){
   const box = $('#compare');
-  $('#pinBtn').textContent = S.cmpA ? 'Mettre ce point en A' : 'Comparer…';
-  if (!S.cmpA) { box.innerHTML = ''; return; }
-  const A = computeStats(S.cmpA.c, S.r, S.cmpA.places || [], S.active), B = S.stats;
-  const same = dist(S.cmpA.c, S.center) < 30;
-  const cell = (x, o) => {
-    const t = x.n ? `${x.n} · ${walkMin(x.d)} min` : '–';
-    const win = x.n && (!o.n || x.d < o.d - 1);
-    return `<td class="${win ? 'win' : ''}">${t}</td>`;
-  };
-  const rows = CATS.filter(c => S.active.has(c.id)).map(c => `<tr><td>${catIco(c, 16)} ${esc(c.name)}</td>${cell(A.per[c.id], B.per[c.id])}${cell(B.per[c.id], A.per[c.id])}</tr>`).join('');
-  const sa = A.score ?? 0, sb = B.score ?? 0;
-  box.innerHTML = `<div class="cmp"><h3>Comparaison de deux adresses</h3>
-    <p class="hint" style="margin:0 0 8px"><b>A</b> : ${esc(S.cmpA.label)}<br><b>B</b> : ${same ? 'choisissez une autre adresse' : esc(S.label)}</p>
-    <table><thead><tr><th>Catégorie</th><th>A</th><th>B</th></tr></thead><tbody>
-    <tr class="tot"><td>Score /100</td><td class="${sa > sb ? 'win' : ''}">${A.score ?? '–'}</td><td class="${sb > sa ? 'win' : ''}">${same ? '–' : B.score ?? '–'}</td></tr>
-    ${same ? '' : rows}</tbody></table>
-    <p class="hint" style="margin:6px 0 0">Nombre de lieux · temps de marche vers le plus proche.</p>
-    <div class="btns"><button type="button" class="btn sm" id="swapA">Échanger A et B</button><button type="button" class="btn sm" id="clearA">Fermer</button></div></div>`;
-  $('#clearA').onclick = clearA;
-  $('#swapA').onclick = () => {
-    if (same) return;
-    const a = S.cmpA, b = { c: S.center.slice(), label: S.label, places: S.places };
-    S.cmpA = b; aMarker.setLatLng(b.c).setTooltipContent('A : ' + b.label); aCircle.setLatLng(b.c);
-    q.value = a.label; setCenter(a.c, a.label);
-  };
+  const here = S.center && !S.cmp.some(p => sameSpot(p.c, S.center));
+  const full = S.cmp.length >= 2;
+  const btn = !S.center || !here ? '' : full
+    ? '<p class="hint" style="margin:8px 0 0">Trois adresses au plus : retirez-en une pour en ajouter une autre.</p>'
+    : `<button type="button" class="btn sm" id="pinBtn">${S.cmp.length ? 'Ajouter aussi cette adresse' : 'Garder cette adresse pour comparer'}</button>`;
+  const list = (cols) => `<ul class="cmp-l">${cols.map(p => `<li><span class="k${p.cur ? ' cur' : ''}">${p.k}</span><span>${esc(p.label || 'Point sur la carte')}${p.cur ? ' <small class="hint">(adresse affichée)</small>' : ''}</span>${p.cur ? '' : `<button type="button" data-unpin="${p.i}" aria-label="Retirer ${p.k}">×</button>`}</li>`).join('')}</ul>`;
+  if (!S.cmp.length) {
+    box.innerHTML = `<p class="hint" style="margin:8px 0 0">Gardez cette adresse, puis cherchez-en une ou deux autres : leurs bilans s'affichent côte à côte.</p>${btn}`;
+  } else {
+    const cols = S.cmp.map((p, i) => ({ ...p, i, k: CMP_K[i], st: computeStats(p.c, S.r, p.places || [], S.active), x: cmpExtras(p.fiche, p.env) }));
+    if (here && S.stats) cols.push({ c: S.center, label: S.label, cur: true, k: CMP_K[S.cmp.length], st: S.stats, x: cmpExtras(S.fiche, S.env) });
+    if (cols.length < 2) {
+      box.innerHTML = list(cols) + '<p class="hint" style="margin:8px 0 0">Cherchez maintenant une autre adresse (barre de recherche ou clic sur la carte) : le tableau apparaîtra ici.</p>';
+    } else {
+      // Meilleure valeur d'une ligne : la plus grande (score) ou la plus petite (distance, prix, risques, bruit)
+      // nullWorst : une catégorie sans aucun lieu perd face à une adresse qui en a
+      const best = (vals, high, nullWorst) => { const v = vals.filter(x => x != null); return !v.length || (v.length < 2 && !(nullWorst && v.length < vals.length)) ? null : high ? Math.max(...v) : Math.min(...v); };
+      const row = (name, vals, show, high, cls = '', nullWorst = false) => {
+        const b = best(vals, high, nullWorst);
+        return `<tr class="${cls}"><td>${name}</td>${vals.map((v, i) => `<td class="${b != null && v === b && vals.filter(x => x === b).length < vals.length ? 'win' : ''}">${v == null ? '–' : show(v, i)}</td>`).join('')}</tr>`;
+      };
+      const cats = CATS.filter(c => S.active.has(c.id)).map(c => {
+        const ds = cols.map(p => p.st.per[c.id].n ? p.st.per[c.id].d : null);
+        return row(`${catIco(c, 16)} ${esc(c.name)}`, ds, (d, i) => `${cols[i].st.per[c.id].n} · ${walkMin(d)} min`, false, '', true);
+      }).join('');
+      const ex = k => cols.map(p => p.x[k]);
+      const extra = [
+        ex('tr').some(v => v != null) ? `<tr><td>Transports</td>${cols.map(p => `<td>${p.x.tr ? esc(p.x.tr) : '–'}</td>`).join('')}</tr>` : '',
+        ex('prv').some(v => v != null) ? row('Prix au m²', ex('prv'), v => fmtEur(v), false) : '',
+        ex('rk').some(v => v != null) ? row('Risques à surveiller', ex('rk'), v => String(v), false) : '',
+        ex('br').some(v => v != null) ? row('Bruit', ex('br'), v => NOISE_LVL[v], false) : '',
+        ex('air').some(v => v != null) ? row('Qualité de l\'air', ex('air'), v => AIR_LVL[v], false) : ''
+      ].join('');
+      box.innerHTML = `<div class="cmp"><table><thead><tr><th></th>${cols.map(p => `<th>${p.k}</th>`).join('')}</tr></thead><tbody>
+        ${row('Score /100', cols.map(p => p.st.score ?? null), v => v, true, 'tot')}
+        ${extra}${cats}</tbody></table>
+        <p class="hint" style="margin:6px 0 0">Nombre de lieux · temps de marche vers le plus proche. En couleur : la meilleure adresse de chaque ligne.</p></div>` + list(cols);
+    }
+    box.innerHTML += btn + '<div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="clearCmp">Effacer la comparaison</button></div>';
+  }
+  const pb = $('#pinBtn');
+  if (pb) pb.onclick = () => { if (pinCmp()) toast(`Adresse ${CMP_K[S.cmp.length - 1]} gardée. Cherchez ou touchez une autre adresse sur la carte.`); };
+  const cl = $('#clearCmp'); if (cl) cl.onclick = () => { S.cmp = []; drawCmp(); render(); };
 }
+$('#compare').addEventListener('click', e => { const b = e.target.closest('[data-unpin]'); if (b) unpinCmp(+b.dataset.unpin); });
 
 /* Lien partageable */
 function readHash(){
@@ -1859,21 +1934,145 @@ function hashStr(){
   return h.toString();
 }
 function writeHash(){ if (S.center) try { history.replaceState(null, '', '#' + hashStr()); } catch {} }
-$('#shareBtn').addEventListener('click', async () => {
+function shareUrl(){
   const base = servedOverHttp && !NATIVE ? location.href.split('#')[0] : SITE_URL;
-  const url = base ? base + '#' + hashStr() : '';
+  return base ? base + '#' + hashStr() : '';
+}
+function shareText(){
+  const sc = S.stats && S.stats.score != null ? ` : ${S.stats.score}/100` : '';
+  return `CheckMap, ${S.label}${sc}`;
+}
+// WhatsApp et SMS : le lien est préparé au moment du clic (adresse et score à jour)
+$('#shWa').addEventListener('click', e => {
+  if (!S.center) { e.preventDefault(); return toast('Choisissez d\'abord une adresse.'); }
+  e.currentTarget.href = 'https://wa.me/?text=' + encodeURIComponent(`${shareText()}\n${shareUrl()}`);
+});
+$('#shSms').addEventListener('click', e => {
+  if (!S.center) { e.preventDefault(); return toast('Choisissez d\'abord une adresse.'); }
+  // « sms:?&body= » fonctionne sur iPhone et sur Android
+  e.currentTarget.href = 'sms:?&body=' + encodeURIComponent(`${shareText()} ${shareUrl()}`);
+});
+const shareSheet = () => !!(nativePlugin('Share') || (navigator.share && isMobile()));
+function shareLabels(){
+  $('#shareBtn').textContent = shareSheet() ? 'Autres…' : 'Copier le lien';
+  // Pas de SMS sur un ordinateur
+  $('#shSms').hidden = !(NATIVE || isMobile());
+}
+shareLabels();
+matchMedia('(max-width:760px)').addEventListener('change', shareLabels);
+$('#shareBtn').addEventListener('click', async () => {
+  if (!S.center) return toast('Choisissez d\'abord une adresse.');
+  const url = shareUrl();
   const share = nativePlugin('Share');
   try {
-    if (share) {
-      const sc = S.stats && S.stats.score != null ? ` : ${S.stats.score}/100` : '';
-      await share.share({ title: 'CheckMap : ' + S.label, text: `CheckMap, ${S.label}${sc}`, url: url || undefined }); return;
-    }
-    if (navigator.share && isMobile()) { await navigator.share({ title: 'CheckMap : ' + S.label, url }); return; }
+    if (share) { await share.share({ title: 'CheckMap : ' + S.label, text: shareText(), url: url || undefined }); return; }
+    if (navigator.share && isMobile()) { await navigator.share({ title: 'CheckMap : ' + S.label, text: shareText(), url }); return; }
     await navigator.clipboard.writeText(url); toast('Lien copié dans le presse-papiers.');
   } catch (e) {
     if (e && e.name === 'AbortError') return;
     q.value = url; q.select(); toast('Copiez le lien affiché dans la barre de recherche.');
   }
+});
+
+/* Annonce immobilière : on cherche l'adresse, le quartier ou la ville dans le lien ou le texte collé.
+   Les sites d'annonces ne laissent pas une appli lire leurs pages : seul ce qui est collé est analysé. */
+const AD_VOIE = "rue|avenue|av\\.?|boulevard|bd|place|allée|allee|chemin|impasse|quai|cours|route|square|passage|cité|cite|rond-point|esplanade|promenade|faubourg|fbg|sentier|parvis|hameau|montée|montee";
+const AD_STOP = new Set(('annonce annonces achat achats vente ventes location locations louer acheter vendre immobilier immobiliere immobilieres immo ' +
+  'appartement appartements maison maisons studio studios loft duplex triplex terrain terrains parking parkings garage box local locaux bureau bureaux villa propriete chambre ' +
+  'piece pieces chambres m2 m t1 t2 t3 t4 t5 t6 f1 f2 f3 f4 f5 p1 p2 p3 p4 p5 detail details fiche ad bien biens recherche resultats liste neuf ancien programme ' +
+  'trouver logement logements habitation offre offres classified classifieds property properties listing buy rent sale ' +
+  'www http https html htm php aspx fr com de du la le les des en a au aux et sur pour avec vue lumineux lumineuse renove renovee proche centre ville quartier secteur ' +
+  'agence particulier particuliers vendu prix euro euros').split(' '));
+// Nom de ville : mots en majuscule reliés par des espaces ou des traits d'union (« Saint-Genis-Laval », « Le Puy-en-Velay »)
+const AD_CITY = "(?<![\\wÀ-ÿ])[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ'’]+(?:[ -](?:[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ'’]+|en|sur|sous|lès|les|le|la|de|du|des|d'|l')){0,5}";
+const AD_NOTCITY = /^(Prix|Loyer|Surface|Charges|Honoraires|Tél|Tel|Réf|Ref|Lot|Dpe|Ges|Taxe|Appartement|Maison|Studio|Vente|Location|Achat|Bel|Belle|Beau|Superbe|Proche|Quartier|Secteur|Centre)\b/;
+const adArr = s => { const m = fold(s).match(/\b(paris|lyon|marseille)[\s-]*(\d{1,2})\s*(?:e|er|eme|ieme)\b/); return m ? `${m[1][0].toUpperCase() + m[1].slice(1)} ${m[2]}e` : null; };
+// Candidats de recherche, du plus précis au plus large : [{ q, kind: 'adresse' | 'quartier' | 'ville' }]
+function adCandidates(raw){
+  const text = String(raw || '').replace(/\s+/g, ' ').trim();
+  const out = [], add = (q, kind) => { q = q.replace(/\s+/g, ' ').replace(/\s+,/g, ',').trim(); if (q.length > 2 && !out.some(o => fold(o.q) === fold(q))) out.push({ q, kind }); };
+  const urlM = text.match(/https?:\/\/[^\s]+/);
+  const plain = (urlM ? text.replace(urlM[0], ' ') : text).replace(/\s+/g, ' ');
+  // Code postal et ville : « 69003 Lyon », « Lyon 3e (69003) », « Nantes 44000 »
+  let cp = null, city = null, m;
+  const okCity = c => c && !AD_NOTCITY.test(c);
+  m = plain.match(new RegExp(`\\b((?:0[1-9]|[1-8]\\d|9[0-5]|2[AB])\\d{3})\\s+(${AD_CITY})`));
+  if (m && okCity(m[2])) { cp = m[1]; city = m[2]; }
+  if (!city) { m = plain.match(new RegExp(`(${AD_CITY})\\s*\\(\\s*(\\d{5}|\\d{2}|2[AB])\\s*\\)`)); if (m && okCity(m[1])) { city = m[1]; if (m[2].length === 5) cp = m[2]; } }
+  if (!city) { m = plain.match(new RegExp(`(${AD_CITY})\\s+((?:0[1-9]|[1-8]\\d|9[0-5])\\d{3})\\b(?!\\s*(?:€|eur|m²|m2))`)); if (m && okCity(m[1])) { city = m[1]; cp = m[2]; } }
+  const arr = adArr(plain) || (urlM ? adArr(urlM[0].replace(/[-_/]+/g, ' ')) : null);
+  // Lien : morceaux du chemin (« /achat/appartement/lyon-3eme-69/montchat/123.htm »)
+  const slug = [];
+  if (urlM) {
+    try {
+      const u = new URL(urlM[0]);
+      for (const seg of decodeURIComponent(u.pathname).split('/').filter(Boolean)) {
+        const w = fold(seg.replace(/\.(html?|php|aspx)$/, '')).split(/[-_+.,]+/).filter(Boolean);
+        const keep = []; let dep = null;
+        for (const x of w) {
+          if (/^\d{5}$/.test(x)) { cp = cp || x; continue; }
+          if (/^(\d{2}|2a|2b)$/.test(x) && keep.length) { dep = x; continue; }
+          if (/^\d{1,2}(e|er|eme|ieme)$/.test(x) && keep.length) { keep.push(parseInt(x, 10) + 'e'); continue; }
+          if (/\d/.test(x) || AD_STOP.has(x) || x.length < 2) continue;
+          keep.push(x);
+        }
+        if (keep.length && keep.length <= 5) slug.push({ name: keep.join(' '), dep });
+      }
+    } catch {}
+  }
+  const where = arr || (city ? `${cp ? cp + ' ' : ''}${city}` : cp || '');
+  // Adresse : « 12 rue de la Paix 75002 Paris », « 8, chemin des Vignes, Saint-Genis-Laval »
+  const a = plain.match(new RegExp(`\\b(\\d{1,4}(?:\\s?(?:bis|ter))?,?\\s+(?:${AD_VOIE})\\s+[^,.;:()\\d]{2,50}?)(?=\\s*(?:[,.;:()]|$|\\d{5}\\b|-\\s))`, 'i'));
+  if (a) {
+    const rest = plain.slice(a.index + a[0].length);
+    const after = rest.match(new RegExp(`^\\s*[,–-]?\\s*(?:((?:0[1-9]|[1-8]\\d|9[0-5]|2[AB])\\d{3})\\s+)?(${AD_CITY})`));
+    const cpOnly = (rest.match(/^\s*,?\s*(\d{5})\b/) || [])[1];
+    const tail = after && okCity(after[2]) ? `${after[1] || ''} ${after[2]}` : cpOnly ? `${cpOnly} ${city || ''}` : where;
+    add(`${a[1].replace(/,$/, '')} ${tail}`, 'adresse');
+    if (!city && after && okCity(after[2])) city = after[2];
+  }
+  const town = where || city || (slug.find(p => p.dep) || slug[0] || {}).name || '';
+  // Quartier : « quartier Montchat », « secteur des Chartrons »
+  m = plain.match(/\b(?:[Qq]uartier|[Ss]ecteur)\s+(?:de\s+la\s+|de\s+l['’]|du\s+|des\s+|de\s+)?([A-ZÀ-ÖØ-Þ][\wÀ-ÿ'’\-]+(?:\s+[A-ZÀ-ÖØ-Þ][\wÀ-ÿ'’\-]+){0,3})/);
+  if (m && town) add(`${m[1]} ${town}`, 'quartier');
+  // Dans un lien, une ville suivie d'un quartier (…/lyon-3eme-69/montchat/…)
+  const si = slug.findIndex(p => p.dep);
+  if (si >= 0 && slug[si + 1]) add(`${slug[si + 1].name} ${slug[si].name}`, 'quartier');
+  if (where) add(where, 'ville');
+  else if (city) add(city, 'ville');
+  for (const p of slug) add(p.name, 'ville');
+  return { list: out.slice(0, 5), url: !!urlM };
+}
+// Un résultat de recherche ne compte que s'il reprend au moins la moitié des mots cherchés
+function adMatch(qs, g){
+  const want = words(qs).filter(w => !/^\d+e?$/.test(w) || w.length === 5);
+  if (!want.length) return false;
+  const have = new Set(words([g.main, g.sub, g.city, g.label].join(' ')));
+  return want.filter(w => have.has(w)).length / want.length >= 0.5;
+}
+const AD_KIND = { adresse: 'l\'adresse', quartier: 'le quartier', ville: 'la ville' };
+const AD_NONE = 'Ce lien ne contient pas le lieu du bien, et les sites d\'annonces ne laissent pas les applis lire leurs pages. Copiez plutôt le texte de l\'annonce (titre et description) ou tapez l\'adresse, puis réessayez.';
+$('#adForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const raw = $('#adText').value.trim(), out = $('#adOut');
+  if (!raw) return $('#adText').focus();
+  const { list, url } = adCandidates(raw);
+  if (!list.length) { out.innerHTML = `<p class="note">${url ? AD_NONE : 'Aucune adresse, ville ou code postal trouvés dans ce texte. Ajoutez la ville ou le code postal du bien.'}</p>`; return; }
+  const btn = $('#adForm').querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Recherche…';
+  out.innerHTML = ficheWait('Recherche du lieu de l\'annonce…');
+  let hit = null;
+  for (const cand of list) {
+    const g = await geocode(cand.q);
+    if (g && adMatch(cand.q, g)) { hit = { cand, g }; break; }
+  }
+  btn.disabled = false; btn.textContent = 'Trouver le quartier';
+  if (!hit) { out.innerHTML = `<p class="note">Lieu introuvable (« ${esc(list[0].q)} »). Copiez le texte de l'annonce ou tapez l'adresse ou la ville du bien.</p>`; return; }
+  const { cand, g } = hit;
+  out.innerHTML = `<p class="ad-ok"><b>Trouvé : ${AD_KIND[cand.kind]}</b> ${esc(g.label)}</p>` +
+    (cand.kind === 'adresse' ? '' : '<p class="hint" style="margin:4px 0 0">Les annonces donnent rarement l\'adresse exacte. Si vous la connaissez, touchez la carte au bon endroit ou tapez-la dans la recherche.</p>');
+  q.value = g.label;
+  if (isMobile()) openSheet(false);
+  setCenter(g.c, g.label);
 });
 
 /* Feuille mobile */
@@ -1956,8 +2155,8 @@ async function send(text){
       wait.innerHTML = `<p>Je n'ai pas reconnu de besoin, d'adresse ou de distance dans votre phrase.</p><p>Essayez par exemple : « écoles et parcs à 10 min à pied près de la gare de Nantes », « ajoute les pharmacies », « sans voiture ».</p>`;
       return;
     }
-    if (plan.compare && S.center && plan.address) { pinA(); tags.push('Comparaison A / B'); }
-    if (plan.radius) { S.r = plan.radius.r; circle.setRadius(S.r); aCircle.setRadius(S.r); tags.push(`Rayon ${fmtDist(S.r)} ≈ ${walkMin(S.r)} min`); }
+    if (plan.compare && S.center && plan.address) { pinCmp(); tags.push('Comparaison'); }
+    if (plan.radius) { S.r = plan.radius.r; circle.setRadius(S.r); drawCmp(); tags.push(`Rayon ${fmtDist(S.r)} ≈ ${walkMin(S.r)} min`); }
     if (plan.cats) S.active = new Set(plan.cats);
     plan.packs.forEach(p => tags.push('Pack ' + PACKS[p].name));
     if (plan.cats && !plan.packs.length && plan.mentioned.length) tags.push((ADD_RE.test(norm(text)) ? '+ ' : '') + plan.mentioned.map(id => CAT[id].name).join(', '));
@@ -1979,7 +2178,7 @@ async function send(text){
     wait.innerHTML = `<p>${intro}</p>${tags.length ? `<div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}` +
       (notFound ? `<p>Je n'ai pas trouvé l'adresse « ${esc(notFound)} ». J'analyse le point actuel.</p>` : '') +
       ($('#err').hidden ? bilanHtml() : '<p>Les données du quartier n\'ont pas pu être chargées (serveurs indisponibles). Réessayez dans un instant.</p>');
-    if (plan.compare && S.cmpA) wait.innerHTML += '<p style="margin-top:6px">Le tableau de comparaison A / B est dans le panneau.</p>';
+    if (plan.compare && S.cmp.length) wait.innerHTML += '<p style="margin-top:6px">Le tableau de comparaison est en bas du panneau.</p>';
   } catch (e) {
     wait.innerHTML = '<p>Une erreur est survenue pendant l\'analyse. Réessayez.</p>';
   } finally {
@@ -2028,6 +2227,7 @@ function snapshot(){
     q15: S.q15 && S.q15.key === placeKey(S.center) ? { ok: S.q15.ok, total: S.q15.total } : null,
     fiche: S.fiche && S.fiche.key === placeKey(S.center) ? { risks: S.fiche.risks, price: S.fiche.price, lines: S.fiche.lines, freq: S.fiche.freq && { perHour: S.fiche.freq.perHour, routes: S.fiche.freq.routes.slice(0, 12) }, url: S.fiche.url } : null,
     trips: S.trips && S.trips.key === placeKey(S.center) ? S.trips.rows : [],
+    env: S.env && S.env.key === placeKey(S.center) ? { noise: S.env.noise, air: S.env.air && S.env.air.items ? S.env.air : null } : null,
     ts: Date.now()
   };
 }
@@ -2337,6 +2537,143 @@ $('#brief').addEventListener('click', e => {
 });
 
 /* ============================================================
+   Bruit et qualité de l'air à l'adresse
+   - Bruit : estimation d'après la distance aux grands axes routiers et aux voies ferrées (BD TOPO de l'IGN)
+     et les plans d'exposition au bruit des aéroports (DGAC), servis par la Géoplateforme, sans clé.
+   - Air : concentrations moyennes annuelles de la commune (Ineris), pré-calculées dans air/ (outils/air).
+   ============================================================ */
+const WFS = 'https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&OUTPUTFORMAT=application/json';
+const NOISE_LVL = ['Calme', 'Peu bruyant', 'Bruyant', 'Très bruyant'];
+const AIR_LVL = ['Bonne', 'Correcte', 'Médiocre', 'Mauvaise'];
+const bboxAround = (c, m) => { const dy = m / 111320, dx = m / (111320 * Math.cos(c[0] * Math.PI / 180)); return [c[0] - dy, c[1] - dx, c[0] + dy, c[1] + dx]; };
+function wfs(type, props, filter, c, m, count = 800){
+  const b = bboxAround(c, m).map(v => v.toFixed(6)).join(',');
+  const cql = `${filter ? filter + ' AND ' : ''}BBOX(geometrie,${b})`;
+  return fetchJSON(`${WFS}&TYPENAMES=${type}&COUNT=${count}&PROPERTYNAME=${props},geometrie&CQL_FILTER=${encodeURIComponent(cql)}`, {}, 15000)
+    .then(j => j.features || []);
+}
+// Distance en mètres d'un point à une ligne (projection locale, suffisante à quelques centaines de mètres)
+function distToLine(c, g){
+  const k = Math.cos(c[0] * Math.PI / 180) * 111320, X = p => (p[0] - c[1]) * k, Y = p => (p[1] - c[0]) * 111320;
+  const parts = !g ? [] : g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+  let best = Infinity;
+  for (const l of parts) for (let i = 1; i < l.length; i++) {
+    const ax = X(l[i - 1]), ay = Y(l[i - 1]), dx = X(l[i]) - ax, dy = Y(l[i]) - ay, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0;
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+// Niveau selon la distance : [très bruyant si plus près que…, bruyant…, peu bruyant…]
+const noiseAt = (d, t) => d < t[0] ? 3 : d < t[1] ? 2 : d < t[2] ? 1 : 0;
+const ROAD_NOISE = [
+  { test: p => p.nature === 'Type autoroutier' || p.importance === '1', name: p => p.nature === 'Type autoroutier' ? 'Autoroute ou voie rapide' : 'Grand axe routier', t: [60, 150, 300] },
+  { test: p => p.importance === '2', name: () => 'Axe routier principal', t: [20, 60, 150] },
+  { test: p => p.importance === '3', name: () => 'Rue passante', t: [0, 15, 50] }
+];
+const RAIL_NOISE = { 'LGV': { name: 'Ligne à grande vitesse', t: [100, 250, 500] }, 'Voie ferrée principale': { name: 'Voie ferrée', t: [50, 120, 250] }, 'Métro': { name: 'Métro aérien', t: [0, 30, 80] } };
+const roadName = p => p.nom_voie_ban_gauche || p.nom_voie_ban_droite || p.cpx_numero || '';
+async function loadNoise(c){
+  const roadProps = 'nature,importance,position_par_rapport_au_sol,nom_voie_ban_gauche,nom_voie_ban_droite,cpx_numero';
+  const [big, small, rail, peb] = await Promise.allSettled([
+    wfs('BDTOPO_V3:troncon_de_route', roadProps, "importance IN ('1','2')", c, 320),
+    wfs('BDTOPO_V3:troncon_de_route', roadProps, "importance='3'", c, 60),
+    wfs('BDTOPO_V3:troncon_de_voie_ferree', 'nature,position_par_rapport_au_sol,etat_de_l_objet', "nature IN ('LGV','Voie ferrée principale','Métro')", c, 520, 1500),
+    loadPEB(c)
+  ]);
+  if ([big, small, rail].every(r => r.status === 'rejected')) throw new Error('bruit');
+  const found = {};   // source la plus proche de chaque type
+  const keep = (key, name, d, lvl) => { if (lvl && (!found[key] || d < found[key].d)) found[key] = { name, d, lvl }; };
+  for (const r of [big, small]) if (r.status === 'fulfilled') for (const f of r.value) {
+    const p = f.properties || {};
+    if (+p.position_par_rapport_au_sol < 0) continue;          // en tunnel
+    const k = ROAD_NOISE.find(x => x.test(p)); if (!k) continue;
+    const d = distToLine(c, f.geometry), n = roadName(p);
+    keep(k.name(p), k.name(p) + (n ? ` (${n})` : ''), d, noiseAt(d, k.t));
+  }
+  if (rail.status === 'fulfilled') for (const f of rail.value) {
+    const p = f.properties || {}, k = RAIL_NOISE[p.nature];
+    if (!k || +p.position_par_rapport_au_sol < 0 || (p.etat_de_l_objet && p.etat_de_l_objet !== 'En service')) continue;
+    const d = distToLine(c, f.geometry);
+    keep(k.name, k.name, d, noiseAt(d, k.t));
+  }
+  const reasons = Object.values(found);
+  if (peb.status === 'fulfilled' && peb.value) reasons.push(peb.value);
+  // le plus bruyant d'abord ; à niveau égal, la zone d'aéroport puis le plus proche
+  reasons.sort((a, b) => b.lvl - a.lvl || !!b.peb - !!a.peb || a.d - b.d);
+  return { level: reasons.length ? Math.max(...reasons.map(r => r.lvl)) : 0, reasons: reasons.slice(0, 4), partial: [big, small, rail, peb].some(r => r.status === 'rejected') };
+}
+// Plans d'exposition au bruit des aéroports : zone A ou B (très bruyant), C (bruyant), D (peu bruyant)
+async function loadPEB(c){
+  const b = bboxAround(c, 150).map(v => v.toFixed(6)).join(',');
+  const j = await fetchJSON(`https://data.geopf.fr/wms-v/ows?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetFeatureInfo&LAYERS=dgac_peb_plan_wmsv&QUERY_LAYERS=dgac_peb_plan_wmsv&STYLES=&CRS=EPSG:4326&BBOX=${b}&WIDTH=101&HEIGHT=101&I=50&J=50&INFO_FORMAT=application/json&FEATURE_COUNT=10`, {}, 12000);
+  const ZL = { A: 3, B: 3, C: 2, D: 1 };
+  let best = null;
+  for (const f of j.features || []) {
+    const z = String((f.properties || {}).zone || '').toUpperCase();
+    if (!ZL[z] || !f.geometry || !pip(c[1], c[0], f.geometry)) continue;
+    if (!best || ZL[z] > best.lvl) {
+      const nom = String(f.properties.nom || '').replace(/^P\.\s*/, '').toLowerCase().replace(/(^|[\s'-])\S/g, x => x.toUpperCase());
+      best = { name: `Zone ${z} du plan d'exposition au bruit${nom ? ` (aéroport ${nom})` : ' d\'un aéroport'}`, d: 0, lvl: ZL[z], peb: true };
+    }
+  }
+  return best;
+}
+// Air : code commune de l'adresse (arrondissements de Paris, Lyon, Marseille ramenés à la commune)
+async function loadAir(c){
+  const base = await dataBase('air', ''); if (!base) return { none: 'indisponible' };
+  const j = await fetchJSON(`${GEO}reverse?lat=${c[0].toFixed(6)}&lon=${c[1].toFixed(6)}&index=address&limit=1`, {}, 8000);
+  const p = j.features && j.features[0] && j.features[0].properties;
+  let code = p && String(first(p.citycode) || '');
+  if (!code) return { none: 'commune inconnue' };
+  code = /^751\d\d$/.test(code) ? '75056' : /^6938\d$/.test(code) ? '69123' : /^132\d\d$/.test(code) ? '13055' : code;
+  if (code.startsWith('97')) return { none: 'outre-mer' };
+  const d = await fetchJSON(`${base}/${code.slice(0, 2)}.json`, {}, 8000).catch(e => { if (e.status === 404) return { c: {} }; throw e; });
+  const v = d.c && d.c[code];
+  if (!v) return { none: 'absente' };
+  const [no2, pm25, pm10] = v;
+  // Repères : valeur guide de l'OMS (2021), puis valeur limite européenne de 2030, puis valeur limite actuelle
+  const grade = (x, g, e, l) => x == null ? null : x <= g ? 0 : x <= e ? 1 : x <= l ? 2 : 3;
+  const items = [
+    { name: 'Dioxyde d\'azote (NO₂)', v: no2, g: 10, lvl: grade(no2, 10, 20, 40) },
+    { name: 'Particules fines (PM2,5)', v: pm25, g: 5, lvl: grade(pm25, 5, 10, 25) },
+    { name: 'Particules (PM10)', v: pm10, g: 15, lvl: grade(pm10, 15, 20, 40) }
+  ].filter(i => i.v != null);
+  return { year: d.a, city: first(p.city) || '', items, level: items.length ? Math.max(...items.slice(0, 2).map(i => i.lvl)) : null };
+}
+function loadEnv(){
+  if (!S.center) return;
+  const c = S.center.slice(), key = placeKey(c);
+  if (S.env && S.env.key === key) return renderEnv();
+  const e = S.env = { key, noise: null, air: null, err: {} };
+  renderEnv();
+  const done = () => { if (S.env === e) { renderEnv(); if (S.cmp.length) renderCompare(); } };
+  loadNoise(c).then(v => { e.noise = v; }).catch(() => { e.err.noise = true; }).finally(done);
+  loadAir(c).then(v => { e.air = v; }).catch(() => { e.err.air = true; }).finally(done);
+}
+const AIR_CLS = ['l0', 'l1', 'l2', 'l3'], AIR_TXT = ['Bon', 'Correct', 'Élevé', 'Très élevé'];
+function envHtml(e){
+  let noise;
+  if (e.noise) {
+    const n = e.noise;
+    noise = `<div class="env-sum"><span class="lv l${n.level}">${NOISE_LVL[n.level]}</span><b>Bruit autour de l'adresse</b></div>` +
+      (n.reasons.length ? `<ul class="risks">${n.reasons.map(r => `<li><span class="lv l${r.lvl}">${LVL[r.lvl]}</span><b>${esc(r.name)}</b><small>${r.peb ? 'L\'adresse est dans cette zone' : `à ${fmtDist(r.d)}`}</small></li>`).join('')}</ul>`
+        : '<p class="hint">Aucun grand axe routier, voie ferrée ni aéroport bruyant à proximité.</p>') +
+      `<p class="hint" style="margin:4px 0 0">Estimation d'après la distance aux grands axes et aux voies ferrées (IGN) et les plans d'exposition au bruit des aéroports (DGAC). Le bruit réel dépend aussi du trafic, de l'étage et de l'orientation.${n.partial ? ' Une partie des données n\'a pas répondu.' : ''}</p>`;
+  } else noise = e.err.noise ? '<p class="hint">Les données de bruit ne répondent pas pour le moment.</p>' : ficheWait('Recherche des grands axes, voies ferrées et aéroports…');
+  let air;
+  if (e.air && e.air.items) {
+    const a = e.air;
+    air = `<div class="env-sum"><span class="lv ${AIR_CLS[a.level]}">${AIR_LVL[a.level]}</span><b>Qualité de l'air${a.city ? ` à ${esc(a.city)}` : ''}</b></div>` +
+      `<ul class="risks">${a.items.map(i => `<li><span class="lv ${AIR_CLS[i.lvl]}">${AIR_TXT[i.lvl]}</span><b>${i.name}</b><small>${String(i.v).replace('.', ',')} µg/m³ en moyenne sur l'année · repère OMS : ${i.g}</small></li>`).join('')}</ul>` +
+      `<p class="hint" style="margin:4px 0 0">Pollution de fond de la commune en ${a.year} (modèle de l'Ineris). Au bord d'un grand axe, l'air est plus pollué que cette moyenne.</p>`;
+  } else if (e.air) air = `<p class="hint">${e.air.none === 'outre-mer' ? 'Qualité de l\'air : données disponibles pour la France métropolitaine seulement.' : e.air.none === 'indisponible' ? 'Qualité de l\'air : données bientôt disponibles.' : 'Qualité de l\'air : pas de données pour cette commune.'}</p>`;
+  else air = e.err.air ? '<p class="hint">Qualité de l\'air indisponible pour le moment.</p>' : ficheWait('Qualité de l\'air de la commune…');
+  return `<h3>Bruit</h3>${noise}<h3>Qualité de l'air</h3>${air}`;
+}
+function renderEnv(){ const e = S.env; if (e) $('#ficheEnv').innerHTML = envHtml(e); }
+
+/* ============================================================
    Isochrones piétonnes 5 / 10 / 15 min (Géoplateforme IGN, distance parcourue à 5 km/h)
    ============================================================ */
 const isoLayer = L.layerGroup().addTo(map);
@@ -2524,7 +2861,8 @@ async function drawBilan(){
   try { await document.fonts.ready; } catch {}
   const snap = snapshot();
   // image plus haute quand plus de 16 catégories sont cochées (3 colonnes)
-  const W = 1080, H = snap.cats.filter(c => CAT[c.id]).length > 16 ? 1760 : 1500, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  // un peu plus haute avec les lignes bruit et qualité de l'air
+  const W = 1080, H = (snap.cats.filter(c => CAT[c.id]).length > 16 ? 1760 : 1500) + (snap.env && (snap.env.noise || snap.env.air) ? 90 : 0), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'), F = (w, s) => `${w} ${s}px Overpass, "Segoe UI", Roboto, sans-serif`;
   x.fillStyle = '#fffaf0'; x.fillRect(0, 0, W, H);
   const g = x.createLinearGradient(0, 0, W, 320); g.addColorStop(0, '#00b8d4'); g.addColorStop(.55, '#ff7a1a'); g.addColorStop(1, '#ff2d7a');
@@ -2568,14 +2906,22 @@ async function drawBilan(){
   };
   block('Mes trajets', snap.trips.map(t => `${t.name} : ${MODES.map(m => t.t && t.t[m.id] != null ? m.name.toLowerCase() + ' ' + fmtMin(t.t[m.id]) : '').filter(Boolean).join(' · ') || 'trop loin'}`));
   const f = snap.fiche || {};
-  const rk = (f.risks || []).filter(r => r.level > 0).slice(0, 5).map(r => `${r.name} : ${LVL[r.level].toLowerCase()}`);
+  const rk0 = (f.risks || []).filter(r => r.level > 0).slice(0, 5).map(r => `${r.name.toLowerCase()} ${LVL[r.level].toLowerCase()}`);
+  const rk = rk0.length ? [`Risques : ${rk0.join(', ')}`] : [];
   const pr = f.price && (f.price.appart || f.price.maison) ? [`Prix médian : ${[f.price.appart ? 'appartements ' + fmtEur(f.price.appart) + '/m²' : '', f.price.maison ? 'maisons ' + fmtEur(f.price.maison) + '/m²' : ''].filter(Boolean).join(', ')}`] : [];
   const ln = f.freq ? [`Transports : ${freqLevel(f.freq.perHour).toLowerCase()}`, ...f.freq.routes.slice(0, 5).map(r => `${FREQ_MODES[r.mode]} ${r.name} : ${every(r)}`)]
     : (f.lines || []).map(l => `${l.mode} : ${l.mode === 'Bus' && l.refs.length > 8 ? l.refs.length + ' lignes' : l.refs.join(', ')}`);
-  block('Risques, prix et transports', [...rk, ...pr, ...ln]);
+  const ev = snap.env || {}, n = ev.noise, a = ev.air;
+  const env = [
+    n ? `Bruit : ${NOISE_LVL[n.level].toLowerCase()}${n.reasons[0] ? ` (${n.reasons[0].name}${n.reasons[0].peb ? '' : ', à ' + fmtDist(n.reasons[0].d)})` : ''}` : '',
+    a && a.level != null ? `Qualité de l'air : ${AIR_LVL[a.level].toLowerCase()} (${a.items.slice(0, 2).map(i => `${i.name.replace(/^.*\((.+)\)$/, '$1')} ${String(i.v).replace('.', ',')} µg/m³`).join(', ')}, moyenne ${a.year})` : ''
+  ].filter(Boolean);
+  block('Risques, prix, bruit et transports', [...rk, ...pr, ...env, ...ln]);
   x.fillStyle = '#f0dfc4'; x.fillRect(0, H - 80, W, 80);
-  x.fillStyle = '#5d6b78'; x.font = F(400, 22);
-  x.fillText(`Données : © OpenStreetMap (ODbL), IGN, Géorisques, DVF (Cerema)${f.freq ? ', transport.data.gouv.fr' : ''}. Temps de trajet estimés.`, 64, H - 32);
+  x.fillStyle = '#5d6b78'; x.font = F(400, 20);
+  const src = `Données : © OpenStreetMap (ODbL), IGN, Géorisques, DVF (Cerema)${f.freq ? ', transport.data.gouv.fr' : ''}${n ? ', DGAC' : ''}${a ? ', Ineris' : ''}. Temps de trajet estimés.`;
+  const sl = wrapText(x, src, W - 128).slice(0, 2);
+  sl.forEach((l, i) => x.fillText(l, 64, H - (sl.length > 1 ? 46 : 32) + i * 26));
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 let bilanBlob = null, pdfLib = null;
@@ -2632,7 +2978,7 @@ $('#bilanPdf').addEventListener('click', async () => {
 });
 
 /* Raccordement au cycle d'analyse */
-function onCenterChange(){ closeRoute(); updateFavBtn(); computeTrips(); loadFiche(); loadIso(); }
+function onCenterChange(){ closeRoute(); updateFavBtn(); computeTrips(); loadFiche(); loadEnv(); loadIso(); }
 drawMyPlaces(); renderTrips();
 
 /* ============================================================

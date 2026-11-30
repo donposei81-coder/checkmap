@@ -24,11 +24,15 @@ En ligne : https://donposei81-coder.github.io/checkmap/
 - Toucher le nom d'une catégorie n'affiche plus qu'elle sur la carte, avec un bandeau (« Pharmacies : 4 dans le rayon… ») et les 3 lieux les plus proches dans la liste ; « Tout afficher » revient à l'ensemble.
 - Toucher un lieu ouvre sa fiche ; « Itinéraire à pied » trace le chemin depuis l'adresse directement sur le plan (réseau piéton de la Géoplateforme), avec la distance et le temps de marche.
 - Temps de marche réels : zones à 5, 10 et 15 min sur le réseau piéton et « Score 15 minutes ».
-- Mes lieux importants : travail, école, famille… avec le temps de trajet à pied, à vélo et en voiture depuis chaque adresse testée.
+- Mes trajets (travail, école, famille…) : temps de trajet à pied, à vélo et en voiture depuis chaque adresse testée.
 - Résumé sous le score (transports, prix, risques), détaillé après les catégories : risques naturels et technologiques (Géorisques), prix médian au m² des ventes récentes (DVF), transports en commun avec la fréquence de chaque ligne (attente aux heures de pointe, premier et dernier passage) quand les fichiers de fréquence sont publiés, sinon les lignes OpenStreetMap à moins de 400 m. Les lignes et fréquences sont dans l'univers Mobilité.
+- Bruit et qualité de l'air : bruit estimé d'après la distance aux grands axes routiers, aux voies ferrées (BD TOPO de l'IGN) et les plans d'exposition au bruit des aéroports (DGAC) ; concentrations moyennes annuelles de NO₂, PM2,5 et PM10 de la commune (Ineris), comparées aux repères de l'OMS.
 - Favoris et historique consultables hors ligne, notes de visite et photos (stockées sur l'appareil).
-- Bilan partageable en image PNG ou PDF (feuille de partage du téléphone si disponible).
-- Comparaison A / B, lien partageable, assistant qui comprend des phrases en français.
+- En bas du panneau :
+  - comparer 2 ou 3 adresses côte à côte (score, transports, prix, risques, bruit, air et chaque catégorie, meilleure valeur en couleur) ;
+  - annonce immobilière : coller le lien ou le texte de l'annonce ; l'appli y cherche l'adresse, le quartier ou la ville et lance le bilan. Les sites d'annonces ne laissent pas une appli lire leurs pages : seul le texte collé est analysé, sur l'appareil ;
+  - partager le bilan par WhatsApp, SMS ou lien, ou en image PNG ou PDF.
+- Assistant qui comprend des phrases en français.
 
 ## Plan
 - Un seul plan, dessiné par l'appli (style « Brume ») sur les tuiles vectorielles OpenFreeMap avec MapLibre GL : sol bleu-gris, rues claires et larges, voies rapides couleur sable, eau turquoise, parcs vert sauge, bâtiments bleus en relief (le toit est décalé selon la hauteur du bâtiment et les façades sont dessinées dessous, à partir du zoom 15).
@@ -41,7 +45,8 @@ En ligne : https://donposei81-coder.github.io/checkmap/
 - Temps de trajet : itinéraires de la Géoplateforme (`bdtopo-osrm`, réseau BD TOPO). Marche à 5 km/h et vélo à 15 km/h sur l'itinéraire piéton, voiture hors trafic. Zones de marche 5, 10 et 15 min : isochrones de la Géoplateforme (`bdtopo-valhalla`, distance parcourue à 5 km/h).
 - Fréquence des transports : horaires GTFS de transport.data.gouv.fr, pré-calculés en fichiers statiques (`outils/frequences`). Sans fichier de fréquence pour la zone, les lignes viennent d'Overpass.
 - Risques : API Géorisques. Prix : DVF via l'API du Cerema (URL de préproduction `apidf-preprod.cerema.fr`, à surveiller ; DVF ne couvre pas l'Alsace, la Moselle et Mayotte).
-- Fond de carte : OpenFreeMap (usage commercial autorisé, sans clé), plan IGN en secours (Licence Ouverte). Les mentions © restent affichées en bas de la carte.
+- Bruit : services WFS de la Géoplateforme (`BDTOPO_V3:troncon_de_route`, `BDTOPO_V3:troncon_de_voie_ferree`) et plans d'exposition au bruit de la DGAC (`dgac_peb_plan_wmsv`). Qualité de l'air : fichier de l'Ineris sur data.gouv.fr (Licence Ouverte), pré-calculé en `air/` par `outils/air/air_ineris.py` à chaque calcul des lieux.
+- Fond de carte : OpenFreeMap (usage commercial autorisé, sans clé), plan IGN en secours (Licence Ouverte). En bas de la carte, en petit : « © OpenMapTiles · © OpenStreetMap », mentions exigées par leurs licences ; OpenFreeMap est cité dans les crédits du panneau.
 - La Géoplateforme et OpenFreeMap n'ont pas de quota par appli ; la Géoplateforme limite le débit par adresse IP, donc par téléphone.
 
 ## Score sur 100

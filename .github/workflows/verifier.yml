@@ -40,12 +40,20 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
           python outils/lieux/lieux_osm.py --extrait "$EXTRAIT" --sortie lieux --cache /tmp/osm --efface
           python outils/lieux/lieux_osm.py --sortie lieux --verifie 48.86745,2.36362
+      - name: Qualité de l'air (script de la branche)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: |
+          python3 outils/air/air_ineris.py --sortie air
+          python3 outils/air/air_ineris.py --sortie air --verifie 75056
       - name: Parcours avec les vrais services
         env:
           # Après une publication : le site en ligne ; sinon : la copie du dépôt servie ici
           SITE: ${{ github.event_name == 'workflow_run' && 'https://donposei81-coder.github.io/checkmap/' || 'http://127.0.0.1:8080/' }}
           # Lieux recalculés ici : servis en priorité, ceux publiés en ligne ailleurs
           LIEUX_DIR: ${{ github.event_name == 'workflow_dispatch' && inputs.extrait != '' && 'lieux' || '' }}
+          # Qualité de l'air calculée ici (essai sur une branche) ; sinon celle publiée en ligne
+          AIR_DIR: ${{ github.event_name == 'workflow_dispatch' && 'air' || '' }}
         run: |
           python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
           sleep 1
