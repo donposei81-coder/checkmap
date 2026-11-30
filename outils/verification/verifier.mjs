@@ -128,6 +128,17 @@ for (const a of ADRESSES) {
   s.bandeau = await page.evaluate(() => { const f = document.getElementById('focus'); return f && !f.hidden ? f.innerText.replace(/\s*\n+\s*/g, ' | ') : null; });
   s.pictosAffiches = await page.evaluate(() => [...new Set([...document.querySelectorAll('.pm path, .cl.one path')].map(p => p.getAttribute('d')).filter(d => !d.startsWith('M15 36.5')))].length);
   await capture(page, 'une-categorie');
+  // itinéraire à pied vers un lieu, tracé sur le plan (et non sur un site extérieur)
+  await page.evaluate(() => { const m = [...document.querySelectorAll('.leaflet-marker-icon.pm')].pop(); if (m) m.click(); });
+  await pause(1000);
+  s.lienExterne = await page.evaluate(() => !!document.querySelector('.leaflet-popup a[href*="openstreetmap.org/directions"]'));
+  await page.evaluate(() => { const b = document.querySelector('.pop [data-route]'); if (b) b.click(); });
+  await page.waitForFunction(() => document.querySelector('path.route') || !/Calcul/.test(document.getElementById('focus').innerText), null, { timeout: 20000 }).catch(() => {});
+  await pause(3000);
+  s.itineraire = await page.evaluate(() => ({ trace: document.querySelectorAll('path.route').length, bandeau: document.getElementById('focus').innerText.replace(/\s*\n+\s*/g, ' | ') }));
+  await capture(page, 'itineraire');
+  await page.click('[data-route-off]').catch(() => {});
+  await pause(800);
   await page.click('[data-focus-off]').catch(() => {});
   // de près : bâtiments en relief
   for (let i = 0; i < 2; i++) { await page.click('.leaflet-control-zoom-in'); await pause(1200); }
@@ -198,6 +209,8 @@ for (const s of rapport.scenarios) {
   if (s.nom === 'plan-et-categorie') {
     if (!s.bandeau) problemes.push('catégorie seule : pas de bandeau sur la carte');
     if (s.pictosAffiches > 1 && s.categorie !== 'transport') problemes.push(`catégorie seule : ${s.pictosAffiches} pictogrammes différents affichés`);
+    if (s.lienExterne) problemes.push('itinéraire à pied : ouvre encore un site extérieur');
+    if (!s.itineraire || !s.itineraire.trace || !/Itinéraire à pied · .+ · \d+ min/.test(s.itineraire.bandeau)) problemes.push(`itinéraire à pied : non tracé sur le plan (${s.itineraire ? s.itineraire.bandeau : 'pas de fiche'})`);
     const vides = Object.entries(s.toutesCategories || {}).filter(([, m]) => /aucun/.test(m)).map(([n]) => n);
     s.categoriesVides = vides;
     if (vides.length > 6) problemes.push(`Paris : ${vides.length} catégories sans aucun lieu (${vides.join(', ')})`);

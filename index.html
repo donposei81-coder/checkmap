@@ -186,7 +186,8 @@ button{cursor:pointer}
 .pop b{display:block;font-size:16px;margin:4px 0 0;color:#13242e;line-height:1.25}
 .pop .ps{font-size:13px;color:#56666d}
 .pop .pd{margin-top:6px;font-weight:700;color:#13242e}
-.pop a{display:inline-block;margin-top:6px;color:#b00e67;font-weight:700}
+.pop .go{display:inline-flex;align-items:center;min-height:34px;margin-top:8px;padding:0 14px;border:0;border-radius:999px;background:var(--c,#14afd0);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.pop .go::before{content:'';width:14px;height:14px;margin-right:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11 21 3l-8 18-2-8z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11 21 3l-8 18-2-8z'/%3E%3C/svg%3E") center/contain no-repeat}
 
 /* États */
 .status{position:fixed;z-index:1001;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:var(--sh);display:flex;gap:10px;align-items:center;margin-left:200px}
@@ -1178,6 +1179,7 @@ const S = {
   active: new Set(PACKS.emmenagement.cats),
   places: [], stats: null, cmpA: null, tok: 0, labelTok: 0,
   focus: null,                                     // catégorie affichée seule sur la carte
+  route: null,                                     // itinéraire à pied affiché vers un lieu
   open: new Set(store.get('cm:open', []))          // univers dont toutes les catégories sont visibles
 };
 const prefs = store.get('cm:prefs', null);
@@ -1693,6 +1695,7 @@ function showPlace(p){
 /* Une catégorie à la fois : la carte n'affiche qu'elle, un bandeau rappelle laquelle */
 function setFocus(id){
   const x = id && S.stats && S.stats.per[id];
+  closeRoute();
   S.focus = id && S.focus !== id && x && x.n ? id : null;
   if (S.focus) { S.active.add(S.focus); keepOpen(CAT[S.focus].u); }
   render();
@@ -1701,21 +1704,65 @@ function setFocus(id){
   fitView();                                       // tout le rayon : les lieux affichés y sont tous
 }
 function renderFocus(){
-  const el = $('#focus'), c = S.focus && CAT[S.focus];
+  const el = $('#focus'), r = S.route;
+  if (r) {
+    const c = CATS[r.p[2]];
+    el.hidden = false;
+    el.innerHTML = `<div class="fp">${catIco(c, 30, r.p[4])}<span><b>${esc(r.p[3] || TYPE_LABEL[r.p[4]] || c.one)}</b><small>${r.loading ? 'Calcul de l’itinéraire à pied…' : `Itinéraire à pied · ${fmtDist(r.m)} · ${fmtMin(r.m / WALK_MPM)}`}</small></span><button type="button" data-route-off>Fermer</button></div>`;
+    return;
+  }
+  const c = S.focus && CAT[S.focus];
   if (!c || !S.stats) { el.hidden = true; return; }
   const x = S.stats.per[c.id];
   el.hidden = false;
   el.innerHTML = `<div class="fp">${catIco(c, 30)}<span><b>${esc(c.name)}</b><small>${S.pending ? 'Chargement…' : x.n ? `${x.n} dans le rayon · le plus proche à ${x.band ? '≤ ' + x.band : walkMin(x.d)} min à pied` : 'aucun dans le rayon'}</small></span><button type="button" data-focus-off>Tout afficher</button></div>`;
 }
-$('#focus').addEventListener('click', e => { if (e.target.closest('[data-focus-off]')) setFocus(null); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.focus && $('#chat').hidden && $('#lib').hidden) setFocus(null); });
+$('#focus').addEventListener('click', e => { if (e.target.closest('[data-route-off]')) closeRoute(); else if (e.target.closest('[data-focus-off]')) setFocus(null); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !$('#chat').hidden || !$('#lib').hidden) return;
+  if (S.route) closeRoute(); else if (S.focus) setFocus(null);
+});
+
+/* Itinéraire à pied vers un lieu, tracé sur le plan (réseau piéton de la Géoplateforme IGN) */
+const routeLayer = L.layerGroup().addTo(map);
+let routeSeq = 0;
+function closeRoute(){
+  routeSeq++;
+  if (!S.route) return;
+  S.route = null; routeLayer.clearLayers(); renderFocus();
+}
+async function showRoute(p){
+  if (!S.center) return;
+  const seq = ++routeSeq, from = S.center.slice(), to = [p[0], p[1]], c = CATS[p[2]];
+  S.route = { p, loading: true };
+  routeLayer.clearLayers(); map.closePopup(); renderFocus();
+  if (isMobile()) openSheet(false);
+  let j;
+  try { j = await routeIGN('pedestrian', from, to); } catch (e) { j = null; }
+  if (seq !== routeSeq) return;                    // fermé ou remplacé entre-temps
+  const pts = j && j.geometry && j.geometry.type === 'LineString' ? j.geometry.coordinates.map(([x, y]) => [y, x]) : null;
+  if (!pts || pts.length < 2) { S.route = null; renderFocus(); toast('Itinéraire indisponible pour le moment. Réessayez dans un instant.'); return; }
+  S.route = { p, m: j.distance };
+  // Le réseau piéton commence et finit à quelques mètres des points : raccords en pointillés
+  const link = { color: c.color, weight: 3, opacity: .9, dashArray: '2 7', lineCap: 'round', interactive: false };
+  L.polyline([from, pts[0]], link).addTo(routeLayer);
+  L.polyline([pts[pts.length - 1], to], link).addTo(routeLayer);
+  L.polyline(pts, { color: '#fff', weight: 11, opacity: .95, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(routeLayer);
+  L.polyline(pts, { color: c.color, weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false, className: 'route' }).addTo(routeLayer);
+  L.marker(to, { icon: markerIcon(c, p[4]), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(routeLayer);
+  const opt = isMobile() ? { paddingTopLeft: [30, 90], paddingBottomRight: [30, 200] } : { paddingTopLeft: [440, 90], paddingBottomRight: [60, 60] };
+  map.fitBounds(L.latLngBounds([from, to, ...pts]), { ...opt, maxZoom: 18 });
+  renderFocus();
+}
+document.addEventListener('click', e => { if (e.target.closest('.pop [data-route]') && popPlace) showRoute(popPlace); });
 
 function popupHtml(p, d){
   const c = CATS[p[2]];
   const type = TYPE_LABEL[p[4]] || c.one;
-  const route = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${S.center[0].toFixed(5)}%2C${S.center[1].toFixed(5)}%3B${p[0]}%2C${p[1]}`;
-  return `<div class="pop" style="--c:${c.color}"><div class="pt">${catIco(c, 20, p[4])}${esc(c.name)}</div><b>${esc(p[3] || type)}</b>${p[3] ? `<div class="ps">${esc(type)}</div>` : ''}<div class="pd">${fmtDist(d)} · 🚶 ${walkMin(d)} min à pied</div><a href="${route}" target="_blank" rel="noopener">Itinéraire à pied ↗</a></div>`;
+  popPlace = p;
+  return `<div class="pop" style="--c:${c.color}"><div class="pt">${catIco(c, 20, p[4])}${esc(c.name)}</div><b>${esc(p[3] || type)}</b>${p[3] ? `<div class="ps">${esc(type)}</div>` : ''}<div class="pd">${fmtDist(d)} · 🚶 ${walkMin(d)} min à pied</div><button type="button" class="go" data-route>Itinéraire à pied</button></div>`;
 }
+let popPlace = null;
 function renderMarkers(){
   layer.clearLayers(); focusLayer.clearLayers(); markerById.clear();
   const ms = [], only = S.focus;
@@ -2585,7 +2632,7 @@ $('#bilanPdf').addEventListener('click', async () => {
 });
 
 /* Raccordement au cycle d'analyse */
-function onCenterChange(){ updateFavBtn(); computeTrips(); loadFiche(); loadIso(); }
+function onCenterChange(){ closeRoute(); updateFavBtn(); computeTrips(); loadFiche(); loadIso(); }
 drawMyPlaces(); renderTrips();
 
 /* ============================================================
