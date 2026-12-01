@@ -296,6 +296,23 @@ button{cursor:pointer}
 .pr{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:4px 0}
 .pr b{font-size:17px;text-align:right}
 .pr small{grid-column:2;text-align:right;color:var(--mute);font-size:13px}
+.alerts{background:var(--soft,#f1f5f9);border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:14px}
+.alerts ul{margin:6px 0 0;padding-left:18px}
+.alerts li{margin:4px 0}
+#alertBtn{margin:4px 0 10px;width:100%;white-space:normal;text-align:left}
+#libBtn.dot{position:relative}
+#libBtn.dot::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff2d7a;border:2px solid #fff}
+.tp{font-size:13px;color:var(--mute);margin-top:2px}
+#peakBtn{margin-top:8px}
+.marque{margin-top:12px;border-top:1px solid var(--line,#e5e7eb);padding-top:10px}
+.marque summary{cursor:pointer;font-weight:700;min-height:32px}
+.marque input{width:100%;box-sizing:border-box}
+#histBtn{margin-top:8px}
+.ph{margin-top:10px}
+.ph ul{list-style:none;margin:6px 0 0;padding:0}
+.ph li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;padding:2px 0;font-size:14px}
+.ph li i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--c1,#4f46e5),var(--c2,#06b6d4))}
+.ph li b{font-size:14px;text-align:right}
 .ln{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:4px 0;font-size:14px}
 .lm{font-weight:800;font-size:13px;text-align:center;border-radius:6px;background:var(--soft);padding:2px 0;align-self:start}
 .ln small{display:block;color:var(--mute);font-size:12px}
@@ -565,6 +582,14 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
     <div class="dlgh"><b>Bilan à partager</b><button type="button" id="bilanClose" aria-label="Fermer">×</button></div>
     <div id="bilanPrev"></div>
     <div class="actions"><button type="button" class="btn dark" id="bilanShare">Partager l'image</button><button type="button" class="btn" id="bilanPdf">PDF</button></div>
+    <details id="marqueBox" class="marque"><summary>Bilan à votre marque (agences, conseillers) <span class="pill">Complet</span></summary>
+      <form id="marqueForm" autocomplete="off">
+        <label class="lbl" for="mqNom">Nom ou agence</label><input id="mqNom" maxlength="60" placeholder="Agence du Centre, Julie Martin…">
+        <label class="lbl" for="mqContact">Coordonnées</label><input id="mqContact" maxlength="80" placeholder="06 12 34 56 78 · agence-centre.fr">
+        <label class="lbl" for="mqLogo">Logo (facultatif)</label><input id="mqLogo" type="file" accept="image/*">
+        <div class="actions"><button type="submit" class="btn dark sm">Appliquer au bilan</button><button type="button" class="btn sm" id="mqDel">Retirer ma marque</button></div>
+      </form>
+    </details>
   </div>
 </div>
 
@@ -573,7 +598,7 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
     <div class="dlgh"><b id="paywT">CheckMap complet</b><button type="button" id="paywClose" aria-label="Fermer">×</button></div>
     <p class="pw-why" id="paywWhy"></p>
     <p>Un seul achat, pour toujours :</p>
-    <ul class="pw-l"><li>Comparer 2 ou 3 adresses côte à côte</li><li>Bilan PDF à imprimer ou à envoyer</li><li>Trouver le quartier d'une annonce immobilière</li></ul>
+    <ul class="pw-l"><li>Comparer 2 ou 3 adresses côte à côte</li><li>Bilan PDF à imprimer ou à envoyer, à votre marque si vous le souhaitez</li><li>Trouver le quartier d'une annonce immobilière</li><li>Historique des prix de l'immobilier, année par année</li><li>Trajets aux heures de pointe</li><li>Alertes : commerces qui ouvrent ou ferment près de vos adresses suivies</li><li>Favoris illimités (3 sans achat)</li></ul>
     <p class="hint">Le score, les catégories, la carte, l'accessibilité, le bruit, l'air et le partage restent gratuits.</p>
     <div id="paywAct"></div>
   </div>
@@ -2203,7 +2228,8 @@ $('#adForm').addEventListener('submit', async e => {
 
 /* ============================================================
    CheckMap complet : achat unique dans l'appli iPhone (StoreKit, plugin « Achats » de app-mobile).
-   Payant : comparaison d'adresses, bilan PDF, annonce immobilière. Tout le reste est gratuit.
+   Payant : comparaison d'adresses, bilan PDF (et à sa marque), annonce immobilière, historique des prix,
+   trajets aux heures de pointe, alertes près des adresses suivies, favoris au-delà de 3. Tout le reste est gratuit.
    Sur le site : mêmes fonctions verrouillées, avec un lien vers l'appli ; un code d'essai les débloque sur cet appareil.
    ============================================================ */
 const APP_STORE_URL = '';   // lien de l'appli sur l'App Store, une fois publiée
@@ -2212,6 +2238,8 @@ const ACHAT = nativePlugin('Achats');
 const PREMIUM = { on: !!store.get('cm:complet', false), prix: null };
 function setPremium(on){ PREMIUM.on = !!on; store.set('cm:complet', PREMIUM.on); renderPremium(); }
 function renderPremium(){
+  if (S.fiche) renderFiche();
+  if (S.trips) renderTrips();
   for (const id of ['secCompare', 'secAd']) {
     const h = document.querySelector(`#${id} .card-h h2`); if (!h) continue;
     const p = h.querySelector('.pill');
@@ -2264,6 +2292,8 @@ if (ACHAT) {
   ACHAT.addListener('change', r => setPremium(r.complet));
 }
 renderPremium();
+setTimeout(() => checkAlerts(false).catch(() => {}), 8000);
+if (store.get('cm:alertes:vu', true) === false) markAlerts(true);
 
 /* Feuille mobile */
 function openSheet(open){ $('#panel').classList.toggle('open', open); }
@@ -2415,7 +2445,7 @@ function snapshot(){
     score: S.failed || !st ? null : st.score,
     cats: st ? CATS.filter(c => S.active.has(c.id)).map(c => ({ id: c.id, n: st.per[c.id].n, d: st.per[c.id].d, band: st.per[c.id].band || null })) : [],
     q15: S.q15 && S.q15.key === placeKey(S.center) ? { ok: S.q15.ok, total: S.q15.total } : null,
-    fiche: S.fiche && S.fiche.key === placeKey(S.center) ? { risks: S.fiche.risks, price: S.fiche.price, lines: S.fiche.lines, freq: S.fiche.freq && { perHour: S.fiche.freq.perHour, routes: S.fiche.freq.routes.slice(0, 12) }, url: S.fiche.url } : null,
+    fiche: S.fiche && S.fiche.key === placeKey(S.center) ? { risks: S.fiche.risks, price: S.fiche.price, lines: S.fiche.lines, freq: S.fiche.freq && { perHour: S.fiche.freq.perHour, routes: S.fiche.freq.routes.slice(0, 12) }, url: S.fiche.url, hist: S.fiche.hist || null } : null,
     trips: S.trips && S.trips.key === placeKey(S.center) ? S.trips.rows : [],
     env: S.env && S.env.key === placeKey(S.center) ? { noise: S.env.noise, air: S.env.air && S.env.air.items ? S.env.air : null } : null,
     acc: st && !S.pending && !S.failed ? computeStats(S.center, S.r, S.places, new Set(ACC_IDS)).score : null,
@@ -2512,6 +2542,27 @@ function tripLine(r){
   if (MODES.every(m => skip[m.id])) return '<span>Trop loin pour un trajet du quotidien</span>';
   return MODES.filter(m => !skip[m.id]).map(m => r.t[m.id] == null ? `<span>${m.name} …</span>` : `<span>${m.name} <b>${r.est[m.id] ? '≈ ' : ''}${fmtMin(r.t[m.id])}</b></span>`).join('');
 }
+// Heures de pointe (CheckMap complet) : estimations à partir du trajet hors trafic.
+// Voiture : temps hors trafic majoré selon la ville (embouteillages du matin, ordres de grandeur des indices de trafic).
+// Transports : marche jusqu'à l'arrêt, attente moyenne selon les passages entre 7 h et 9 h, puis trajet à vitesse moyenne de réseau.
+const METROS = [[48.857, 2.352, 25000, 1.6], [45.764, 4.836, 12000, 1.45], [43.297, 5.381, 12000, 1.5], [50.629, 3.057, 10000, 1.4], [43.605, 1.444, 10000, 1.45],
+  [44.838, -0.579, 10000, 1.45], [43.703, 7.266, 9000, 1.45], [47.218, -1.554, 9000, 1.35], [48.573, 7.752, 8000, 1.35], [43.611, 3.877, 8000, 1.4], [48.111, -1.68, 7000, 1.3], [45.188, 5.724, 7000, 1.35]];
+function peakFactor(a, b){
+  let f = 1.2;
+  for (const [la, lo, r, k] of METROS) if (dist(a, [la, lo]) < r || dist(b, [la, lo]) < r) f = Math.max(f, k);
+  return f;
+}
+function peakLine(r){
+  if (!r.t || r.t.car == null || r.d < 300) return '';
+  const p = myPlaces.find(x => x.id === r.id), f = S.fiche && S.fiche.freq, out = [];
+  out.push(`voiture ≈ ${fmtMin(r.t.car * peakFactor(S.center, p ? p.c : S.center))}`);
+  if (f && f.perHour && r.d > 800 && r.d < 60000) {
+    const stop = f.routes && f.routes[0] ? f.routes[0].d : 300;
+    const tc = (stop + 300) * 1.3 / WALK_MPM + 30 / f.perHour + 2 + r.d * 1.3 / 330;
+    out.push(`transports ≈ ${fmtMin(tc)} (${f.perHour} passages par heure près d'ici)`);
+  }
+  return `<div class="tp">Heure de pointe (7 h-9 h) : ${out.join(' · ')}</div>`;
+}
 function renderTrips(){
   const box = $('#trips');
   if (!myPlaces.length) {
@@ -2521,8 +2572,9 @@ function renderTrips(){
   const rows = (S.trips && S.trips.rows) || [];
   box.innerHTML = myPlaces.map(p => {
     const k = KINDS[p.kind] || KINDS.autre, r = rows.find(x => x.id === p.id) || { t: {}, est: {} };
-    return `<div class="trip"><span class="tk" style="--k:${k.color}">${k.letter}</span><div class="tm"><b>${esc(p.name)}</b><div class="tt">${tripLine(r)}</div></div><button type="button" class="x" data-del-place="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`;
-  }).join('') + '<p class="hint" style="margin:6px 0 0">Trajets calculés sur le réseau routier de l\'IGN, hors trafic (marche 5 km/h, vélo 15 km/h). Transports en commun : bientôt.</p>';
+    return `<div class="trip"><span class="tk" style="--k:${k.color}">${k.letter}</span><div class="tm"><b>${esc(p.name)}</b><div class="tt">${tripLine(r)}</div>${PREMIUM.on ? peakLine(r) : ''}</div><button type="button" class="x" data-del-place="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`;
+  }).join('') + (PREMIUM.on ? '' : `<button type="button" class="btn sm" id="peakBtn">Aux heures de pointe <span class="pill">Complet</span></button>`) +
+    `<p class="hint" style="margin:6px 0 0">Trajets calculés sur le réseau routier de l'IGN, hors trafic (marche 5 km/h, vélo 15 km/h).${PREMIUM.on ? ' Heures de pointe : estimations (trafic du matin et passages des transports près de l\'adresse).' : ''}</p>`;
 }
 $('#trips').addEventListener('click', e => {
   const b = e.target.closest('[data-del-place]'); if (!b) return;
@@ -2537,6 +2589,7 @@ $('#placeKinds').addEventListener('click', e => {
   $('#placeKinds').querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   if (!$('#placeName').value || Object.values(KINDS).some(k => k.name === $('#placeName').value)) $('#placeName').value = KINDS[placeKind].name;
 });
+$('#trips').addEventListener('click', e => { if (e.target.closest('#peakBtn') && needPremium('Les trajets aux heures de pointe font partie de CheckMap complet.')) renderTrips(); });
 $('#addPlaceBtn').addEventListener('click', () => {
   if (myPlaces.length >= 6) return toast('6 lieux maximum. Retirez-en un pour en ajouter un autre.');
   $('#placeForm').hidden = false; $('#placeName').value = KINDS[placeKind].name; $('#placeAddr').focus();
@@ -2595,6 +2648,47 @@ async function loadPrices(c){
   const v = { appart: median(g.appart), nA: g.appart.length, maison: median(g.maison), nM: g.maison.length, from: y0, total: j.count || 0 };
   store.set(ck, { ts: Date.now(), v });
   return v;
+}
+// Historique des prix (CheckMap complet) : médiane par année, sur un échantillon de 100 ventes par an à environ 400 m
+const HIST_YEARS = 10;
+async function loadPriceHistory(c){
+  const ck = 'cm:dvfh:' + c[0].toFixed(3) + ',' + c[1].toFixed(3), hit = store.get(ck, null);
+  if (hit && Date.now() - hit.ts < 30 * 864e5) return hit.v;
+  const dLat = 0.0036, dLon = 0.0036 / Math.cos(c[0] * Math.PI / 180), last = new Date().getFullYear();
+  const bbox = [c[1] - dLon, c[0] - dLat, c[1] + dLon, c[0] + dLat].map(v => v.toFixed(5)).join(',');
+  const years = Array.from({ length: HIST_YEARS + 1 }, (_, i) => last - HIST_YEARS + i), out = [];
+  const one = async y => {
+    const j = await fetchJSON(`https://apidf-preprod.cerema.fr/dvf_opendata/geomutations/?in_bbox=${bbox}&anneemut_min=${y}&anneemut_max=${y}&codtypbien=111,121&page_size=100`, {}, 45000);
+    const g = { appart: [], maison: [] };
+    for (const f of j.features || []) {
+      const p = f.properties || {}, v = +p.valeurfonc, sb = +p.sbati;
+      if (p.libnatmut !== 'Vente' || +p.nblocmut !== 1 || !(sb >= 9) || !(v > 1000)) continue;
+      const ppm = v / sb; if (ppm < 300 || ppm > 40000) continue;
+      (String(p.codtypbien) === '121' ? g.appart : g.maison).push(ppm);
+    }
+    out.push({ y, appart: g.appart.length >= 5 ? median(g.appart) : null, nA: g.appart.length, maison: g.maison.length >= 5 ? median(g.maison) : null, nM: g.maison.length });
+  };
+  // trois requêtes à la fois : le service public est lent
+  for (let i = 0; i < years.length; i += 3) await Promise.all(years.slice(i, i + 3).map(y => one(y).catch(() => {})));
+  if (!out.length) throw new Error('dvf');
+  const v = out.sort((a, b) => a.y - b.y).filter(r => r.appart || r.maison);
+  store.set(ck, { ts: Date.now(), v });
+  return v;
+}
+function histSummary(h){
+  const k = h.filter(r => r.appart).length >= h.filter(r => r.maison).length ? 'appart' : 'maison', rows = h.filter(r => r[k]);
+  if (rows.length < 3) return '';
+  const a = rows[0], b = rows[rows.length - 1], ev = Math.round((b[k] / a[k] - 1) * 100);
+  return `Évolution des prix (${k === 'appart' ? 'appartements' : 'maisons'}) : ${ev > 0 ? '+' : ''}${ev} % de ${a.y} à ${b.y}`;
+}
+function histHtml(h){
+  if (!h.length || h.length < 3) return '<p class="hint">Pas assez de ventes chaque année autour de ce point pour tracer une évolution.</p>';
+  const k = h.filter(r => r.appart).length >= h.filter(r => r.maison).length ? 'appart' : 'maison';
+  const rows = h.filter(r => r[k]), max = Math.max(...rows.map(r => r[k]));
+  const a = rows[0], b = rows[rows.length - 1], ev = Math.round((b[k] / a[k] - 1) * 100);
+  return `<div class="ph"><b>${k === 'appart' ? 'Appartements' : 'Maisons'} : ${ev > 0 ? '+' : ''}${ev} % de ${a.y} à ${b.y}</b>` +
+    `<ul>${rows.map(r => `<li><span>${r.y}</span><i style="width:${Math.max(8, Math.round(r[k] / max * 100))}%" aria-hidden="true"></i><b>${fmtEur(r[k])}/m²</b></li>`).join('')}</ul>` +
+    `<p class="hint" style="margin:4px 0 0">Prix médian au m² par année de vente, à environ 400 m (DVF). Les années avec moins de 5 ventes ne sont pas affichées.</p></div>`;
 }
 const LINE_MODES = { subway: 'Métro', tram: 'Tram', light_rail: 'Train', train: 'Train', bus: 'Bus', trolleybus: 'Bus' };
 async function loadLines(c){
@@ -2658,13 +2752,20 @@ async function loadFiche(){
   if (S.fiche && S.fiche.key === key) return renderFiche();
   const f = S.fiche = { key, risks: null, price: null, lines: null, freq: null, url: null, err: {} };
   renderFiche();
-  const done = () => { if (S.fiche === f) { renderFiche(); saveHistory(); } };
+  const done = () => { if (S.fiche === f) { renderFiche(); if (PREMIUM.on && S.trips) renderTrips(); saveHistory(); } };
   loadRisks(c).then(r => { f.risks = r.risks; f.url = r.url; }).catch(() => { f.err.risks = true; }).finally(done);
   loadPrices(c).then(v => { f.price = v; }).catch(() => { f.err.price = true; }).finally(done);
   loadFreq(c).catch(() => null)
     .then(fq => { if (fq && fq.covered) f.freq = fq; else return loadLines(c).then(v => { f.lines = v; }); })
     .catch(() => { f.err.lines = true; }).finally(done);
 }
+$('#fichePrice').addEventListener('click', e => {
+  if (!e.target.closest('#histBtn')) return;
+  const f = S.fiche; if (!f || f.histP || !S.center) return;
+  if (!needPremium('L\'historique des prix fait partie de CheckMap complet.')) return;
+  f.histP = true; renderFiche();
+  loadPriceHistory(S.center.slice()).then(h => { f.hist = h; }).catch(() => { f.err.hist = true; }).finally(() => { if (S.fiche === f) renderFiche(); });
+});
 const LVL = ['Non concerné', 'Faible', 'Moyen', 'Fort', 'Présent'];
 const ficheWait = t => `<p class="hint"><span class="spin sm"></span> ${t}</p>`;
 function risksHtml(f){
@@ -2678,7 +2779,9 @@ function risksHtml(f){
 function priceHtml(f){
   if (f.price) {
     const p = f.price, row = (n, v, k) => `<div class="pr"><span>${n}</span><b>${v ? fmtEur(v) + '/m²' : '—'}</b><small>${k} vente${k > 1 ? 's' : ''}</small></div>`;
-    return (p.nA || p.nM) ? row('Appartements', p.appart, p.nA) + row('Maisons', p.maison, p.nM) + `<p class="hint" style="margin:4px 0 0">Prix médian des ventes depuis ${p.from}, à environ 400 m (DVF).</p>`
+    const hist = f.hist ? histHtml(f.hist) : f.err.hist ? '<p class="hint">Le service DVF ne répond pas pour le moment.</p>' : f.histP ? ficheWait('Ventes année par année…') :
+      `<button type="button" class="btn sm" id="histBtn">Évolution des prix sur ${HIST_YEARS} ans${PREMIUM.on ? '' : ' <span class="pill">Complet</span>'}</button>`;
+    return (p.nA || p.nM) ? row('Appartements', p.appart, p.nA) + row('Maisons', p.maison, p.nM) + `<p class="hint" style="margin:4px 0 0">Prix médian des ventes depuis ${p.from}, à environ 400 m (DVF).</p>` + hist
       : '<p class="hint">Pas assez de ventes récentes autour de ce point (ou zone non couverte par DVF : Alsace, Moselle, Mayotte).</p>';
   }
   return f.err.price ? '<p class="hint">Le service DVF ne répond pas pour le moment.</p>' : ficheWait('Calcul des prix de vente (service public parfois lent)…');
@@ -3055,7 +3158,7 @@ const lib = $('#lib');
 let libTab = 'favs', libUrls = [];
 function openLib(open){
   lib.hidden = !open;
-  if (open) { $('#chat').hidden = true; $('#fab').hidden = false; renderLib(); }
+  if (open) { $('#chat').hidden = true; $('#fab').hidden = false; renderLib(); markAlerts(false); }
 }
 $('#libBtn').addEventListener('click', () => openLib(true));
 $('#libClose').addEventListener('click', () => openLib(false));
@@ -3071,9 +3174,10 @@ async function renderLib(){
     body.innerHTML = `<p class="hint" style="padding:8px 2px">${libTab === 'favs' ? 'Aucun favori pour l\'instant. Analysez une adresse puis touchez « Enregistrer ».' : 'Les adresses que vous analysez apparaîtront ici, même hors connexion.'}</p>`;
     return;
   }
-  body.innerHTML = list.map(x => `<button type="button" class="li" data-open="${esc(x.id)}">${scoreBadge(x.score)}<span><b>${esc(x.label || 'Adresse sans nom')}</b><small>${fmtDate(x.ts)}${x.note ? ' · note' : ''}${x.photos ? ` · ${x.photos} photo${x.photos > 1 ? 's' : ''}` : ''}</small></span></button>`).join('');
+  body.innerHTML = (libTab === 'favs' ? alertsHtml() : '') + list.map(x => `<button type="button" class="li" data-open="${esc(x.id)}">${scoreBadge(x.score)}<span><b>${esc(x.label || 'Adresse sans nom')}</b><small>${fmtDate(x.ts)}${x.note ? ' · note' : ''}${x.photos ? ` · ${x.photos} photo${x.photos > 1 ? 's' : ''}` : ''}</small></span></button>`).join('');
 }
 $('#libBody').addEventListener('click', async e => {
+  if (e.target.closest('#alertBtn')) { if (needPremium('Les alertes près de vos favoris font partie de CheckMap complet.')) { renderLib(); checkAlerts(true).then(renderLib); } return; }
   const b = e.target.closest('[data-open]'); if (!b) return;
   if (libTab === 'favs') return showFav(b.dataset.open);
   const h = await DB.get('history', b.dataset.open); if (!h) return;
@@ -3135,6 +3239,52 @@ async function shrink(file, max = 1600){
     return await new Promise(r => cv.toBlob(b => r(b || file), 'image/jpeg', 0.82));
   } catch { return file; }
 }
+const FAV_FREE = 3;   // favoris sans achat
+/* Alertes (CheckMap complet) : commerces, santé et services qui apparaissent ou disparaissent à moins de 500 m
+   d'un favori. Vérifié à l'ouverture de l'appli, une fois par jour ; les lieux sont recalculés chaque semaine. */
+const WATCH_R = 500, WATCH_U = new Set(['alim', 'sante', 'services']);
+async function watchKeys(c){
+  const { places } = await getPlaces(c, WATCH_R);
+  const m = {};
+  for (const p of places) {
+    const cat = CATS[p[2]]; if (!cat || !WATCH_U.has(cat.u) || cat.id === 'banc' || !p[3] || dist(c, [p[0], p[1]]) > WATCH_R) continue;
+    m[cat.id + '|' + norm(p[3])] = p[3];
+  }
+  return m;
+}
+async function checkAlerts(force){
+  if (!PREMIUM.on) return;
+  const last = store.get('cm:alertes:ts', 0);
+  if (!force && Date.now() - last < 20 * 3600e3) return;
+  store.set('cm:alertes:ts', Date.now());
+  const favs = (await DB.all('favs')).sort((a, b) => b.ts - a.ts).slice(0, 15), alerts = store.get('cm:alertes', []);
+  let n = 0;
+  for (const f of favs) {
+    if (!f.c) continue;
+    let now; try { now = await watchKeys(f.c); } catch { continue; }
+    const old = f.watch && f.watch.keys;
+    if (old) {
+      const ok = Object.keys(old).length, nk = Object.keys(now).length;
+      const opened = Object.keys(now).filter(k => !(k in old)), closed = Object.keys(old).filter(k => !(k in now));
+      // données incomplètes (réseau, tuiles en cours de publication) : on n'alerte pas
+      if (nk < ok * 0.6) continue;
+      if (opened.length || closed.length) {
+        alerts.unshift({ id: f.id, label: f.label, ts: Date.now(), opened: opened.slice(0, 8).map(k => [CAT[k.split('|')[0]].one, now[k]]), closed: closed.slice(0, 8).map(k => [CAT[k.split('|')[0]].one, old[k]]) });
+        n++;
+      }
+    }
+    f.watch = { ts: Date.now(), keys: now }; await DB.put('favs', f);
+  }
+  store.set('cm:alertes', alerts.slice(0, 30));
+  if (n) { toast(`Du nouveau près de ${n} de vos adresses suivies. Voir « Mes adresses ».`); markAlerts(true); }
+}
+function markAlerts(on){ $('#libBtn').classList.toggle('dot', !!on); store.set('cm:alertes:vu', !on); }
+function alertsHtml(){
+  if (!PREMIUM.on) return `<button type="button" class="btn sm" id="alertBtn">Alertes : commerces qui ouvrent ou ferment près de vos favoris <span class="pill">Complet</span></button>`;
+  const a = store.get('cm:alertes', []).slice(0, 6), it = l => l.map(([one, name]) => `${esc(name)} (${esc(one)})`).join(', ');
+  return `<div class="alerts"><b>Alertes près de vos favoris</b>` + (a.length ? `<ul>${a.map(x => `<li><b>${esc(x.label || 'Favori')}</b> · ${fmtDate(x.ts)}${x.opened.length ? `<br>Nouveau : ${it(x.opened)}` : ''}${x.closed.length ? `<br>N'apparaît plus : ${it(x.closed)}` : ''}</li>`).join('')}</ul>`
+    : '<p class="hint" style="margin:2px 0 0">Rien de nouveau pour l\'instant. CheckMap vérifie chaque jour les commerces, la santé et les services à moins de 500 m de vos favoris.</p>') + '</div>';
+}
 async function findFav(){ if (!S.center) return null; const k = placeKey(S.center); return (await DB.all('favs')).find(f => f.key === k) || null; }
 async function updateFavBtn(){
   const f = await findFav();
@@ -3145,9 +3295,12 @@ $('#favBtn').addEventListener('click', async () => {
   if (!S.center) return;
   const f = await findFav();
   if (f) { libTab = 'favs'; openLib(true); return showFav(f.id); }
+  if (!PREMIUM.on && (await DB.all('favs')).length >= FAV_FREE && !needPremium(`Vous avez déjà ${FAV_FREE} favoris : les favoris illimités font partie de CheckMap complet.`)) return;
   const snap = snapshot();
   try {
-    await DB.put('favs', { id: 'f' + Date.now().toString(36), ...snap, note: '', photos: 0 });
+    const fav = { id: 'f' + Date.now().toString(36), ...snap, note: '', photos: 0 };
+    if (PREMIUM.on) try { fav.watch = { ts: Date.now(), keys: await watchKeys(snap.c) }; } catch {}
+    await DB.put('favs', fav);
     toast('Adresse ajoutée à vos favoris. Ajoutez une note ou des photos de visite.'); updateFavBtn();
   } catch { toast('Impossible d\'enregistrer sur cet appareil (navigation privée ?).'); }
 });
@@ -3165,7 +3318,8 @@ async function drawBilan(){
   const snap = snapshot();
   // image plus haute quand plus de 16 catégories sont cochées (3 colonnes)
   // un peu plus haute avec les lignes bruit et qualité de l'air
-  const W = 1080, H = (snap.cats.filter(c => CAT[c.id]).length > 16 ? 1760 : 1500) + (snap.env && (snap.env.noise || snap.env.air) ? 90 : 0) + (snap.acc != null ? 40 : 0), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const mq = PREMIUM.on ? store.get('cm:marque', null) : null, mqH = mq && (mq.nom || mq.logo) ? 130 : 0;
+  const W = 1080, H = (snap.cats.filter(c => CAT[c.id]).length > 16 ? 1760 : 1500) + (snap.env && (snap.env.noise || snap.env.air) ? 90 : 0) + (snap.acc != null ? 40 : 0) + (snap.fiche && snap.fiche.hist ? 40 : 0) + mqH, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'), F = (w, s) => `${w} ${s}px Overpass, "Segoe UI", Roboto, sans-serif`;
   x.fillStyle = '#fffaf0'; x.fillRect(0, 0, W, H);
   const g = x.createLinearGradient(0, 0, W, 320); g.addColorStop(0, '#00b8d4'); g.addColorStop(.55, '#ff7a1a'); g.addColorStop(1, '#ff2d7a');
@@ -3201,10 +3355,10 @@ async function drawBilan(){
   if (list.length > shownCats.length) { x.fillStyle = '#5d6b78'; x.font = F(400, 22); x.fillText(`+ ${list.length - shownCats.length} autres catégories dans l'appli`, 64, y + 30 + Math.ceil(shownCats.length / cols) * rowH + 22); }
   y += 30 + Math.ceil(shownCats.length / cols) * rowH + (list.length > shownCats.length ? 80 : 40);
   const block = (title, lines) => {
-    if (!lines.length || y > H - 160) return;
+    if (!lines.length || y > H - 160 - mqH) return;
     x.fillStyle = '#12263a'; x.font = F(800, 34); x.fillText(title, 64, y); y += 46;
     x.font = F(400, 27); x.fillStyle = '#33424f';
-    for (const l of lines) { for (const w of wrapText(x, l, W - 128)) { if (y > H - 110) return; x.fillText(w, 64, y); y += 38; } }
+    for (const l of lines) { for (const w of wrapText(x, l, W - 128)) { if (y > H - 110 - mqH) return; x.fillText(w, 64, y); y += 38; } }
     y += 22;
   };
   block('Mes trajets', snap.trips.map(t => `${t.name} : ${MODES.map(m => t.t && t.t[m.id] != null ? m.name.toLowerCase() + ' ' + fmtMin(t.t[m.id]) : '').filter(Boolean).join(' · ') || 'trop loin'}`));
@@ -3212,6 +3366,7 @@ async function drawBilan(){
   const rk0 = (f.risks || []).filter(r => r.level > 0).slice(0, 5).map(r => `${r.name.toLowerCase()} ${LVL[r.level].toLowerCase()}`);
   const rk = rk0.length ? [`Risques : ${rk0.join(', ')}`] : [];
   const pr = f.price && (f.price.appart || f.price.maison) ? [`Prix médian : ${[f.price.appart ? 'appartements ' + fmtEur(f.price.appart) + '/m²' : '', f.price.maison ? 'maisons ' + fmtEur(f.price.maison) + '/m²' : ''].filter(Boolean).join(', ')}`] : [];
+  const hs = f.hist && histSummary(f.hist); if (hs) pr.push(hs);
   const ln = f.freq ? [`Transports : ${freqLevel(f.freq.perHour).toLowerCase()}`, ...f.freq.routes.slice(0, 5).map(r => `${FREQ_MODES[r.mode]} ${r.name} : ${every(r)}`)]
     : (f.lines || []).map(l => `${l.mode} : ${l.mode === 'Bus' && l.refs.length > 8 ? l.refs.length + ' lignes' : l.refs.join(', ')}`);
   const ev = snap.env || {}, n = ev.noise, a = ev.air;
@@ -3221,6 +3376,22 @@ async function drawBilan(){
   ].filter(Boolean);
   if (snap.acc != null) env.push(`Accessibilité : ${snap.acc}/100 (équipements pour fauteuils et malvoyants)`);
   block('Risques, prix, bruit et transports', [...rk, ...pr, ...env, ...ln]);
+  if (mqH) {
+    // bandeau « Présenté par » au-dessus des sources
+    const by = H - 80 - mqH;
+    x.fillStyle = '#fff'; x.fillRect(0, by, W, mqH); x.fillStyle = '#f0dfc4'; x.fillRect(0, by, W, 2);
+    let tx = 64;
+    if (mq.logo) {
+      try {
+        const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = mq.logo; });
+        const k = Math.min(90 / im.height, 220 / im.width), lw = im.width * k, lh = im.height * k;
+        x.drawImage(im, 64, by + (mqH - lh) / 2, lw, lh); tx = 64 + lw + 28;
+      } catch {}
+    }
+    x.fillStyle = '#5d6b78'; x.font = F(400, 22); x.fillText('Bilan présenté par', tx, by + 42);
+    x.fillStyle = '#12263a'; x.font = F(800, 32); x.fillText(ell(mq.nom || '', W - tx - 64), tx, by + 80);
+    if (mq.contact) { x.fillStyle = '#33424f'; x.font = F(400, 24); x.fillText(ell(mq.contact, W - tx - 64), tx, by + 112); }
+  }
   x.fillStyle = '#f0dfc4'; x.fillRect(0, H - 80, W, 80);
   x.fillStyle = '#5d6b78'; x.font = F(400, 20);
   const src = `Données : © OpenStreetMap (ODbL), IGN, Géorisques, DVF (Cerema)${f.freq ? ', transport.data.gouv.fr' : ''}${n ? ', DGAC' : ''}${a ? ', Ineris' : ''}. Temps de trajet estimés.`;
@@ -3281,6 +3452,33 @@ $('#bilanPdf').addEventListener('click', async () => {
   } catch { toast('Création du PDF impossible pour le moment.'); }
   b.disabled = false; b.textContent = 'PDF';
 });
+
+// Bilan à sa marque (CheckMap complet) : nom, coordonnées et logo gardés sur l'appareil
+function fillMarque(){ const m = store.get('cm:marque', null) || {}; $('#mqNom').value = m.nom || ''; $('#mqContact').value = m.contact || ''; $('#mqLogo').value = ''; }
+async function redrawBilan(){
+  if ($('#bilanDlg').hidden) return;
+  bilanBlob = await drawBilan(); $('#bilanPrev').innerHTML = `<img src="${URL.createObjectURL(bilanBlob)}" alt="Aperçu du bilan">`;
+}
+$('#marqueBox').addEventListener('toggle', e => {
+  if (!e.target.open) return;
+  if (!needPremium('Le bilan à votre marque fait partie de CheckMap complet.')) { e.target.open = false; return; }
+  fillMarque();
+});
+$('#marqueForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const old = store.get('cm:marque', null) || {}, m = { nom: $('#mqNom').value.trim(), contact: $('#mqContact').value.trim(), logo: old.logo || '' };
+  const file = $('#mqLogo').files[0];
+  if (file) {
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 300 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k); cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      m.logo = cv.toDataURL('image/png');
+    } catch { toast('Ce logo ne peut pas être lu. Essayez une image PNG ou JPEG.'); }
+  }
+  if (!m.nom && !m.logo) { toast('Indiquez au moins un nom ou un logo.'); return; }
+  store.set('cm:marque', m); await redrawBilan(); toast('Votre marque apparaît sur le bilan.');
+});
+$('#mqDel').addEventListener('click', async () => { store.set('cm:marque', null); fillMarque(); await redrawBilan(); toast('Marque retirée du bilan.'); });
 
 /* Raccordement au cycle d'analyse */
 function onCenterChange(){ closeRoute(); updateFavBtn(); computeTrips(); loadFiche(); loadEnv(); loadIso(); }

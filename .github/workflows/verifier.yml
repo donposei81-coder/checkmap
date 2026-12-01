@@ -14,6 +14,10 @@ on:
         description: 'Lieux recalculés avec le script de la branche pour un extrait Geofabrik (vide : lieux publiés en ligne)'
         required: false
         default: ''
+      captures:
+        description: 'Seulement les captures pour l''App Store (site en ligne)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,8 +36,11 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.48.2
           npx playwright install --with-deps chromium
+      - name: Captures App Store
+        if: github.event_name == 'workflow_dispatch' && inputs.captures
+        run: node outils/verification/captures-store.mjs
       - name: Lieux d'essai (script de la branche)
-        if: github.event_name == 'workflow_dispatch' && inputs.extrait != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.extrait != '' && !inputs.captures
         env:
           EXTRAIT: ${{ inputs.extrait }}
         run: |
@@ -41,12 +48,13 @@ jobs:
           python outils/lieux/lieux_osm.py --extrait "$EXTRAIT" --sortie lieux --cache /tmp/osm --efface
           python outils/lieux/lieux_osm.py --sortie lieux --verifie 48.86745,2.36362
       - name: Qualité de l'air (script de la branche)
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.captures
         continue-on-error: true
         run: |
           python3 outils/air/air_ineris.py --sortie air
           python3 outils/air/air_ineris.py --sortie air --verifie 75056
       - name: Parcours avec les vrais services
+        if: github.event_name != 'workflow_dispatch' || !inputs.captures
         env:
           # Après une publication : le site en ligne ; sinon : la copie du dépôt servie ici
           SITE: ${{ github.event_name == 'workflow_run' && 'https://donposei81-coder.github.io/checkmap/' || 'http://127.0.0.1:8080/' }}
@@ -62,5 +70,7 @@ jobs:
         if: always()
         with:
           name: verification
-          path: verification
+          path: |
+            verification
+            captures-store
           retention-days: 7
