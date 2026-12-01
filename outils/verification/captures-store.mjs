@@ -54,4 +54,5 @@ for (const [nom, w, h] of TAILLES) {
   await ctx.close();
 }
 await browser.close();
-console.log(fs.readdirSync(SORTIE).join('\n'));
+// Captures aussi écrites dans le journal (base64), lisibles sans télécharger l'artefact
+for (const f of fs.readdirSync(SORTIE).sort()) console.log(`CAPTURE ${f} ${fs.readFileSync(`${SORTIE}/${f}`).toString('base64')}`);
