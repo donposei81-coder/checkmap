@@ -7,7 +7,7 @@ import StoreKit
 // MARK: - Données partagées avec le widget (App Group)
 
 enum Partage {
-    static let groupe = "group.com.checkmap.app"
+    static let groupe = "group.com.aminerifi.checkmap"
     static let cleQuartier = "quartier"
     static let cleAction = "action"
     static var defaults: UserDefaults { UserDefaults(suiteName: groupe) ?? .standard }
@@ -92,7 +92,7 @@ public class MonQuartierPlugin: CAPPlugin, CAPBridgedPlugin {
 
 // MARK: - Achat unique « CheckMap complet » (StoreKit 2, appelé depuis index.html)
 // Produit à créer dans App Store Connect : achat intégré non consommable, identifiant = identifiant de l'appli + « .complet »
-// (par exemple com.checkmap.app.complet). Le prix affiché vient de l'App Store, dans la devise de l'utilisateur.
+// (par exemple com.aminerifi.checkmap.complet). Le prix affiché vient de l'App Store, dans la devise de l'utilisateur.
 
 @objc(AchatsPlugin)
 public class AchatsPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -104,7 +104,7 @@ public class AchatsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "acheter", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restaurer", returnType: CAPPluginReturnPromise)
     ]
-    static var idProduit: String { (Bundle.main.bundleIdentifier ?? "com.checkmap.app") + ".complet" }
+    static var idProduit: String { (Bundle.main.bundleIdentifier ?? "com.aminerifi.checkmap") + ".complet" }
     private var ecoute: Task<Void, Never>?
 
     override public func load() {
