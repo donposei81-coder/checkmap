@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import WidgetKit
 import AppIntents
+import StoreKit
 
 // MARK: - Données partagées avec le widget (App Group)
 
@@ -41,6 +42,7 @@ struct Quartier: Codable {
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(MonQuartierPlugin())
+        bridge?.registerPluginInstance(AchatsPlugin())
     }
 }
 
@@ -85,6 +87,97 @@ public class MonQuartierPlugin: CAPPlugin, CAPBridgedPlugin {
             Partage.defaults.removeObject(forKey: Partage.cleAction)
         }
         call.resolve(resultat)
+    }
+}
+
+// MARK: - Achat unique « CheckMap complet » (StoreKit 2, appelé depuis index.html)
+// Produit à créer dans App Store Connect : achat intégré non consommable, identifiant = identifiant de l'appli + « .complet »
+// (par exemple com.checkmap.app.complet). Le prix affiché vient de l'App Store, dans la devise de l'utilisateur.
+
+@objc(AchatsPlugin)
+public class AchatsPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "AchatsPlugin"
+    public let jsName = "Achats"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "etat", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "produit", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "acheter", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restaurer", returnType: CAPPluginReturnPromise)
+    ]
+    static var idProduit: String { (Bundle.main.bundleIdentifier ?? "com.checkmap.app") + ".complet" }
+    private var ecoute: Task<Void, Never>?
+
+    override public func load() {
+        // Achats validés hors de l'appli (accord parental, remboursement…) : l'appli est prévenue
+        ecoute = Task.detached { [weak self] in
+            for await resultat in Transaction.updates {
+                if case .verified(let t) = resultat { await t.finish() }
+                await self?.signaler()
+            }
+        }
+    }
+
+    deinit { ecoute?.cancel() }
+
+    private func possede() async -> Bool {
+        for await resultat in Transaction.currentEntitlements {
+            if case .verified(let t) = resultat, t.productID == AchatsPlugin.idProduit, t.revocationDate == nil { return true }
+        }
+        return false
+    }
+
+    private func signaler() async {
+        let ok = await possede()
+        await MainActor.run { self.notifyListeners("change", data: ["complet": ok]) }
+    }
+
+    private func charger() async throws -> Product? {
+        try await Product.products(for: [AchatsPlugin.idProduit]).first
+    }
+
+    @objc func etat(_ call: CAPPluginCall) {
+        Task { call.resolve(["complet": await possede(), "produit": AchatsPlugin.idProduit]) }
+    }
+
+    @objc func produit(_ call: CAPPluginCall) {
+        Task {
+            do {
+                guard let p = try await charger() else { call.reject("Produit introuvable", "absent"); return }
+                call.resolve(["id": p.id, "titre": p.displayName, "description": p.description, "prix": p.displayPrice])
+            } catch {
+                call.reject(error.localizedDescription, "reseau")
+            }
+        }
+    }
+
+    @objc func acheter(_ call: CAPPluginCall) {
+        Task {
+            do {
+                guard let p = try await charger() else { call.reject("Produit introuvable", "absent"); return }
+                switch try await p.purchase() {
+                case .success(let verification):
+                    guard case .verified(let t) = verification else { call.reject("Achat non vérifié", "verification"); return }
+                    await t.finish()
+                    call.resolve(["complet": true])
+                case .pending:
+                    call.resolve(["complet": false, "attente": true])
+                case .userCancelled:
+                    call.resolve(["complet": false, "annule": true])
+                @unknown default:
+                    call.resolve(["complet": false])
+                }
+            } catch {
+                call.reject(error.localizedDescription, "achat")
+            }
+        }
+    }
+
+    // « Restaurer mes achats » (nouvel iPhone, réinstallation)
+    @objc func restaurer(_ call: CAPPluginCall) {
+        Task {
+            try? await AppStore.sync()
+            call.resolve(["complet": await possede()])
+        }
     }
 }
 

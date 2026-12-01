@@ -191,6 +191,7 @@ for (const a of ADRESSES) {
   await page.click('#bilanBtn');
   await page.waitForSelector('#bilanPrev img', { timeout: 20000 }).catch(() => {});
   const dl = page.waitForEvent('download', { timeout: 25000 }).catch(() => null);
+  await page.evaluate(() => setPremium(true));
   await page.click('#bilanPdf');
   const d = await dl;
   s.pdf = d ? d.suggestedFilename() : null;
@@ -221,6 +222,12 @@ for (const a of ADRESSES) {
     const wa = document.getElementById('shWa'); wa.click();
     return { whatsapp: decodeURIComponent(wa.href).slice(0, 300), sms: !document.getElementById('shSms').hidden, bouton: document.getElementById('shareBtn').textContent };
   });
+  // contenu payant : la comparaison est verrouillée tant que l'achat n'est pas fait
+  await page.click('#pinBtn').catch(() => {});
+  await pause(500);
+  s.verrou = await page.evaluate(() => { const d = document.getElementById('paywDlg'); return !!(d && d.open) ? d.innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 200) : ''; });
+  await capture(page, 'achat');
+  await page.evaluate(() => { const d = document.getElementById('paywDlg'); if (d && d.open) d.close(); setPremium(true); });
   // comparaison : République gardée, puis place Bellecour à Lyon par la recherche
   await page.click('#pinBtn').catch(() => {});
   const avant = await page.evaluate(() => location.hash);
@@ -266,6 +273,7 @@ for (const s of rapport.scenarios) {
     if (!/Score accessibilité/.test(s.accessibilite || '') || /^0\/100/.test(s.accessibilite || '')) problemes.push(`accessibilité : ${(s.accessibilite || '').slice(0, 200)}`);
     if (!/Ambiance le soir/.test(s.soir || '') || !/Rues éclairées/.test(s.soir || '')) problemes.push(`le soir : ${(s.soir || '').slice(0, 300)}`);
     if (!/wa\.me\/\?text=[\s\S]*#lat=/.test((s.partage || {}).whatsapp || '')) problemes.push(`partage WhatsApp : lien incorrect (${(s.partage || {}).whatsapp})`);
+    if (!/Débloquer|App Store|appli/i.test(s.verrou || '')) problemes.push(`contenu payant : la comparaison n'est pas verrouillée (${s.verrou})`);
     if (!s.comparaison || s.comparaison.colonnes < 2) problemes.push('comparaison : tableau absent après une deuxième adresse');
     const an = s.annonces || {};
     if (!/^Trouvé/.test((an.texte || {}).resultat || '') || !/Lyon/.test((an.texte || {}).adresse || '')) problemes.push(`annonce (texte) : ${JSON.stringify(an.texte)}`);

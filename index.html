@@ -263,6 +263,10 @@ button{cursor:pointer}
 .env-sum .lv{grid-row:auto;padding:3px 8px}
 #adOut .hint{margin:8px 0 0}
 .acc-wc{margin:8px 0 0;font-size:14px;line-height:1.4}
+.payw{gap:10px;padding-bottom:18px}.payw p{margin:0;font-size:15px;line-height:1.4}
+.pw-why{font-weight:700}.pw-l{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+#paywAct{display:grid;gap:8px}#paywAct .row{display:flex;gap:8px}#paywAct input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;text-transform:uppercase}
+.pill{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#ffd34d,#ffb300);color:#5a3500;font-size:11px;font-weight:800;vertical-align:middle}
 #ficheAcc .btn,#ficheSoir .btn{margin-top:10px}
 .pop .pa{margin-top:4px;font-size:13px;font-weight:700}
 .pop .pa.y{color:#1f7a3f}.pop .pa.l{color:#8a6400}.pop .pa.n{color:#b3121f}
@@ -561,6 +565,17 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
     <div class="dlgh"><b>Bilan à partager</b><button type="button" id="bilanClose" aria-label="Fermer">×</button></div>
     <div id="bilanPrev"></div>
     <div class="actions"><button type="button" class="btn dark" id="bilanShare">Partager l'image</button><button type="button" class="btn" id="bilanPdf">PDF</button></div>
+  </div>
+</div>
+
+<div id="paywDlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="paywT">
+  <div class="dlgc payw">
+    <div class="dlgh"><b id="paywT">CheckMap complet</b><button type="button" id="paywClose" aria-label="Fermer">×</button></div>
+    <p class="pw-why" id="paywWhy"></p>
+    <p>Un seul achat, pour toujours :</p>
+    <ul class="pw-l"><li>Comparer 2 ou 3 adresses côte à côte</li><li>Bilan PDF à imprimer ou à envoyer</li><li>Trouver le quartier d'une annonce immobilière</li></ul>
+    <p class="hint">Le score, les catégories, la carte, l'accessibilité, le bruit, l'air et le partage restent gratuits.</p>
+    <div id="paywAct"></div>
   </div>
 </div>
 
@@ -2025,7 +2040,7 @@ function renderCompare(){
     box.innerHTML += btn + '<div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="clearCmp">Effacer la comparaison</button></div>';
   }
   const pb = $('#pinBtn');
-  if (pb) pb.onclick = () => { if (pinCmp()) toast(`Adresse ${CMP_K[S.cmp.length - 1]} gardée. Cherchez ou touchez une autre adresse sur la carte.`); };
+  if (pb) pb.onclick = () => { if (!needPremium('Comparer des adresses fait partie de CheckMap complet.')) return; if (pinCmp()) toast(`Adresse ${CMP_K[S.cmp.length - 1]} gardée. Cherchez ou touchez une autre adresse sur la carte.`); };
   const cl = $('#clearCmp'); if (cl) cl.onclick = () => { S.cmp = []; drawCmp(); render(); };
 }
 $('#compare').addEventListener('click', e => { const b = e.target.closest('[data-unpin]'); if (b) unpinCmp(+b.dataset.unpin); });
@@ -2166,6 +2181,7 @@ $('#adForm').addEventListener('submit', async e => {
   e.preventDefault();
   const raw = $('#adText').value.trim(), out = $('#adOut');
   if (!raw) return $('#adText').focus();
+  if (!needPremium('Trouver le quartier d\'une annonce fait partie de CheckMap complet.')) return;
   const { list, url } = adCandidates(raw);
   if (!list.length) { out.innerHTML = `<p class="note">${url ? AD_NONE : 'Aucune adresse, ville ou code postal trouvés dans ce texte. Ajoutez la ville ou le code postal du bien.'}</p>`; return; }
   const btn = $('#adForm').querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Recherche…';
@@ -2184,6 +2200,70 @@ $('#adForm').addEventListener('submit', async e => {
   if (isMobile()) openSheet(false);
   setCenter(g.c, g.label);
 });
+
+/* ============================================================
+   CheckMap complet : achat unique dans l'appli iPhone (StoreKit, plugin « Achats » de app-mobile).
+   Payant : comparaison d'adresses, bilan PDF, annonce immobilière. Tout le reste est gratuit.
+   Sur le site : mêmes fonctions verrouillées, avec un lien vers l'appli ; un code d'essai les débloque sur cet appareil.
+   ============================================================ */
+const APP_STORE_URL = '';   // lien de l'appli sur l'App Store, une fois publiée
+const ESSAI = 'a47336c6850a8b84a454d961611be2a38f179fd45078b78c1b19d75ba1a7d728';   // empreinte SHA-256 du code d'essai
+const ACHAT = nativePlugin('Achats');
+const PREMIUM = { on: !!store.get('cm:complet', false), prix: null };
+function setPremium(on){ PREMIUM.on = !!on; store.set('cm:complet', PREMIUM.on); renderPremium(); }
+function renderPremium(){
+  for (const id of ['secCompare', 'secAd']) {
+    const h = document.querySelector(`#${id} .card-h h2`); if (!h) continue;
+    const p = h.querySelector('.pill');
+    if (PREMIUM.on && p) p.remove();
+    if (!PREMIUM.on && !p) h.insertAdjacentHTML('beforeend', '<span class="pill">Complet</span>');
+  }
+}
+function needPremium(why){
+  if (PREMIUM.on) return true;
+  openPaywall(why); return false;
+}
+function openPaywall(why){
+  $('#paywWhy').textContent = why || '';
+  const act = $('#paywAct');
+  if (ACHAT) {
+    act.innerHTML = `<button type="button" class="btn dark" id="pwBuy">Débloquer${PREMIUM.prix ? ' pour ' + esc(PREMIUM.prix) : ''}</button><button type="button" class="btn" id="pwRestore">Restaurer mes achats</button>`;
+    if (!PREMIUM.prix) ACHAT.produit().then(r => { PREMIUM.prix = r.prix; const b = $('#pwBuy'); if (b) b.textContent = 'Débloquer pour ' + r.prix; }).catch(() => {});
+  } else {
+    act.innerHTML = `<p>${APP_STORE_URL ? `Disponible dans <a href="${APP_STORE_URL}" target="_blank" rel="noopener">l'appli CheckMap pour iPhone</a>.` : 'Bientôt dans l\'appli CheckMap pour iPhone.'}</p>` +
+      '<form id="pwCode" class="row" autocomplete="off"><input id="pwIn" aria-label="Code d\'essai" placeholder="Code d\'essai" autocapitalize="characters"><button type="submit" class="btn">Valider</button></form>';
+  }
+  $('#paywDlg').hidden = false;
+  const f = act.querySelector('button, input'); if (f) f.focus();
+}
+$('#paywClose').addEventListener('click', () => { $('#paywDlg').hidden = true; });
+$('#paywDlg').addEventListener('click', e => { if (e.target.id === 'paywDlg') $('#paywDlg').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#paywDlg').hidden) $('#paywDlg').hidden = true; });
+$('#paywAct').addEventListener('click', async e => {
+  const b = e.target.closest('#pwBuy, #pwRestore'); if (!b || !ACHAT) return;
+  b.disabled = true;
+  try {
+    const r = b.id === 'pwBuy' ? await ACHAT.acheter() : await ACHAT.restaurer();
+    if (r.complet) { setPremium(true); $('#paywDlg').hidden = true; toast('Merci ! CheckMap complet est débloqué.'); }
+    else if (r.attente) toast('Achat en attente de validation.');
+    else if (b.id === 'pwRestore') toast('Aucun achat à restaurer sur ce compte.');
+  } catch { toast('L\'App Store ne répond pas. Réessayez dans un instant.'); }
+  b.disabled = false;
+});
+$('#paywAct').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = ($('#pwIn').value || '').trim().toUpperCase();
+  let h = '';
+  try { h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)))].map(x => x.toString(16).padStart(2, '0')).join(''); } catch {}
+  if (h === ESSAI) { setPremium(true); $('#paywDlg').hidden = true; toast('Code accepté : tout est débloqué sur cet appareil.'); }
+  else toast('Code incorrect.');
+});
+// Appli : l'App Store fait foi (achat sur un autre iPhone, remboursement…)
+if (ACHAT) {
+  ACHAT.etat().then(r => setPremium(r.complet)).catch(() => {});
+  ACHAT.addListener('change', r => setPremium(r.complet));
+}
+renderPremium();
 
 /* Feuille mobile */
 function openSheet(open){ $('#panel').classList.toggle('open', open); }
@@ -2265,7 +2345,7 @@ async function send(text){
       wait.innerHTML = `<p>Je n'ai pas reconnu de besoin, d'adresse ou de distance dans votre phrase.</p><p>Essayez par exemple : « écoles et parcs à 10 min à pied près de la gare de Nantes », « ajoute les pharmacies », « sans voiture ».</p>`;
       return;
     }
-    if (plan.compare && S.center && plan.address) { pinCmp(); tags.push('Comparaison'); }
+    if (plan.compare && S.center && plan.address && needPremium('Comparer des adresses fait partie de CheckMap complet.')) { pinCmp(); tags.push('Comparaison'); }
     if (plan.radius) { S.r = plan.radius.r; circle.setRadius(S.r); drawCmp(); tags.push(`Rayon ${fmtDist(S.r)} ≈ ${walkMin(S.r)} min`); }
     if (plan.cats) S.active = new Set(plan.cats);
     plan.packs.forEach(p => tags.push('Pack ' + PACKS[p].name));
@@ -3184,6 +3264,7 @@ $('#bilanDlg').addEventListener('click', e => { if (e.target.id === 'bilanDlg') 
 $('#bilanShare').addEventListener('click', () => { if (bilanBlob) shareFile(bilanBlob, fileName('png'), 'Bilan CheckMap : ' + S.label); });
 $('#bilanPdf').addEventListener('click', async () => {
   if (!bilanBlob) return;
+  if (!needPremium('Le bilan PDF fait partie de CheckMap complet. L\'image du bilan reste gratuite.')) return;
   const b = $('#bilanPdf'); b.disabled = true; b.textContent = 'Création du PDF…';
   try {
     if (!pdfLib) { await loadScript('lib/jspdf/jspdf.umd.min.js'); pdfLib = window.jspdf; }

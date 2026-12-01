@@ -52,3 +52,14 @@ Dans Xcode : *Product* > *Archive*, puis *Distribute App* > *App Store Connect*.
 - `natif-ios/MonQuartierWidget/` : widget.
 - `natif-ios/configurer-xcode.rb` : ajout de la cible widget au projet Xcode.
 - `copier-web.js` : copie de l'appli web dans `www/`.
+
+## Achat unique (« CheckMap complet »)
+
+La comparaison d'adresses, le bilan PDF et l'analyse d'annonces se débloquent par un achat unique.
+
+1. Dans App Store Connect, signer le contrat « Apps payantes » (Accords, taxes et services bancaires).
+2. Dans l'app, onglet « Achats intégrés », créer un achat **non consommable** dont l'identifiant est l'identifiant de l'app suivi de `.complet` (par exemple `com.checkmap.app.complet`), choisir le prix et ajouter une capture de l'écran d'achat.
+3. Sur le Mac : `npm install` puis `npx cap sync ios` (le module de taille du texte a été ajouté), puis compiler dans Xcode.
+4. Pour tester avant la publication, utiliser un compte « Sandbox » (Utilisateurs et accès > Sandbox).
+
+Sur le site, les mêmes fonctions sont verrouillées ; un code d'essai permet de les débloquer sur un appareil.
