@@ -273,7 +273,7 @@ for (const s of rapport.scenarios) {
     if (!/Score accessibilité/.test(s.accessibilite || '') || /^0\/100/.test(s.accessibilite || '')) problemes.push(`accessibilité : ${(s.accessibilite || '').slice(0, 200)}`);
     if (!/Ambiance le soir/.test(s.soir || '') || !/Rues éclairées/.test(s.soir || '')) problemes.push(`le soir : ${(s.soir || '').slice(0, 300)}`);
     if (!/wa\.me\/\?text=[\s\S]*#lat=/.test((s.partage || {}).whatsapp || '')) problemes.push(`partage WhatsApp : lien incorrect (${(s.partage || {}).whatsapp})`);
-    if (!/Débloquer|App Store|appli/i.test(s.verrou || '')) problemes.push(`contenu payant : la comparaison n'est pas verrouillée (${s.verrou})`);
+    if (!/fait partie de CheckMap complet/.test(s.verrou || '')) problemes.push(`contenu payant : la comparaison n'est pas verrouillée (${s.verrou})`);
     if (!s.comparaison || s.comparaison.colonnes < 2) problemes.push('comparaison : tableau absent après une deuxième adresse');
     const an = s.annonces || {};
     if (!/^Trouvé/.test((an.texte || {}).resultat || '') || !/Lyon/.test((an.texte || {}).adresse || '')) problemes.push(`annonce (texte) : ${JSON.stringify(an.texte)}`);
