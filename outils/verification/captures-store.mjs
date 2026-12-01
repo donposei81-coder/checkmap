@@ -1,5 +1,6 @@
 // Captures pour l'App Store, prises sur le site en ligne avec les vrais services.
-// Deux tailles demandées par App Store Connect : 6,9 pouces (1320 × 2868) et 6,5 pouces (1284 × 2778).
+// Tailles demandées par App Store Connect : iPhone 6,9 pouces (1320 × 2868) et 6,5 pouces (1284 × 2778),
+// iPad 13 pouces (2064 × 2752). TAILLES=ipad pour l'iPad seul, TAILLES=tout pour les trois.
 // Résultat : captures-store/<taille>-<n>-<écran>.png
 // Usage : node outils/verification/captures-store.mjs (SITE pour une autre adresse que le site en ligne)
 import { chromium } from 'playwright';
@@ -9,12 +10,14 @@ const SITE = process.env.SITE || 'https://donposei81-coder.github.io/checkmap/';
 const SORTIE = process.env.SORTIE || 'captures-store';
 fs.mkdirSync(SORTIE, { recursive: true });
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const TAILLES = [['6.9', 440, 956], ['6.5', 428, 926]];
+const IPHONE = [['6.9', 440, 956, 3], ['6.5', 428, 926, 3]];
+const IPAD = [['ipad-13', 1032, 1376, 2]];
+const TAILLES = { ipad: IPAD, tout: [...IPHONE, ...IPAD] }[process.env.TAILLES] || IPHONE;
 const REPUBLIQUE = '#lat=48.86745&lon=2.36362&r=800';
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-for (const [nom, w, h] of TAILLES) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
+for (const [nom, w, h, echelle] of TAILLES) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: echelle, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
   // CheckMap complet débloqué, pour montrer la comparaison et l'historique des prix
   await ctx.addInitScript(() => { localStorage.setItem('cm:complet', 'true'); });
   const page = await ctx.newPage();

@@ -18,6 +18,10 @@ on:
         description: 'Seulement les captures pour l''App Store (site en ligne)'
         type: boolean
         default: false
+      tailles:
+        description: 'Tailles des captures : iphone, ipad ou tout'
+        required: false
+        default: 'iphone'
 
 permissions:
   contents: read
@@ -38,6 +42,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Captures App Store
         if: github.event_name == 'workflow_dispatch' && inputs.captures
+        env:
+          TAILLES: ${{ inputs.tailles }}
         run: node outils/verification/captures-store.mjs
       - name: Lieux d'essai (script de la branche)
         if: github.event_name == 'workflow_dispatch' && inputs.extrait != '' && !inputs.captures
