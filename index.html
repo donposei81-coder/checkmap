@@ -41,6 +41,7 @@ body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 Overpass,sys
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #map{position:fixed;inset:0;background:#bcc5da}
 .leaflet-container{font:inherit}
 .leaflet-top{top:env(safe-area-inset-top)}
@@ -261,6 +262,11 @@ button{cursor:pointer}
 .env-sum{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px}
 .env-sum .lv{grid-row:auto;padding:3px 8px}
 #adOut .hint{margin:8px 0 0}
+.acc-wc{margin:8px 0 0;font-size:14px;line-height:1.4}
+#ficheAcc .btn,#ficheSoir .btn{margin-top:10px}
+.pop .pa{margin-top:4px;font-size:13px;font-weight:700}
+.pop .pa.y{color:#1f7a3f}.pop .pa.l{color:#8a6400}.pop .pa.n{color:#b3121f}
+.pop .pl{font-size:13px;color:#3b2a8f;font-weight:700}
 #adOut b{font-weight:800}
 #adOut .note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#fff4e5;color:#7a4300;font-size:14px;line-height:1.4}
 #adOut .ad-ok{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#e8f8ef;color:#0f5c32;font-size:14px;line-height:1.4}
@@ -433,7 +439,7 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
     </button>
   </header>
   <form class="search" id="searchForm" role="search" autocomplete="off">
-    <input id="q" type="search" placeholder="Adresse, rue, ville, lieu…" aria-label="Rechercher une adresse" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" enterkeyhint="search">
+    <input id="q" type="search" role="combobox" placeholder="Adresse, rue, ville, lieu…" aria-label="Rechercher une adresse" aria-autocomplete="list" aria-controls="sugg" aria-expanded="false" enterkeyhint="search">
     <button type="button" class="ibtn" id="geoBtn" title="Me géolocaliser" aria-label="Me géolocaliser">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
     </button>
@@ -476,6 +482,14 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
     <section class="uni info" id="secEnv" style="--u1:#4f63d9;--u2:#1fb5c9">
       <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-4v13l-4-4H4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Bruit et qualité de l'air</h2>
       <div id="ficheEnv"><p class="hint">Choisissez une adresse.</p></div>
+    </section>
+    <section class="uni info" id="secAcc" style="--u1:#1e3a8a;--u2:#0891b2">
+      <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="4.3" r="1.8"/><path d="M9.5 7.5V14h5.5l2.5 5h2.5M9.5 10.5h5M6.4 11.8a5.6 5.6 0 1 0 8.9 6.3"/></svg>Accessibilité</h2>
+      <div id="ficheAcc"><p class="hint">Choisissez une adresse.</p></div>
+    </section>
+    <section class="uni info" id="secSoir" style="--u1:#3b2a8f;--u2:#c0398a">
+      <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Le soir : animation et sécurité</h2>
+      <div id="ficheSoir"><p class="hint">Choisissez une adresse.</p></div>
     </section>
 
     <section class="card" style="--k1:#8b5cf6;--k2:#2f62ff">
@@ -622,7 +636,16 @@ const ICO = {
   velo: circ(5.5, 16, 3.5) + circ(18.5, 16, 3.5) + 'M5.5 16 9 9h6.5l3 7M12 16 9 9M15.5 9l-1-3H12',
   eclair: 'M13 2.5 5 13.5h6l-1 8 8-11h-6z',
   parking: rbox(3.5, 3.5, 17, 17, 3) + 'M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5',
-  pompe: 'M4 20.5V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 14 5v15.5M3 20.5h12M4 10h10M14 12.5h1.5a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 0 3 0V8.5L17.5 6'
+  pompe: 'M4 20.5V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 14 5v15.5M3 20.5h12M4 10h10M14 12.5h1.5a1.5 1.5 0 0 1 1.5 1.5v2.5a1.5 1.5 0 0 0 3 0V8.5L17.5 6',
+  fauteuil: circ(9.5, 4.3, 1.8) + 'M9.5 7.5V14h5.5l2.5 5h2.5M9.5 10.5h5M6.4 11.8a5.6 5.6 0 1 0 8.9 6.3',
+  feu: rbox(5, 2.5, 8, 15, 3) + circ(9, 6.8, 1.6) + circ(9, 13.2, 1.6) + 'M9 17.5v4M15.5 8.5a3.5 3.5 0 0 1 0 5M18.5 6.5a6.5 6.5 0 0 1 0 9',
+  podo: [6, 12, 18].flatMap(y => [6, 12, 18].map(x => circ(x, y, 1.4))).join(''),
+  ascenseur: rbox(4.5, 2.5, 15, 19, 2) + 'M12 2.5v19M6.8 10.5 8.5 8l1.7 2.5M13.8 13.5l1.7 2.5 1.7-2.5',
+  banc: 'M4 7.5h16M3 12h18M5.5 12v6.5M18.5 12v6.5M6.5 7.5V12M17.5 7.5V12',
+  maisonsante: 'M3.5 11 12 4l8.5 7M5.5 9.5V20h13V9.5M12 11.5v6M9 14.5h6',
+  os: circ(5.6, 8.2, 2) + circ(8.2, 5.6, 2) + circ(15.8, 18.4, 2) + circ(18.4, 15.8, 2) + 'M8.6 9.8l5.6 5.6M9.8 8.6l5.6 5.6',
+  gamelle: 'M3 12.5h18l-1.5 5.5a2 2 0 0 1-1.9 1.5H6.4a2 2 0 0 1-1.9-1.5zM8.5 12.5c0-2.3 1.6-4 3.5-4s3.5 1.7 3.5 4',
+  cocktail: 'M5 4.5h14l-7 8zM12 12.5v7M8 19.5h8M15.5 4.5 18 2'
 };
 // Une couleur par univers (épingles, pastilles, en-têtes), un pictogramme par catégorie
 const UNIVERS = [
@@ -631,7 +654,8 @@ const UNIVERS = [
   { id:'famille',  name:'Enfance & Éducation',      c1:'#8b5cf6', c2:'#c084fc', pin:'#7647ec', ico:'enfant' },
   { id:'loisirs',  name:'Sport, Nature & Culture',  c1:'#12b05a', c2:'#8fcc14', pin:'#0f974d', ico:'ballon' },
   { id:'services', name:'Services & Démarches',     c1:'#0b98a8', c2:'#2cc9b8', pin:'#0a8593', ico:'dossier' },
-  { id:'mob',      name:'Mobilité',                 c1:'#2f62ff', c2:'#00b2ff', pin:'#2756e6', ico:'mobilite' }
+  { id:'mob',      name:'Mobilité',                 c1:'#2f62ff', c2:'#00b2ff', pin:'#2756e6', ico:'mobilite' },
+  { id:'acces',    name:'Accessibilité',            c1:'#1e3a8a', c2:'#0891b2', pin:'#1e3a8a', ico:'fauteuil' }
 ];
 const UNI = Object.fromEntries(UNIVERS.map(u => [u.id, u]));
 // w = poids dans le score, ideal = distance (m) sous laquelle la proximité est parfaite, target = nombre de lieux pour un choix complet
@@ -640,6 +664,7 @@ const CATS = [
   { id:'supermarche', u:'alim', ico:'caddie',    name:'Supermarchés & Supérettes', one:'supermarché',         w:3,   ideal:400,  target:5 },
   { id:'marche',      u:'alim', ico:'pomme',     name:'Marchés & Primeurs',       one:'marché ou primeur',    w:1,   ideal:500,  target:4 },
   { id:'boucherie',   u:'alim', ico:'fromage',     name:'Boucheries & Fromageries', one:'commerce de bouche',   w:1,   ideal:500,  target:4 },
+  { id:'animalerie',  u:'alim', ico:'gamelle',   name:'Animaleries',              one:'animalerie',           w:0.5, ideal:1000, target:1 },
   { id:'restaurant',  u:'alim', ico:'couverts',  name:'Restaurants',              one:'restaurant',           w:1.5, ideal:300,  target:25 },
   { id:'cafe',        u:'alim', ico:'tasse',     name:'Cafés & Bars',             one:'café ou bar',          w:1,   ideal:300,  target:10 },
   { id:'tabac',       u:'alim', ico:'journal',   name:'Tabac & Presse',           one:'tabac-presse',         w:0.5, ideal:400,  target:3 },
@@ -649,6 +674,7 @@ const CATS = [
   { id:'kine',        u:'sante', ico:'pansement', name:'Kinés & Infirmiers',      one:'kiné ou infirmier',    w:1,   ideal:600,  target:5 },
   { id:'labo',        u:'sante', ico:'fiole',    name:'Laboratoires d\'analyses',  one:'laboratoire',         w:0.5, ideal:900,  target:2 },
   { id:'hopital',     u:'sante', ico:'hopital',  name:'Hôpitaux & Urgences',      one:'hôpital',              w:1,   ideal:1500, target:1 },
+  { id:'maison_sante', u:'sante', ico:'maisonsante', name:'Maisons & Centres de santé', one:'maison de santé',   w:1,   ideal:1000, target:1 },
   { id:'opticien',    u:'sante', ico:'lunettes', name:'Opticiens',                one:'opticien',             w:0.5, ideal:700,  target:2 },
   { id:'veto',        u:'sante', ico:'patte',    name:'Vétérinaires',             one:'vétérinaire',          w:0.5, ideal:1000, target:1 },
   { id:'creche',      u:'famille', ico:'poussette', name:'Crèches',               one:'crèche',               w:1,   ideal:500,  target:3 },
@@ -660,6 +686,8 @@ const CATS = [
   { id:'sport',       u:'loisirs', ico:'haltere', name:'Salles de sport',         one:'équipement sportif',   w:1,   ideal:700,  target:4 },
   { id:'piscine',     u:'loisirs', ico:'piscine', name:'Piscines',                one:'piscine',              w:0.5, ideal:1500, target:1 },
   { id:'culture',     u:'loisirs', ico:'clap',   name:'Cinémas & Culture',        one:'lieu culturel',        w:0.5, ideal:1000, target:2 },
+  { id:'nuit',        u:'loisirs', ico:'cocktail', name:'Discothèques & Clubs',   one:'discothèque',          w:0.5, ideal:1000, target:2 },
+  { id:'chiens',      u:'loisirs', ico:'os',     name:'Parcs à chiens',           one:'parc à chiens',        w:0.5, ideal:800,  target:1 },
   { id:'poste',       u:'services', ico:'lettre', name:'Bureaux de poste',        one:'bureau de poste',      w:1,   ideal:600,  target:2 },
   { id:'banque',      u:'services', ico:'euro',  name:'Banques & Distributeurs',  one:'banque ou distributeur', w:1, ideal:400,  target:4 },
   { id:'mairie',      u:'services', ico:'mairie', name:'Mairies',                 one:'mairie',               w:0.5, ideal:1000, target:1 },
@@ -667,12 +695,21 @@ const CATS = [
   { id:'coiffeur',    u:'services', ico:'ciseaux', name:'Coiffeurs & Beauté',     one:'coiffeur ou institut', w:0.5, ideal:500,  target:3 },
   { id:'laverie',     u:'services', ico:'machine', name:'Laveries & Pressings',   one:'laverie ou pressing',  w:0.5, ideal:600,  target:2 },
   { id:'toilettes',   u:'services', ico:'wc',    name:'Toilettes publiques',      one:'toilettes',            w:0.5, ideal:400,  target:3 },
+  { id:'banc',        u:'services', ico:'banc',  name:'Bancs publics',            one:'banc',                 w:0.5, ideal:150,  target:10 },
   { id:'transport',   u:'mob', ico:'bus',        name:'Transports en commun',     one:'arrêt de transport',   w:3,   ideal:250,  target:12 },
   { id:'velo',        u:'mob', ico:'velo',       name:'Vélos en libre-service',   one:'station vélos',        w:1,   ideal:300,  target:4 },
   { id:'borne',       u:'mob', ico:'eclair',     name:'Bornes de recharge',       one:'borne de recharge',    w:0.5, ideal:600,  target:4 },
   { id:'parking',     u:'mob', ico:'parking',    name:'Parkings publics',         one:'parking',              w:0.5, ideal:400,  target:2 },
-  { id:'carburant',   u:'mob', ico:'pompe',      name:'Stations-service',         one:'station-service',      w:0.5, ideal:1500, target:1 }
+  { id:'carburant',   u:'mob', ico:'pompe',      name:'Stations-service',         one:'station-service',      w:0.5, ideal:1500, target:1 },
+  // Accessibilité (OpenStreetMap) : comptées aussi dans le score d'accessibilité
+  { id:'transport_acc', u:'acces', ico:'fauteuil', name:'Arrêts accessibles en fauteuil', one:'arrêt accessible en fauteuil', w:1.5, ideal:300, target:4 },
+  { id:'pmr',         u:'acces', ico:'parking',  name:'Places PMR',               one:'place PMR',            w:1,   ideal:200,  target:4 },
+  { id:'wc_acc',      u:'acces', ico:'wc',       name:'Toilettes accessibles',    one:'toilettes accessibles', w:0.5, ideal:500, target:2 },
+  { id:'ascenseur',   u:'acces', ico:'ascenseur', name:'Ascenseurs publics',      one:'ascenseur public',     w:0.5, ideal:500,  target:2 },
+  { id:'feu_sonore',  u:'acces', ico:'feu',      name:'Feux sonores',             one:'feu sonore',           w:1,   ideal:200,  target:6 },
+  { id:'podotactile', u:'acces', ico:'podo',     name:'Passages podotactiles',    one:'passage à bandes podotactiles', w:1, ideal:150, target:15 }
 ];
+const ACC_IDS = CATS.filter(c => c.u === 'acces').map(c => c.id);
 CATS.forEach(c => { c.color = UNI[c.u].pin; });
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const CAT_IDX = Object.fromEntries(CATS.map((c, i) => [c.id, i]));
@@ -684,7 +721,11 @@ const PACKS = {
   emmenagement:{ name:'Emménagement',        cats:['boulangerie','supermarche','restaurant','medecin','pharmacie','ecole','parc','poste','banque','transport'] },
   famille:     { name:'Famille',             cats:['creche','ecole','college','jeux','parc','medecin','pharmacie','supermarche','boulangerie','bibliotheque','piscine','transport'] },
   sansvoiture: { name:'Sans voiture',        cats:['transport','velo','supermarche','boulangerie','marche','pharmacie','medecin','banque','poste'] },
-  senior:      { name:'Senior',              cats:['medecin','pharmacie','kine','labo','dentiste','opticien','hopital','supermarche','boulangerie','marche','transport','parc','banque','poste','toilettes'] },
+  senior:      { name:'Senior',              cats:['medecin','maison_sante','pharmacie','kine','labo','dentiste','opticien','hopital','supermarche','boulangerie','marche','transport','parc','banc','banque','poste','toilettes'] },
+  pmr:         { name:'Mobilité réduite',    cats:['transport_acc','pmr','wc_acc','ascenseur','pharmacie','medecin','maison_sante','kine','hopital','supermarche','boulangerie','banc'] },
+  malvoyant:   { name:'Malvoyants',          cats:['feu_sonore','podotactile','transport','pharmacie','medecin','supermarche','boulangerie','opticien','banque','poste'] },
+  animaux:     { name:'Animaux',             cats:['veto','chiens','animalerie','parc'] },
+  soir:        { name:'Sortir le soir',      cats:['restaurant','cafe','culture','nuit','transport'] },
   etudiant:    { name:'Étudiant & jeune actif', cats:['restaurant','cafe','supermarche','transport','velo','sport','laverie','banque','bibliotheque','culture'] },
   electrique:  { name:'Voiture électrique',  cats:['borne','parking','supermarche','restaurant'] },
   sportif:     { name:'Sport & bien-être',   cats:['sport','piscine','parc','velo','kine'] }
@@ -705,7 +746,9 @@ const TYPE_LABEL = {
   post_office:'Bureau de poste', bank:'Banque', atm:'Distributeur de billets', townhall:'Mairie', police:'Police ou gendarmerie',
   hairdresser:'Coiffeur', beauty:'Institut de beauté', laundry:'Laverie', dry_cleaning:'Pressing', toilets:'Toilettes publiques',
   bus_stop:'Arrêt de bus', tram_stop:'Arrêt de tram', subway:'Station de métro', station:'Gare', halt:'Halte ferroviaire',
-  charging_station:'Borne de recharge', bicycle_rental:'Station vélos', parking:'Parking', fuel:'Station-service'
+  charging_station:'Borne de recharge', bicycle_rental:'Station vélos', parking:'Parking', fuel:'Station-service',
+  pet:'Animalerie', centre:'Maison ou centre de santé', nightclub:'Discothèque', dog_park:'Parc à chiens', bench:'Banc public', water_park:'Centre aquatique',
+  parking_space:'Place réservée aux personnes handicapées', elevator:'Ascenseur public', traffic_signals:'Feu sonore pour piétons', crossing:'Passage piéton à bandes podotactiles'
 };
 
 /* ============================================================
@@ -721,14 +764,25 @@ const CAT_KW = {
   restaurant:/\b(restos?|restaurants?|restauration|brasseries?|fast[- ]?foods?|manger|pizzerias?|kebabs?)\b/,
   cafe:/\b(cafes?|bars?|pubs?|bistrots?|terrasses?|sorties?|apero\w*)\b/,
   tabac:/\b(tabacs?|presse|journaux|kiosques?|buralistes?)\b/,
-  medecin:/\b(medecins?|docteurs?|generalistes?|cabinets? medica\w*|cliniques?|soins|maisons? de sante|centres? de sante|pediatres?)\b/,
+  medecin:/\b(medecins?|docteurs?|generalistes?|cabinets? medica\w*|cliniques?|soins|pediatres?)\b/,
   pharmacie:/\b(pharmacies?|pharmacien\w*|medicaments?)\b/,
   dentiste:/\b(dentistes?|dentaires?|orthodont\w*)\b/,
   kine:/\b(kines?|kinesi\w*|osteo\w*|physio\w*|infirmi\w*)\b/,
   labo:/\b(labos?|laboratoires?|analyses? medicales?|prises? de sang)\b/,
   hopital:/\b(hopita\w*|urgences?|chu|centres? hospitalier\w*)\b/,
   opticien:/\b(opticiens?|optiques?|lunettes)\b/,
-  veto:/\b(veto|veterinaires?|animaux|chiens?|chats?)\b/,
+  veto:/\b(veto|veterinaires?)\b/,
+  animalerie:/\b(animaleries?|croquettes|accessoires pour animaux)\b/,
+  maison_sante:/\b(maisons? de sante|centres? de sante|maisons? medicales?|pole de sante|msp)\b/,
+  nuit:/\b(discotheques?|boites? de nuit|clubs?|night ?clubs?)\b/,
+  chiens:/\b(parcs? a chiens|canisites?|caniparcs?|promener (mon|le) chien)\b/,
+  banc:/\b(bancs?|s'asseoir)\b/,
+  transport_acc:/\b(arrets? accessibles?|stations? accessibles?|transports? accessibles?)\b/,
+  pmr:/\b(places? pmr|places? handicapes?|stationnements? (pmr|handicapes?)|places? reservees?)\b/,
+  wc_acc:/\b(toilettes? (accessibles?|pmr|handicapes?|adaptees?))\b/,
+  ascenseur:/\b(ascenseurs?)\b/,
+  feu_sonore:/\b(feux? sonores?|signaux sonores?|feux? parlants?)\b/,
+  podotactile:/\b(podotactiles?|bandes? d'eveil|dalles? podotactiles?)\b/,
   creche:/\b(creches?|garderies?|nounous?|assistantes? maternelles?|bebes?|petite enfance)\b/,
   ecole:/\b(ecoles?|maternelles?|primaires?|elementaires?|scolaires?|scolarite)\b/,
   college:/\b(colleges?|lycees?|collegiens?|lyceens?)\b/,
@@ -757,14 +811,19 @@ const UNI_KW = {
   famille:/\b(enfance|education)\b/,
   loisirs:/\b(loisirs?)\b/,
   services:/\b(services du quotidien|demarches)\b/,
-  mob:/\b(mobilite|deplacements?)\b/
+  mob:/\b(mobilite|deplacements?)\b/,
+  acces:/\b(accessibilite|accessibles?)\b/
 };
 // ordre : du plus précis au plus général
 const INTENT_KW = [
   ['electrique', /\b(voitures?|vehicules?|autos?) electriques?\b|\brecharger ma voiture\b/],
   ['sansvoiture', /\bsans (voiture|vehicule|auto|permis)\b|\bpas de (voiture|vehicule|permis)\b|\bpietons?\b|\btout a pied\b/],
   ['famille', /\b(famille|familial\w*|enfants?|bebes?|gamins?|ados?|adolescents?|parents?)\b/],
-  ['senior', /\b(seniors?|retraites?|personnes? agees?|agee?s?|vieux|mobilite reduite|pmr|deambulateur|fauteuil roulant)\b/],
+  ['pmr', /\b(mobilite reduite|pmr|deambulateur|fauteuils? roulants?|en fauteuil|handicap\w*|ugv)\b/],
+  ['malvoyant', /\b(malvoyants?|mal voyants?|non[- ]voyants?|aveugles?|deficients? visuels?|canne blanche|chiens? guides?)\b/],
+  ['senior', /\b(seniors?|retraites?|personnes? agees?|agee?s?|vieux)\b/],
+  ['animaux', /\b(animaux|animal|mon chien|ma chienne|mon chat|chiens?|chats?)\b/],
+  ['soir', /\b(le soir|la nuit|vie nocturne|sortir|sorties|soirees?|anime\w*|faire la fete)\b/],
   ['etudiant', /\b(etudiants?|jeunes? actifs?|colocs?|colocation|campus|fac|universite)\b/],
   ['sportif', /\b(sportifs?|sportives?)\b/],
   ['emmenagement', /\b(habiter|emmenag\w*|demenag\w*|installer|vivre|louer|location|acheter|achat|appart\w*|logements?|maison|quartier)\b/]
@@ -934,6 +993,8 @@ function nativePlugin(name){
   if (!(name in nativePlugins)) nativePlugins[name] = C.isPluginAvailable && !C.isPluginAvailable(name) ? null : (C.registerPlugin ? C.registerPlugin(name) : C.Plugins && C.Plugins[name]) || null;
   return nativePlugins[name];
 }
+// Appli native : taille du texte choisie dans les réglages du téléphone (Taille du texte sur iPhone, taille de police sur Android)
+{ const tz = nativePlugin('TextZoom'); if (tz) tz.getPreferred().then(r => r && r.value && tz.set({ value: Math.min(2, Math.max(0.8, r.value)) })).catch(() => {}); }
 const blobToBase64 = blob => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = ko; r.readAsDataURL(blob); });
 let toastT;
 function toast(msg){
@@ -955,7 +1016,9 @@ const ENDPOINTS = [
 ];
 let epStart = 0;
 // Réponse en CSV (huit fois plus légère que le JSON) : seules les étiquettes utiles sont demandées.
-const CSV_TAGS = ['name', 'brand', 'network', 'operator', 'shop', 'amenity', 'leisure', 'healthcare', 'railway', 'station', 'highway', 'access'];
+// Les huit dernières colonnes (accessibilité, sport, horaires) ont été ajoutées en fin de ligne : les anciens fichiers restent lisibles
+const CSV_TAGS = ['name', 'brand', 'network', 'operator', 'shop', 'amenity', 'leisure', 'healthcare', 'railway', 'station', 'highway', 'access',
+  'wheelchair', 'sport', 'parking_space', 'capacity:disabled', 'traffic_signals:sound', 'tactile_paving', 'toilets:wheelchair', 'opening_hours'];
 const NO_ACCESS = '["access"!~"^(private|no|customers)$"]';
 function bbox(c, R){
   const dLat = R / 111320, dLon = R / (111320 * Math.cos(c[0] * Math.PI / 180));
@@ -964,13 +1027,18 @@ function bbox(c, R){
 // Un carré plutôt qu'un cercle : le serveur répond deux à trois fois plus vite ; la distance est filtrée ici.
 function buildQuery(c, R){
   const a = bbox(c, R);
-  return `[out:csv(::type,::lat,::lon,${CSV_TAGS.join(',')};false)][timeout:25];(
-nwr["shop"~"^(bakery|pastry|supermarket|convenience|greengrocer|butcher|cheese|seafood|deli|farm|tobacco|newsagent|kiosk|optician|hairdresser|beauty|laundry|dry_cleaning)$"]${a};
-nwr["amenity"~"^(restaurant|cafe|fast_food|bar|pub|marketplace|doctors|clinic|hospital|pharmacy|dentist|veterinary|school|kindergarten|childcare|library|cinema|theatre|arts_centre|post_office|bank|atm|townhall|police|charging_station|bicycle_rental|fuel|toilets)$"]${a};
+  return `[out:csv(::type,::lat,::lon,${CSV_TAGS.map(k => k.includes(':') ? `"${k}"` : k).join(',')};false)][timeout:25];(
+nwr["shop"~"^(bakery|pastry|supermarket|convenience|greengrocer|butcher|cheese|seafood|deli|farm|tobacco|newsagent|kiosk|optician|hairdresser|beauty|laundry|dry_cleaning|pet)$"]${a};
+nwr["amenity"~"^(restaurant|cafe|fast_food|bar|pub|marketplace|doctors|clinic|hospital|pharmacy|dentist|veterinary|school|kindergarten|childcare|library|cinema|theatre|arts_centre|post_office|bank|atm|townhall|police|charging_station|bicycle_rental|fuel|toilets|bench|nightclub)$"]${a};
+nwr["parking_space"="disabled"]${a};
+nwr["amenity"="parking"]["capacity:disabled"]${a};
+node["traffic_signals:sound"="yes"]${a};
+node["highway"~"^(crossing|traffic_signals)$"]["tactile_paving"="yes"]${a};
+node["highway"="elevator"]${a};
 nwr["amenity"="parking"]["name"]${NO_ACCESS}${a};
 nwr["amenity"="parking"]["parking"~"^(multi-storey|underground)$"]${NO_ACCESS}${a};
-nwr["healthcare"~"^(doctor|dentist|physiotherapist|nurse|laboratory|sample_collection)$"]${a};
-nwr["leisure"~"^(park|playground|garden|fitness_centre|sports_centre|sports_hall|swimming_pool)$"]${a};
+nwr["healthcare"~"^(doctor|dentist|physiotherapist|nurse|laboratory|sample_collection|centre)$"]${a};
+nwr["leisure"~"^(park|playground|garden|fitness_centre|sports_centre|sports_hall|swimming_pool|water_park|dog_park)$"]${a};
 node["highway"="bus_stop"]${a};
 nwr["railway"~"^(station|halt|tram_stop)$"]${a};
 );out center qt;make fin;out;`;
@@ -1045,6 +1113,7 @@ function classify(t){
   if (h === 'physiotherapist' || h === 'nurse') return ['kine', h];
   if (h === 'laboratory' || h === 'sample_collection') return ['labo', h];
   if (a === 'hospital') return ['hopital', a];
+  if (h === 'centre') return ['maison_sante', 'centre'];
   if (a === 'doctors' || a === 'clinic') return ['medecin', a];
   if (h === 'doctor') return ['medecin', 'doctor'];
   if (s === 'optician') return ['opticien', s];
@@ -1059,7 +1128,12 @@ function classify(t){
   if (a === 'library') return ['bibliotheque', a];
   if (l === 'park') return ['parc', l];
   if (l === 'garden' && t.name) return ['parc', 'garden'];
+  // piscines publiques souvent notées « centre sportif » avec sport=swimming ou un nom explicite
+  if ((l === 'sports_centre' || l === 'sports_hall') && (/\bswimming\b/.test(t.sport || '') || /\b(piscine|centre aquatique|complexe aquatique|espace aquatique)\b/.test(norm(t.name || '')))) return ['piscine', 'swimming_pool'];
+  if (l === 'water_park') return ['piscine', l];
   if (l === 'fitness_centre' || l === 'sports_centre' || l === 'sports_hall') return ['sport', l];
+  if (l === 'dog_park') return ['chiens', l];
+  if (a === 'nightclub') return ['nuit', a];
   if (l === 'swimming_pool' && (t.name || t.access === 'yes' || t.access === 'customers')) return ['piscine', l];
   if (a === 'cinema' || a === 'theatre' || a === 'arts_centre') return ['culture', a];
   if (a === 'post_office') return ['poste', a];
@@ -1068,6 +1142,8 @@ function classify(t){
   if (a === 'police') return ['police', a];
   if (s === 'hairdresser' || s === 'beauty') return ['coiffeur', s];
   if (s === 'laundry' || s === 'dry_cleaning') return ['laverie', s];
+  if (s === 'pet') return ['animalerie', s];
+  if (a === 'bench') return ['banc', a];
   if (t.station === 'subway') return ['transport', 'subway'];
   if (r === 'tram_stop') return ['transport', 'tram_stop'];
   if (r === 'station' || r === 'halt') return ['transport', r];
@@ -1079,6 +1155,33 @@ function classify(t){
   if (a === 'toilets') return ['toilettes', a];
   return null;
 }
+// Accessibilité : catégories en plus de la catégorie principale (un arrêt accessible compte aussi comme arrêt)
+const MSP_RE = /\bmaisons? (de sante|medicales?)\b|\bmsp\b|\bpole de sante\b|\bcentres? de sante\b/;
+function extraCats(t, main){
+  const out = [], a = t.amenity, hw = t.highway;
+  if (t.access === 'private' || t.access === 'no') return out;
+  const cap = t['capacity:disabled'];
+  if (t.parking_space === 'disabled' || (a === 'parking' && cap && cap !== 'no' && cap !== '0')) out.push(['pmr', 'parking_space']);
+  if (a === 'toilets' && (t.wheelchair === 'yes' || t['toilets:wheelchair'] === 'yes')) out.push(['wc_acc', 'toilets']);
+  if (t['traffic_signals:sound'] === 'yes') out.push(['feu_sonore', 'traffic_signals']);
+  if (t.tactile_paving === 'yes' && (hw === 'crossing' || hw === 'traffic_signals')) out.push(['podotactile', 'crossing']);
+  if (hw === 'elevator') out.push(['ascenseur', 'elevator']);
+  if (main && main[0] === 'transport' && t.wheelchair === 'yes') out.push(['transport_acc', main[1]]);
+  if (main && main[0] === 'medecin' && MSP_RE.test(norm(t.name || ''))) out.push(['maison_sante', 'centre']);
+  return out;
+}
+// Accès en fauteuil d'un lieu : y (oui), l (limité), n (non), '' (non renseigné)
+const WC_CODE = { yes: 'y', designated: 'y', limited: 'l', no: 'n' };
+// Ouvert après 21 h au moins un jour, d'après opening_hours (lecture simplifiée : plages horaires et 24/7)
+function openLate(oh){
+  if (!oh) return false;
+  if (/24\/7/.test(oh)) return true;
+  for (const m of oh.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)) {
+    const a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4];
+    if (b >= 21 * 60 + 30 || (b < a && b > 0) || b === 0 && a > 0) return true;
+  }
+  return false;
+}
 // Lieux souvent sans nom propre : on affiche l'enseigne ou l'exploitant (« Crédit Mutuel », « Vélo'v »…)
 const BY_OPERATOR = new Set(['borne', 'velo', 'banque', 'carburant', 'parking']);
 function parseElements(els){
@@ -1087,19 +1190,22 @@ function parseElements(els){
     const t = e.tags || {};
     const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
     if (lat == null || lon == null) continue;
-    const cl = classify(t); if (!cl) continue;
-    const [cid, type] = cl;
-    let name = (t.name || t.brand || (BY_OPERATOR.has(cid) ? t.network || t.operator : '') || '').trim();
-    if (cid === 'transport' && name) {             // un arrêt de bus a souvent un poteau par sens
-      const k = name + '|' + type, arr = seen.get(k) || [];
-      if (arr.some(p => dist(p, [lat, lon]) < 150)) continue;
-      arr.push([lat, lon]); seen.set(k, arr);
+    const main = classify(t), list = [...(main ? [main] : []), ...extraCats(t, main)];
+    if (!list.length) continue;
+    const wc = WC_CODE[t.wheelchair] || '', late = openLate(t.opening_hours) ? 1 : 0;
+    for (const [cid, type] of list) {
+      const name = (t.name || t.brand || (BY_OPERATOR.has(cid) ? t.network || t.operator : '') || '').trim();
+      if ((cid === 'transport' || cid === 'transport_acc') && name) {   // un arrêt de bus a souvent un poteau par sens
+        const k = cid + '|' + name + '|' + type, arr = seen.get(k) || [];
+        if (arr.some(p => dist(p, [lat, lon]) < 150)) continue;
+        arr.push([lat, lon]); seen.set(k, arr);
+      }
+      out.push([+lat.toFixed(6), +lon.toFixed(6), CAT_IDX[cid], name.slice(0, 80), type, wc, late]);
     }
-    out.push([+lat.toFixed(6), +lon.toFixed(6), CAT_IDX[cid], name.slice(0, 80), type]);
   }
   return out;
 }
-const CACHE_V = 'cm1', TTL = 24 * 3600e3, MAX_ENTRIES = 12;
+const CACHE_V = 'cm2', TTL = 24 * 3600e3, MAX_ENTRIES = 12;
 const memCache = [];
 function cacheFind(c, r, allowStale){
   const idx = store.get(CACHE_V + ':idx', []);
@@ -1399,12 +1505,12 @@ const layer = (L.markerClusterGroup ? L.markerClusterGroup({
     for (const m of ms) cnt.set(m.options.cat, (cnt.get(m.options.cat) || 0) + 1);
     if (cnt.size === 1) {
       const c = CAT[cnt.keys().next().value];
-      return L.divIcon({ className: 'cl one', iconSize: [36, 36], html: `<span class="in" style="background:${c.color}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${icoPath(c.ico)}</svg></span><b class="n">${n}</b>` });
+      return L.divIcon({ className: 'cl one', iconSize: [36, 36], html: `<span class="in" style="background:${c.color}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${icoPath(c.ico)}</svg></span><b class="n" aria-hidden="true">${n}</b><span class="sr">${n} ${esc(c.name.toLowerCase())}, toucher pour zoomer</span>` });
     }
     const z = n < 10 ? 34 : n < 50 ? 40 : 46, uc = {};
     for (const [id, k] of cnt) uc[CAT[id].u] = (uc[CAT[id].u] || 0) + k;
     let a = 0; const stops = UNIVERS.filter(u => uc[u.id]).map(u => { const b = a + uc[u.id] / n * 360, st = `${u.pin} ${a}deg ${b}deg`; a = b; return st; });
-    return L.divIcon({ html: `<i style="background:conic-gradient(${stops.join(',')})"></i><span class="in">${n}</span>`, className: 'cl', iconSize: [z, z] });
+    return L.divIcon({ html: `<i style="background:conic-gradient(${stops.join(',')})"></i><span class="in" aria-hidden="true">${n}</span><span class="sr">${n} lieux regroupés, toucher pour zoomer</span>`, className: 'cl', iconSize: [z, z] });
   }
 }) : L.layerGroup()).addTo(map);
 // Une seule catégorie affichée (« focus ») : repères sans regroupement s'ils ne sont pas trop nombreux
@@ -1675,7 +1781,7 @@ function render(){
   applyIso(S.stats); renderQ15();
   if (!S.failed && !S.pending) saveHistory();
   if (S.focus && !S.active.has(S.focus)) S.focus = null;
-  renderScore(); renderCats(); renderMarkers(); renderFocus(); renderCompare(); renderPacks(); renderRadii();
+  renderScore(); renderCats(); renderMarkers(); renderFocus(); renderCompare(); renderPacks(); renderRadii(); renderAcc(); renderSoir();
   writeHash();
   store.set('cm:prefs', { c: S.center, label: S.label, r: S.r, active: [...S.active] });
 }
@@ -1814,7 +1920,10 @@ function popupHtml(p, d){
   const c = CATS[p[2]];
   const type = TYPE_LABEL[p[4]] || c.one;
   popPlace = p;
-  return `<div class="pop" style="--c:${c.color}"><div class="pt">${catIco(c, 20, p[4])}${esc(c.name)}</div><b>${esc(p[3] || type)}</b>${p[3] ? `<div class="ps">${esc(type)}</div>` : ''}<div class="pd">${fmtDist(d)} · 🚶 ${walkMin(d)} min à pied</div><button type="button" class="go" data-route>Itinéraire à pied</button></div>`;
+  const wc = { y: 'Accessible en fauteuil', l: 'Accès en fauteuil limité', n: 'Non accessible en fauteuil' }[p[5]];
+  return `<div class="pop" style="--c:${c.color}"><div class="pt">${catIco(c, 20, p[4])}${esc(c.name)}</div><b>${esc(p[3] || type)}</b>${p[3] ? `<div class="ps">${esc(type)}</div>` : ''}<div class="pd">${fmtDist(d)} · 🚶 ${walkMin(d)} min à pied</div>` +
+    (wc && c.u !== 'acces' ? `<div class="pa ${p[5]}">♿ ${wc}</div>` : '') + (p[6] ? '<div class="pl">Ouvert après 21 h certains jours</div>' : '') +
+    `<button type="button" class="go" data-route>Itinéraire à pied</button></div>`;
 }
 let popPlace = null;
 function renderMarkers(){
@@ -1823,7 +1932,8 @@ function renderMarkers(){
   for (const c of CATS) {
     if (only ? c.id !== only : !S.active.has(c.id)) continue;
     for (const { p, d } of S.stats.per[c.id].list.slice(0, 400)) {
-      const m = L.marker([p[0], p[1]], { icon: markerIcon(c, p[4]), title: p[3] || TYPE_LABEL[p[4]] || c.one, riseOnHover: true, cat: c.id }).bindPopup(() => popupHtml(p, d));
+      const title = `${p[3] || TYPE_LABEL[p[4]] || c.one}, ${c.one}, ${walkMin(d)} min à pied${p[5] === 'y' ? ', accessible en fauteuil' : ''}`;
+      const m = L.marker([p[0], p[1]], { icon: markerIcon(c, p[4]), title, riseOnHover: true, cat: c.id }).bindPopup(() => popupHtml(p, d));
       ms.push(m); markerById.set(p, m);
     }
   }
@@ -2228,6 +2338,7 @@ function snapshot(){
     fiche: S.fiche && S.fiche.key === placeKey(S.center) ? { risks: S.fiche.risks, price: S.fiche.price, lines: S.fiche.lines, freq: S.fiche.freq && { perHour: S.fiche.freq.perHour, routes: S.fiche.freq.routes.slice(0, 12) }, url: S.fiche.url } : null,
     trips: S.trips && S.trips.key === placeKey(S.center) ? S.trips.rows : [],
     env: S.env && S.env.key === placeKey(S.center) ? { noise: S.env.noise, air: S.env.air && S.env.air.items ? S.env.air : null } : null,
+    acc: st && !S.pending && !S.failed ? computeStats(S.center, S.r, S.places, new Set(ACC_IDS)).score : null,
     ts: Date.now()
   };
 }
@@ -2674,6 +2785,118 @@ function envHtml(e){
 function renderEnv(){ const e = S.env; if (e) $('#ficheEnv').innerHTML = envHtml(e); }
 
 /* ============================================================
+   Accessibilité : score sur les équipements (OpenStreetMap) et accès en fauteuil des lieux du quotidien
+   ============================================================ */
+const inRadius = p => dist(S.center, [p[0], p[1]]) <= S.r;
+function ficheReady(box, wait){
+  if (!S.center) return false;
+  if (S.failed) { box.innerHTML = '<p class="hint">Les lieux de ce quartier n\'ont pas pu être chargés.</p>'; return false; }
+  if (S.pending) { box.innerHTML = ficheWait(wait); return false; }
+  return true;
+}
+function renderAcc(){
+  const box = $('#ficheAcc');
+  if (!ficheReady(box, 'Recherche des équipements accessibles…')) return;
+  const st = computeStats(S.center, S.r, S.places, new Set(ACC_IDS)), sc = st.score ?? 0;
+  const lv = sc >= 70 ? 0 : sc >= 45 ? 1 : sc >= 20 ? 2 : 3;
+  const rows = ACC_IDS.map(id => {
+    const c = CAT[id], x = st.per[id];
+    return `<li><span class="lv l${x.n ? 0 : 1}">${x.n || 0}</span><b>${esc(c.name)}</b><small>${x.n ? `le plus proche à ${walkMin(x.d)} min à pied` : `aucun renseigné dans un rayon de ${fmtDist(S.r)}`}</small></li>`;
+  }).join('');
+  // Accès en fauteuil des lieux du quotidien (sans les équipements d'accessibilité ni les bancs)
+  let y = 0, l = 0, n = 0, tot = 0;
+  for (const p of S.places) {
+    const c = CATS[p[2]];
+    if (c.u === 'acces' || c.id === 'banc' || !inRadius(p)) continue;
+    tot++; if (p[5] === 'y') y++; else if (p[5] === 'l') l++; else if (p[5] === 'n') n++;
+  }
+  const known = y + l + n;
+  const wc = !tot ? '' : known
+    ? `<p class="acc-wc"><b>${y + l} lieu${y + l > 1 ? 'x' : ''} du quotidien accessible${y + l > 1 ? 's' : ''} en fauteuil</b>${l ? ` (dont ${l} avec un accès limité)` : ''}${n ? `, ${n} non accessible${n > 1 ? 's' : ''}` : ''}, sur ${tot} lieux dans le rayon. Accès non renseigné pour les ${tot - known} autres.</p>`
+    : `<p class="acc-wc">L'accès en fauteuil n'est renseigné pour aucun des ${tot} lieux du rayon.</p>`;
+  const shown = ACC_IDS.every(id => S.active.has(id));
+  box.innerHTML = `<div class="env-sum"><span class="lv l${lv}">${sc}/100</span><b>Score accessibilité</b></div><ul class="risks">${rows}</ul>${wc}` +
+    `<button type="button" class="btn sm" id="accShow" aria-pressed="${shown}">${shown ? 'Retirer ces équipements de la carte' : 'Afficher ces équipements sur la carte'}</button>` +
+    `<p class="hint" style="margin:8px 0 0">D'après OpenStreetMap, encore incomplet : un lieu non renseigné n'est pas forcément inaccessible. Pour un établissement précis, consultez aussi <a href="https://acceslibre.beta.gouv.fr/" target="_blank" rel="noopener">Acceslibre</a>.</p>`;
+}
+$('#ficheAcc').addEventListener('click', e => {
+  if (!e.target.closest('#accShow')) return;
+  const shown = ACC_IDS.every(id => S.active.has(id));
+  ACC_IDS.forEach(id => shown ? S.active.delete(id) : S.active.add(id));
+  render();
+});
+
+/* ============================================================
+   Le soir : animation (bars, restaurants, culture, discothèques), rues éclairées, lieux ouverts tard
+   ============================================================ */
+// Éclairage des rues : longueurs éclairées / non éclairées par case de 0,005°, publiées avec les lieux (outils/lieux)
+const ECL = 0.005, litTiles = new Map();
+function litTile(base, k){
+  if (!litTiles.has(k)) {
+    const p = fetchText(`${base}/e/${k}.tsv`, {}, 10000).then(t => t.split('\n').filter(l => l && l !== 'fin').map(l => l.split('\t').map(Number)), e => { if (e.status === 404) return []; throw e; });
+    litTiles.set(k, p); p.catch(() => litTiles.delete(k));
+    if (litTiles.size > 40) litTiles.delete(litTiles.keys().next().value);
+  }
+  return litTiles.get(k);
+}
+async function loadLit(c, r){
+  const base = await dataBase('lieux', LIEUX_URL); if (!base) return null;
+  const dLat = r / 111320, dLon = r / (111320 * Math.cos(c[0] * Math.PI / 180)), keys = [];
+  for (let y = Math.floor((c[0] - dLat) / LT); y <= Math.floor((c[0] + dLat) / LT); y++)
+    for (let x = Math.floor((c[1] - dLon) / LT); x <= Math.floor((c[1] + dLon) / LT); x++) keys.push(`${y}_${x}`);
+  const tiles = await Promise.all(keys.map(k => litTile(base, k)));
+  let oui = 0, non = 0;
+  for (const rows of tiles) for (const [iy, ix, o, n] of rows) {
+    if (dist(c, [(iy + 0.5) * ECL, (ix + 0.5) * ECL]) <= r) { oui += o; non += n; }
+  }
+  return { oui, non };
+}
+function loadSoirLit(){
+  if (!S.center) return;
+  const key = placeKey(S.center) + '|' + S.r;
+  if (S.lit && S.lit.key === key) return;
+  const L0 = S.lit = { key, v: null, err: false };
+  loadLit(S.center.slice(), S.r).then(v => { L0.v = v || { none: true }; }).catch(() => { L0.err = true; }).finally(() => { if (S.lit === L0) renderSoir(); });
+}
+const SOIR_LVL = ['Très animé', 'Animé', 'Assez calme', 'Calme'];
+function renderSoir(){
+  const box = $('#ficheSoir');
+  if (!ficheReady(box, 'Bars, restaurants et lieux ouverts tard…')) return;
+  loadSoirLit();
+  let bars = 0, restos = 0, culture = 0, clubs = 0, late = 0;
+  for (const p of S.places) {
+    const c = CATS[p[2]];
+    if (c.u === 'acces' || !inRadius(p)) continue;
+    if (c.id === 'cafe' && (p[4] === 'bar' || p[4] === 'pub')) bars++;
+    else if (c.id === 'restaurant') restos++;
+    else if (c.id === 'culture') culture++;
+    else if (c.id === 'nuit') clubs++;
+    if (p[6]) late++;
+  }
+  const km2 = Math.PI * (S.r / 1000) ** 2, dens = (bars + 3 * clubs + 0.3 * restos + culture) / km2;
+  const al = dens >= 80 ? 0 : dens >= 25 ? 1 : dens >= 6 ? 2 : 3;
+  const parts = [[bars, 'bar'], [restos, 'restaurant'], [culture, 'cinéma ou théâtre', 'cinémas ou théâtres'], [clubs, 'discothèque']]
+    .filter(([n]) => n).map(([n, one, many]) => `${n} ${n > 1 ? many || one + 's' : one}`);
+  let lit;
+  const L0 = S.lit;
+  if (!L0 || (!L0.v && !L0.err)) lit = ficheWait('Éclairage des rues…');
+  else if (L0.err) lit = '<p class="hint">Éclairage des rues indisponible pour le moment.</p>';
+  else if (L0.v.none || L0.v.oui + L0.v.non < 300) lit = '<p class="hint">Éclairage des rues peu renseigné dans ce quartier.</p>';
+  else {
+    const pc = Math.round(100 * L0.v.oui / (L0.v.oui + L0.v.non)), ll = pc >= 85 ? 0 : pc >= 60 ? 1 : pc >= 30 ? 2 : 3;
+    lit = `<li><span class="lv l${ll}">${pc} %</span><b>Rues éclairées la nuit</b><small>sur ${fmtDist(Math.round(L0.v.oui + L0.v.non))} de rues dont l'éclairage est renseigné</small></li>`;
+  }
+  const pol = S.stats && S.stats.per.police;
+  box.innerHTML = `<div class="env-sum"><span class="lv" style="background:#efe9ff;color:#3b2a8f">${SOIR_LVL[al]}</span><b>Ambiance le soir</b></div>` +
+    `<p class="acc-wc" style="margin-top:4px">${parts.length ? parts.join(', ') + ` dans un rayon de ${fmtDist(S.r)}.` : 'Ni bar, ni restaurant, ni lieu culturel dans le rayon.'}</p>` +
+    `<h3>Sécurité</h3><ul class="risks">${lit.startsWith('<li') ? lit : ''}` +
+    `<li><span class="lv l${late ? 0 : 1}">${late}</span><b>Lieux ouverts après 21 h</b><small>commerces, restaurants, bars, pharmacies… d'après leurs horaires</small></li>` +
+    (pol && pol.n ? `<li><span class="lv l0">${walkMin(pol.d)} min</span><b>Police ou gendarmerie</b><small>à ${fmtDist(pol.d)}</small></li>` : '') + `</ul>` +
+    (lit.startsWith('<li') ? '' : lit) +
+    `<p class="hint" style="margin:6px 0 0">D'après OpenStreetMap : horaires et éclairage ne sont pas renseignés partout.</p>`;
+}
+
+/* ============================================================
    Isochrones piétonnes 5 / 10 / 15 min (Géoplateforme IGN, distance parcourue à 5 km/h)
    ============================================================ */
 const isoLayer = L.layerGroup().addTo(map);
@@ -2862,7 +3085,7 @@ async function drawBilan(){
   const snap = snapshot();
   // image plus haute quand plus de 16 catégories sont cochées (3 colonnes)
   // un peu plus haute avec les lignes bruit et qualité de l'air
-  const W = 1080, H = (snap.cats.filter(c => CAT[c.id]).length > 16 ? 1760 : 1500) + (snap.env && (snap.env.noise || snap.env.air) ? 90 : 0), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const W = 1080, H = (snap.cats.filter(c => CAT[c.id]).length > 16 ? 1760 : 1500) + (snap.env && (snap.env.noise || snap.env.air) ? 90 : 0) + (snap.acc != null ? 40 : 0), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const x = cv.getContext('2d'), F = (w, s) => `${w} ${s}px Overpass, "Segoe UI", Roboto, sans-serif`;
   x.fillStyle = '#fffaf0'; x.fillRect(0, 0, W, H);
   const g = x.createLinearGradient(0, 0, W, 320); g.addColorStop(0, '#00b8d4'); g.addColorStop(.55, '#ff7a1a'); g.addColorStop(1, '#ff2d7a');
@@ -2916,6 +3139,7 @@ async function drawBilan(){
     n ? `Bruit : ${NOISE_LVL[n.level].toLowerCase()}${n.reasons[0] ? ` (${n.reasons[0].name}${n.reasons[0].peb ? '' : ', à ' + fmtDist(n.reasons[0].d)})` : ''}` : '',
     a && a.level != null ? `Qualité de l'air : ${AIR_LVL[a.level].toLowerCase()} (${a.items.slice(0, 2).map(i => `${i.name.replace(/^.*\((.+)\)$/, '$1')} ${String(i.v).replace('.', ',')} µg/m³`).join(', ')}, moyenne ${a.year})` : ''
   ].filter(Boolean);
+  if (snap.acc != null) env.push(`Accessibilité : ${snap.acc}/100 (équipements pour fauteuils et malvoyants)`);
   block('Risques, prix, bruit et transports', [...rk, ...pr, ...env, ...ln]);
   x.fillStyle = '#f0dfc4'; x.fillRect(0, H - 80, W, 80);
   x.fillStyle = '#5d6b78'; x.font = F(400, 20);

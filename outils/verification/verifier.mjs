@@ -209,6 +209,12 @@ for (const a of ADRESSES) {
   await attendreScore(page); await envPret();
   s.bruitAir = await page.evaluate(() => document.getElementById('ficheEnv').innerText.replace(/\s*\n+\s*/g, ' | '));
   await montrer('secEnv'); await capture(page, 'bruit-air');
+  // accessibilité et soirée
+  await page.waitForFunction(() => !document.querySelector('#ficheSoir .spin'), null, { timeout: 20000 }).catch(() => {});
+  s.accessibilite = await page.evaluate(() => document.getElementById('ficheAcc').innerText.replace(/\s*\n+\s*/g, ' | '));
+  s.soir = await page.evaluate(() => document.getElementById('ficheSoir').innerText.replace(/\s*\n+\s*/g, ' | '));
+  await montrer('secAcc'); await capture(page, 'accessibilite');
+  await montrer('secSoir'); await capture(page, 'le-soir');
   // partage : liens WhatsApp et SMS préparés au moment du clic (la page reste ouverte)
   s.partage = await page.evaluate(() => {
     document.addEventListener('click', e => { if (e.target.closest('#shWa, #shSms')) e.preventDefault(); });
@@ -257,6 +263,8 @@ for (const s of rapport.scenarios) {
   if (s.nom === 'bas-du-panneau') {
     if (!/Bruit autour de l'adresse/.test(s.bruitAir || '')) problemes.push(`bruit : non affiché (${(s.bruitAir || '').slice(0, 120)})`);
     if (!/µg\/m³/.test(s.bruitAir || '')) problemes.push(`qualité de l'air : non affichée (${(s.bruitAir || '').slice(0, 200)})`);
+    if (!/Score accessibilité/.test(s.accessibilite || '') || /^0\/100/.test(s.accessibilite || '')) problemes.push(`accessibilité : ${(s.accessibilite || '').slice(0, 200)}`);
+    if (!/Ambiance le soir/.test(s.soir || '') || !/Rues éclairées/.test(s.soir || '')) problemes.push(`le soir : ${(s.soir || '').slice(0, 300)}`);
     if (!/wa\.me\/\?text=[\s\S]*#lat=/.test((s.partage || {}).whatsapp || '')) problemes.push(`partage WhatsApp : lien incorrect (${(s.partage || {}).whatsapp})`);
     if (!s.comparaison || s.comparaison.colonnes < 2) problemes.push('comparaison : tableau absent après une deuxième adresse');
     const an = s.annonces || {};

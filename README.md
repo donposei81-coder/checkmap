@@ -19,13 +19,17 @@ En ligne : https://donposei81-coder.github.io/checkmap/
 
 ## Fonctionnalités
 - Recherche d'adresse avec autocomplétion, clic sur la carte, repère déplaçable, géolocalisation.
-- Rayon 500 m à 1,5 km, score sur 100 et détail par catégorie : 36 catégories en 6 univers (alimentation et commerces, santé, enfance et éducation, sport-nature-culture, services, mobilité). Dans chaque univers, seules les catégories cochées sont affichées ; « + N autres » montre le reste.
+- Rayon 500 m à 1,5 km, score sur 100 et détail par catégorie : 47 catégories en 7 univers (alimentation et commerces, santé, enfance et éducation, sport-nature-culture, services, mobilité, accessibilité). Dans chaque univers, seules les catégories cochées sont affichées ; « + N autres » montre le reste.
 - Sur la carte, chaque lieu est une épingle à la couleur de son univers avec le pictogramme de sa catégorie (le même que dans la liste). Les repères proches sont regroupés : un groupe d'une seule catégorie montre son pictogramme, un groupe mélangé une couronne aux couleurs des univers.
 - Toucher le nom d'une catégorie n'affiche plus qu'elle sur la carte, avec un bandeau (« Pharmacies : 4 dans le rayon… ») et les 3 lieux les plus proches dans la liste ; « Tout afficher » revient à l'ensemble.
 - Toucher un lieu ouvre sa fiche ; « Itinéraire à pied » trace le chemin depuis l'adresse directement sur le plan (réseau piéton de la Géoplateforme), avec la distance et le temps de marche.
 - Temps de marche réels : zones à 5, 10 et 15 min sur le réseau piéton et « Score 15 minutes ».
 - Mes trajets (travail, école, famille…) : temps de trajet à pied, à vélo et en voiture depuis chaque adresse testée.
 - Résumé sous le score (transports, prix, risques), détaillé après les catégories : risques naturels et technologiques (Géorisques), prix médian au m² des ventes récentes (DVF), transports en commun avec la fréquence de chaque ligne (attente aux heures de pointe, premier et dernier passage) quand les fichiers de fréquence sont publiés, sinon les lignes OpenStreetMap à moins de 400 m. Les lignes et fréquences sont dans l'univers Mobilité.
+- Accessibilité : arrêts accessibles en fauteuil, places PMR, toilettes accessibles, ascenseurs publics, feux sonores et passages à bandes podotactiles (OpenStreetMap), avec un score d'accessibilité sur 100 et la part des lieux du quotidien accessibles en fauteuil ; la fiche de chaque lieu indique son accès en fauteuil quand il est renseigné. Packs « Mobilité réduite » et « Malvoyants ».
+- Le soir : ambiance (bars, restaurants, cinémas et théâtres, discothèques), part des rues éclairées (étiquette lit d'OpenStreetMap), lieux ouverts après 21 h d'après leurs horaires, police ou gendarmerie la plus proche. Pack « Sortir le soir ».
+- Seniors et animaux : bancs publics, maisons et centres de santé, parcs à chiens, animaleries ; packs « Senior » et « Animaux ».
+- Appli utilisable avec VoiceOver et TalkBack : libellés des boutons et des repères (nom, catégorie, temps de marche, accès en fauteuil), contrastes vérifiés, taille du texte du téléphone suivie dans l'appli iOS (module Capacitor text-zoom).
 - Bruit et qualité de l'air : bruit estimé d'après la distance aux grands axes routiers, aux voies ferrées (BD TOPO de l'IGN) et les plans d'exposition au bruit des aéroports (DGAC) ; concentrations moyennes annuelles de NO₂, PM2,5 et PM10 de la commune (Ineris), comparées aux repères de l'OMS.
 - Favoris et historique consultables hors ligne, notes de visite et photos (stockées sur l'appareil).
 - En bas du panneau :

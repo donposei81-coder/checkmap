@@ -15,8 +15,13 @@ Python 3.9+ et osmium-tool (paquet « osmium-tool » sous Debian et Ubuntu, « b
 
 Format d'une tuile (t/{y}_{x}.tsv, y = floor(lat / 0,05), x = floor(lon / 0,05)) : une ligne par lieu,
 colonnes séparées par des tabulations, dans l'ordre de la requête Overpass de l'appli :
-type, lat, lon, name, brand, network, operator, shop, amenity, leisure, healthcare, railway, station, highway, access.
-La dernière ligne est « fin ». Une tuile trop chargée (centre des grandes villes) contient seulement
+type, lat, lon, name, brand, network, operator, shop, amenity, leisure, healthcare, railway, station, highway, access,
+wheelchair, sport, parking_space, capacity:disabled, traffic_signals:sound, tactile_paving, toilets:wheelchair, opening_hours
+(les huit dernières, pour l'accessibilité, les piscines et les horaires, ont été ajoutées en fin de ligne : les anciennes
+versions de l'appli les ignorent). La dernière ligne est « fin ».
+
+Éclairage des rues (e/{y}_{x}.tsv, mêmes tuiles de 0,05°) : pour chaque case de 0,005°, longueur en mètres des rues
+renseignées éclairées (lit=yes) et non éclairées (lit=no) : « iy ix éclairées non_éclairées » par ligne. Une tuile trop chargée (centre des grandes villes) contient seulement
 « decoupe » : ses lieux sont alors dans des sous-tuiles de 0,01° (s/{Y}_{X}.tsv).
 """
 import argparse
@@ -43,20 +48,36 @@ TILE = 0.05      # tuiles
 SUB = 0.01       # sous-tuiles des zones denses
 SEUIL = 3000     # lieux au-delà desquels une tuile est découpée
 UA = 'CheckMap-lieux/1.0'
-COLONNES = ['name', 'brand', 'network', 'operator', 'shop', 'amenity', 'leisure', 'healthcare', 'railway', 'station', 'highway', 'access']
+COLONNES = ['name', 'brand', 'network', 'operator', 'shop', 'amenity', 'leisure', 'healthcare', 'railway', 'station', 'highway', 'access',
+            'wheelchair', 'sport', 'parking_space', 'capacity:disabled', 'traffic_signals:sound', 'tactile_paving', 'toilets:wheelchair',
+            'opening_hours']
 
 # Mêmes étiquettes que la requête Overpass de l'appli (index.html, buildQuery)
-FILTRES = [
+FILTRES_LIEUX = [
     'nwr/shop=bakery,pastry,supermarket,convenience,greengrocer,butcher,cheese,seafood,deli,farm,tobacco,newsagent,kiosk,'
-    'optician,hairdresser,beauty,laundry,dry_cleaning',
+    'optician,hairdresser,beauty,laundry,dry_cleaning,pet',
     'nwr/amenity=restaurant,cafe,fast_food,bar,pub,marketplace,doctors,clinic,hospital,pharmacy,dentist,veterinary,'
     'school,kindergarten,childcare,library,cinema,theatre,arts_centre,post_office,bank,atm,townhall,police,'
-    'charging_station,bicycle_rental,parking,fuel,toilets',
-    'nwr/healthcare=doctor,dentist,physiotherapist,nurse,laboratory,sample_collection',
-    'nwr/leisure=park,playground,garden,fitness_centre,sports_centre,sports_hall,swimming_pool',
+    'charging_station,bicycle_rental,parking,fuel,toilets,bench,nightclub',
+    'nwr/healthcare=doctor,dentist,physiotherapist,nurse,laboratory,sample_collection,centre',
+    'nwr/leisure=park,playground,garden,fitness_centre,sports_centre,sports_hall,swimming_pool,water_park,dog_park',
     'n/highway=bus_stop',
     'nwr/railway=station,halt,tram_stop',
 ]
+# Accessibilité : places de stationnement réservées, feux sonores, passages piétons à bandes podotactiles, ascenseurs publics
+FILTRES_ACCES = [
+    'nwr/parking_space=disabled',
+    'nwr/capacity:disabled',
+    'n/traffic_signals:sound=yes',
+    'n/tactile_paving=yes',
+    'n/highway=elevator',
+]
+# Rues dont l'éclairage est renseigné (agrégées en cases, pas en lieux)
+FILTRES_ECLAIRAGE = ['w/lit=yes,no']
+FILTRES = FILTRES_LIEUX + FILTRES_ACCES + FILTRES_ECLAIRAGE
+ECL = 0.005      # cases de l'éclairage
+ECL_RUES = {'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'pedestrian', 'footway',
+            'primary_link', 'secondary_link', 'tertiary_link'}
 
 
 def log(*a):
@@ -64,16 +85,29 @@ def log(*a):
 
 
 VALEURS = {}
-for _f in FILTRES:
+for _f in FILTRES_LIEUX:
     _k, _v = _f.split('/', 1)[1].split('=')
     VALEURS[_k] = set(_v.split(','))
+
+
+def acces(t):
+    """Équipement d'accessibilité : place réservée (ou parking qui en a), feu sonore, passage à bandes podotactiles, ascenseur."""
+    if t.get('parking_space') == 'disabled':
+        return True
+    if t.get('amenity') == 'parking' and t.get('capacity:disabled') not in (None, '', 'no', '0'):
+        return True
+    if t.get('traffic_signals:sound') == 'yes':
+        return True
+    if t.get('tactile_paving') == 'yes' and t.get('highway') in ('crossing', 'traffic_signals'):
+        return True
+    return t.get('highway') == 'elevator'
 
 
 def garde(t):
     """Garde les lieux demandés (et pas les nœuds voisins qu'osmium ajoute pour dessiner les surfaces),
     sans ce que l'appli ignorerait de toute façon : lieux privés, piscines de jardin, jardins sans nom,
-    parkings privés, de clients ou sans nom (sauf parkings souterrains et à étages)."""
-    if not any(t.get(k) in v for k, v in VALEURS.items()):
+    parkings privés, de clients ou sans nom (sauf parkings souterrains et à étages, ou avec des places réservées)."""
+    if not (any(t.get(k) in v for k, v in VALEURS.items()) or acces(t)):
         return False
     if t.get('access') in ('private', 'no'):
         return False
@@ -85,7 +119,7 @@ def garde(t):
         return False
     if t.get('amenity') == 'parking':
         seul = not any(t.get(k) in VALEURS[k] for k in ('shop', 'healthcare', 'railway', 'highway', 'leisure'))
-        if seul and (t.get('access') == 'customers' or not (t.get('name') or t.get('parking') in ('multi-storey', 'underground'))):
+        if seul and not acces(t) and (t.get('access') == 'customers' or not (t.get('name') or t.get('parking') in ('multi-storey', 'underground'))):
             return False
     return True
 
@@ -134,21 +168,40 @@ def osmium(*args):
     subprocess.run(['osmium', *args], check=True)
 
 
-def lit_extrait(nom, pbf, travail, lieux, vus):
+def lit_extrait(nom, pbf, travail, lieux, vus, grille):
     """Filtre un extrait avec osmium et ajoute ses lieux à la liste. Renvoie (nombre, rectangle)."""
     filtre = os.path.join(travail, 'filtre.osm.pbf')
     seq = os.path.join(travail, 'lieux.geojsonseq')
     t0 = time.time()
     osmium('tags-filter', pbf, *FILTRES, '-o', filtre, '--overwrite', '--no-progress')
     osmium('export', filtre, '-f', 'geojsonseq', '-a', 'type,id', '-o', seq, '--overwrite', '--no-progress')
-    n, bb = lit_geojsonseq(seq, lieux, vus)
+    n, bb = lit_geojsonseq(seq, lieux, vus, grille)
     for f in (filtre, seq):
         os.remove(f)
     log(f'  {nom} : {n} lieux en {time.time() - t0:.0f} s')
     return n, bb
 
 
-def lit_geojsonseq(chemin, lieux, vus):
+def longueur(coords):
+    m = 0.0
+    for (lo1, la1), (lo2, la2) in zip(coords, coords[1:]):
+        m += math.hypot((la2 - la1) * 111320, (lo2 - lo1) * 111320 * math.cos(math.radians((la1 + la2) / 2)))
+    return m
+
+
+def eclairage(ft, p, grille):
+    """Rue dont l'éclairage est renseigné : sa longueur va dans les cases de ses tronçons."""
+    g = ft.get('geometry') or {}
+    if p.get('lit') not in ('yes', 'no') or p.get('highway') not in ECL_RUES or g.get('type') != 'LineString':
+        return
+    k = 0 if p['lit'] == 'yes' else 1
+    c = g['coordinates']
+    for a, b in zip(c, c[1:]):
+        cle = (math.floor((a[1] + b[1]) / 2 / ECL), math.floor((a[0] + b[0]) / 2 / ECL))
+        grille.setdefault(cle, [0.0, 0.0])[k] += longueur([a, b])
+
+
+def lit_geojsonseq(chemin, lieux, vus, grille=None):
     n = 0
     bb = [90.0, 180.0, -90.0, -180.0]
     with open(chemin, encoding='utf-8') as f:
@@ -166,6 +219,8 @@ def lit_geojsonseq(chemin, lieux, vus):
                 typ, oid = ('relation', oid // 2) if isinstance(oid, int) and oid % 2 else ('way', oid // 2 if isinstance(oid, int) else oid)
             if oid != '' and (typ, oid) in vus:
                 continue
+            if grille is not None and 'lit' in p and 'highway' in p:
+                eclairage(ft, p, grille)
             if not garde(p):
                 continue
             c = ft.get('geometry') and centre(ft['geometry'])
@@ -179,8 +234,20 @@ def lit_geojsonseq(chemin, lieux, vus):
     return n, [round(v, 4) for v in bb]
 
 
+def ecrit_eclairage(grille, sortie):
+    par_tuile = {}
+    r = round(TILE / ECL)
+    for (iy, ix), (oui, non) in grille.items():
+        if oui + non >= 20:
+            par_tuile.setdefault((iy // r, ix // r), []).append(f'{iy}\t{ix}\t{round(oui)}\t{round(non)}')
+    for (y, x), rows in par_tuile.items():
+        with open(os.path.join(sortie, 'e', f'{y}_{x}.tsv'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write('\n'.join(rows) + '\nfin\n')
+    return sum(len(r) for r in par_tuile.values())
+
+
 def ecrit_tuiles(lieux, sortie):
-    for d in ('t', 's'):
+    for d in ('t', 's', 'e'):
         shutil.rmtree(os.path.join(sortie, d), ignore_errors=True)
         os.makedirs(os.path.join(sortie, d))
     tuiles = {}
@@ -223,11 +290,15 @@ def verifie(sortie, point, rayon=800):
         v = l.split('\t')
         if len(v) < 15:
             continue
+        v += [''] * (3 + len(COLONNES) - len(v))
         la, lo = float(v[1]), float(v[2])
         d = math.hypot((la - la0) * 111320, (lo - lo0) * 111320 * math.cos(math.radians(la0)))
         if d <= rayon:
-            k = next((f'{c}={v[3 + i]}' for i, c in enumerate(COLONNES) if c in ('shop', 'amenity', 'leisure', 'healthcare', 'railway', 'highway') and v[3 + i]), '?')
+            k = next((f'{c}={v[3 + i]}' for i, c in enumerate(COLONNES) if c in ('shop', 'amenity', 'leisure', 'healthcare', 'railway', 'highway', 'parking_space', 'traffic_signals:sound') and v[3 + i]), '?')
             compte[k] = compte.get(k, 0) + 1
+            fw = v[3 + COLONNES.index('wheelchair')]
+            if fw:
+                compte['  dont wheelchair=' + fw] = compte.get('  dont wheelchair=' + fw, 0) + 1
     for k, n in sorted(compte.items(), key=lambda kv: -kv[1]):
         print(f'{n:6d}  {k}')
 
@@ -247,9 +318,9 @@ def main():
 
     os.makedirs(a.sortie, exist_ok=True)
     os.makedirs(a.cache, exist_ok=True)
-    lieux, vus, zones, echecs = [], set(), [], []
+    lieux, vus, zones, echecs, grille = [], set(), [], [], {}
     if a.geojson:
-        n, bb = lit_geojsonseq(a.geojson, lieux, vus)
+        n, bb = lit_geojsonseq(a.geojson, lieux, vus, grille)
         zones.append({'nom': os.path.basename(a.geojson), 'lieux': n, 'rectangle': bb})
     sources = [(os.path.basename(p), p, False) for p in (a.pbf or [])]
     if not a.geojson and not a.pbf:
@@ -263,7 +334,7 @@ def main():
                 if not os.path.exists(pbf):
                     log(f'Téléchargement : {nom}')
                     telecharge(src, pbf)
-            n, bb = lit_extrait(nom, pbf, a.cache, lieux, vus)
+            n, bb = lit_extrait(nom, pbf, a.cache, lieux, vus, grille)
             zones.append({'nom': nom, 'source': src if distant else os.path.basename(src), 'lieux': n, 'rectangle': bb})
         except Exception as e:
             log(f'  {nom} : échec ({e})')
@@ -275,13 +346,14 @@ def main():
     if echecs or not lieux:
         sys.exit(f'Extraits en échec ({", ".join(echecs)}) : rien n\'est écrit.' if echecs else 'Aucun lieu : rien n\'est écrit.')
     nt, nd, ns = ecrit_tuiles(lieux, a.sortie)
+    ne = ecrit_eclairage(grille, a.sortie)
     with open(os.path.join(a.sortie, 'index.json'), 'w', encoding='utf-8') as f:
         json.dump({'v': 1, 'genere': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
                    'tuile': TILE, 'sous': SUB, 'seuil': SEUIL, 'tuiles': nt, 'decoupees': nd, 'sous_tuiles': ns,
-                   'lieux': len(lieux), 'zones': zones,
+                   'lieux': len(lieux), 'eclairage': {'case': ECL, 'cases': ne}, 'zones': zones,
                    'licence': 'ODbL 1.0, © contributeurs OpenStreetMap', 'source': 'https://www.openstreetmap.org/copyright'},
                   f, ensure_ascii=False, indent=1)
-    log(f'{len(lieux)} lieux, {nt} tuiles dont {nd} découpées en {ns} sous-tuiles, dans {a.sortie}/')
+    log(f'{len(lieux)} lieux, {nt} tuiles dont {nd} découpées en {ns} sous-tuiles, éclairage de {ne} cases, dans {a.sortie}/')
 
 
 if __name__ == '__main__':
