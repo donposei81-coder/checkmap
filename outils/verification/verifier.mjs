@@ -225,9 +225,9 @@ for (const a of ADRESSES) {
   // contenu payant : la comparaison est verrouillée tant que l'achat n'est pas fait
   await page.click('#pinBtn').catch(() => {});
   await pause(500);
-  s.verrou = await page.evaluate(() => { const d = document.getElementById('paywDlg'); return !!(d && d.open) ? d.innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 200) : ''; });
+  s.verrou = await page.evaluate(() => { const d = document.getElementById('paywDlg'); return d && !d.hidden ? d.innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 200) : ''; });
   await capture(page, 'achat');
-  await page.evaluate(() => { const d = document.getElementById('paywDlg'); if (d && d.open) d.close(); setPremium(true); });
+  await page.evaluate(() => { const d = document.getElementById('paywDlg'); if (d) d.hidden = true; setPremium(true); });
   // comparaison : République gardée, puis place Bellecour à Lyon par la recherche
   await page.click('#pinBtn').catch(() => {});
   const avant = await page.evaluate(() => location.hash);
