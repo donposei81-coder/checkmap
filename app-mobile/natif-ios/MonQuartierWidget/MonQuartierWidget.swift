@@ -2,7 +2,7 @@ import WidgetKit
 import SwiftUI
 
 // Même groupe et même format que CheckMapNatif.swift (appli)
-private let groupe = "group.com.checkmap.app"
+private let groupe = "group.com.aminerifi.checkmap"
 
 struct QuartierWidget: Codable {
     struct Categorie: Codable {

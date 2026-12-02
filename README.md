@@ -37,7 +37,7 @@ En ligne : https://donposei81-coder.github.io/checkmap/
   - annonce immobilière : coller le lien ou le texte de l'annonce ; l'appli y cherche l'adresse, le quartier ou la ville et lance le bilan. Les sites d'annonces ne laissent pas une appli lire leurs pages : seul le texte collé est analysé, sur l'appareil ;
   - partager le bilan par WhatsApp, SMS ou lien, ou en image PNG ou PDF.
 - Assistant qui comprend des phrases en français.
-- CheckMap complet, achat unique à 4,99 € dans l'appli iPhone (StoreKit, produit non consommable `<identifiant de l'appli>.complet`), présenté en trois vitrines :
+- CheckMap complet, achat unique à 4,99 € dans l'appli iPhone (StoreKit, produit non consommable `com.aminerifi.checkmap.complet`), présenté en trois vitrines :
   - choisir où vivre : écoles, collèges et lycées du secteur (voir plus bas), comparaison de 2 ou 3 adresses, analyse d'annonces ;
   - acheter ou louer : historique des prix année par année sur 10 ans (DVF), rentabilité locative (voir plus bas) ;
   - garder une trace : bilan PDF et bilan à sa marque (nom, coordonnées et logo, pour les agences), favoris illimités (3 sans achat).

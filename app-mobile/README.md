@@ -9,6 +9,14 @@ L'appli iPhone reprend `index.html` tel quel, avec en plus :
 - Un Mac avec Xcode (App Store) et Node.js (https://nodejs.org).
 - Un compte Apple Developer (99 € par an) pour installer sur un iPhone hors câble et publier sur l'App Store.
 
+## Identifiants à créer sur developer.apple.com
+Dans *Certificates, Identifiers & Profiles* > *Identifiers* :
+1. **App Group** : bouton *+*, choisir *App Groups*, identifiant `group.com.aminerifi.checkmap`.
+2. **App ID de l'appli** : `com.aminerifi.checkmap`, cocher la capacité *App Groups*, *Configure*, sélectionner `group.com.aminerifi.checkmap`.
+3. **App ID du widget** : `com.aminerifi.checkmap.widget`, cocher *App Groups* et sélectionner le même groupe.
+
+(Xcode peut créer ces identifiants tout seul avec la signature automatique, mais l'App Group doit être coché sur les deux cibles.)
+
 ## Installation
 Dans le Terminal, depuis ce dossier :
 
@@ -17,7 +25,7 @@ chmod +x installer-ios.sh
 ./installer-ios.sh
 ```
 
-Pour un autre identifiant d'appli (conseillé, `com.checkmap.app` peut être déjà pris) :
+L'identifiant par défaut est `com.aminerifi.checkmap` (`com.checkmap.app` était déjà pris chez Apple). Pour un autre identifiant :
 
 ```
 APP_ID=fr.votrenom.checkmap ./installer-ios.sh
@@ -58,7 +66,7 @@ Dans Xcode : *Product* > *Archive*, puis *Distribute App* > *App Store Connect*.
 La comparaison d'adresses, le bilan PDF et l'analyse d'annonces se débloquent par un achat unique.
 
 1. Dans App Store Connect, signer le contrat « Apps payantes » (Accords, taxes et services bancaires).
-2. Dans l'app, onglet « Achats intégrés », créer un achat **non consommable** dont l'identifiant est l'identifiant de l'app suivi de `.complet` (par exemple `com.checkmap.app.complet`), choisir le prix et ajouter une capture de l'écran d'achat.
+2. Dans l'app, onglet « Achats intégrés », créer un achat **non consommable** dont l'identifiant est l'identifiant de l'app suivi de `.complet` (par exemple `com.aminerifi.checkmap.complet`), choisir le prix et ajouter une capture de l'écran d'achat.
 3. Sur le Mac : `npm install` puis `npx cap sync ios` (le module de taille du texte a été ajouté), puis compiler dans Xcode.
 4. Pour tester avant la publication, utiliser un compte « Sandbox » (Utilisateurs et accès > Sandbox).
 
