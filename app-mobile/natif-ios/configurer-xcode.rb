@@ -3,6 +3,9 @@
 #  - la cible MonQuartierWidget (extension WidgetKit), intégrée à l'appli
 #  - l'App Group partagé, iOS 17 minimum, langue française
 # Utilisation : ruby natif-ios/configurer-xcode.rb ios/App/App.xcodeproj
+# Variables facultatives (envoi automatique depuis GitHub) :
+#   TEAM_ID  équipe Apple Developer, signature automatique
+#   VERSION  numéro de version (ex. 1.0), BUILD numéro de compilation (ex. 12)
 require 'xcodeproj'
 
 APP_ID = 'com.aminerifi.checkmap'
@@ -22,9 +25,14 @@ app_group = proj.main_group['App'] or abort('Groupe App introuvable')
 natif = ref_for(app_group, 'CheckMapNatif.swift')
 app.add_file_references([natif]) unless app.source_build_phase.files_references.include?(natif)
 ref_for(app_group, 'App.entitlements')
-version = app.build_configurations.first.build_settings['MARKETING_VERSION'] || '1.0'
-build = app.build_configurations.first.build_settings['CURRENT_PROJECT_VERSION'] || '1'
+version = ENV['VERSION'].to_s.empty? ? (app.build_configurations.first.build_settings['MARKETING_VERSION'] || '1.0') : ENV['VERSION']
+build = ENV['BUILD'].to_s.empty? ? (app.build_configurations.first.build_settings['CURRENT_PROJECT_VERSION'] || '1') : ENV['BUILD']
+TEAM = ENV['TEAM_ID'].to_s
 app.build_configurations.each do |c|
+  c.build_settings['MARKETING_VERSION'] = version
+  c.build_settings['CURRENT_PROJECT_VERSION'] = build
+  c.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
+  c.build_settings['DEVELOPMENT_TEAM'] = TEAM unless TEAM.empty?
   c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = APP_ID
   c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements'
   c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = IOS
@@ -52,6 +60,7 @@ w.build_configurations.each do |c|
   s['INFOPLIST_KEY_CFBundleDisplayName'] = 'CheckMap'
   s['CODE_SIGN_ENTITLEMENTS'] = "#{WIDGET}/#{WIDGET}.entitlements"
   s['CODE_SIGN_STYLE'] = 'Automatic'
+  s['DEVELOPMENT_TEAM'] = TEAM unless TEAM.empty?
   s['SWIFT_VERSION'] = '5.0'
   s['SWIFT_EMIT_LOC_STRINGS'] = 'YES'
   s['TARGETED_DEVICE_FAMILY'] = '1,2'
