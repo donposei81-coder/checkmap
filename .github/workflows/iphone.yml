@@ -33,7 +33,7 @@ jobs:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Vérifier les secrets
         env:
@@ -52,7 +52,7 @@ jobs:
           grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/cle/AuthKey.p8" || { echo "::error::ASC_KEY_P8 doit contenir tout le fichier .p8, lignes BEGIN et END comprises."; exit 1; }
           echo "ASC_KEY_PATH=$RUNNER_TEMP/cle/AuthKey.p8" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
 
@@ -71,14 +71,15 @@ jobs:
         working-directory: app-mobile/ios/App
         run: |
           if [ -d App.xcworkspace ]; then PROJET="-workspace App.xcworkspace"; else PROJET="-project App.xcodeproj"; fi
+          # Archive signée « ad hoc » (sans iPhone enregistré ni profil de développement) :
+          # l'étape suivante la re-signe pour l'App Store avec le certificat de distribution géré par Apple.
           xcodebuild $PROJET -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/CheckMap.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$ASC_KEY_PATH" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO \
+            PROVISIONING_PROFILE_SPECIFIER= DEVELOPMENT_TEAM="$TEAM_ID" \
             -quiet archive
+          codesign -d --entitlements - "$RUNNER_TEMP/CheckMap.xcarchive/Products/Applications/App.app" || true
 
       - name: Envoyer sur App Store Connect
         run: |
