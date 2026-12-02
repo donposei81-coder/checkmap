@@ -84,6 +84,9 @@ jobs:
           codesign -f -s - --entitlements MonQuartierWidget/MonQuartierWidget.entitlements "$APPLI/PlugIns/MonQuartierWidget.appex"
           codesign -f -s - --entitlements App/App.entitlements "$APPLI"
           codesign -d --entitlements - "$APPLI"
+          # Le plugin d'achat et le contrôleur qui le charge doivent être dans l'appli
+          grep -q "AchatsPlugin" "$APPLI/App" || { echo "::error::Plugin d'achat absent de l'appli"; exit 1; }
+          grep -q "MainViewController()" App/SceneDelegate.swift || { echo "::error::Plugin d'achat non chargé (SceneDelegate)"; exit 1; }
 
       - name: Envoyer sur App Store Connect
         run: |

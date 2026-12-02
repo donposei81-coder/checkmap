@@ -2308,6 +2308,9 @@ function openPaywall(why, what){
   if (ACHAT) {
     act.innerHTML = `<button type="button" class="btn dark" id="pwBuy">Débloquer${PREMIUM.prix ? ' pour ' + esc(PREMIUM.prix) : ''}</button><button type="button" class="btn" id="pwRestore">Restaurer mes achats</button>`;
     if (!PREMIUM.prix) ACHAT.produit().then(r => { PREMIUM.prix = r.prix; const b = $('#pwBuy'); if (b) b.textContent = 'Débloquer pour ' + r.prix; }).catch(() => {});
+  } else if (NATIVE) {
+    // Appli iPhone : jamais de code d'essai, l'achat passe uniquement par l'App Store
+    act.innerHTML = '<p>L\'achat n\'est pas disponible pour le moment. Vérifiez votre connexion puis réessayez.</p>';
   } else {
     act.innerHTML = `<p>${APP_STORE_URL ? `${PRIX_COMPLET} dans <a href="${APP_STORE_URL}" target="_blank" rel="noopener">l'appli CheckMap pour iPhone</a>.` : `Bientôt dans l'appli CheckMap pour iPhone, ${PRIX_COMPLET}.`}</p>` +
       '<form id="pwCode" class="row" autocomplete="off"><input id="pwIn" aria-label="Code d\'essai" placeholder="Code d\'essai" autocapitalize="characters"><button type="submit" class="btn">Valider</button></form>';

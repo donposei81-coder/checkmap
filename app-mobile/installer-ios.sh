@@ -31,6 +31,13 @@ for f in "$APP/CheckMapNatif.swift" "$APP/App.entitlements" "$WID/MonQuartierWid
   sed -i '' "s/group\.com\.aminerifi\.checkmap/group.$APP_ID/g" "$f"
 done
 sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' "$APP/Base.lproj/Main.storyboard"
+# Capacitor 8 crée la vue dans SceneDelegate.swift (le storyboard n'est plus utilisé) :
+# sans ce remplacement, les plugins Achats et MonQuartier ne sont jamais chargés.
+[ -f "$APP/SceneDelegate.swift" ] && sed -i '' 's/CAPBridgeViewController()/MainViewController()/' "$APP/SceneDelegate.swift"
+if [ -f "$APP/SceneDelegate.swift" ] && grep -q "CAPBridgeViewController()" "$APP/SceneDelegate.swift"; then
+  echo "Erreur : SceneDelegate.swift utilise encore CAPBridgeViewController (achats et widget désactivés)."; exit 1
+fi
+grep -rq "MainViewController" "$APP/SceneDelegate.swift" "$APP/Base.lproj/Main.storyboard" 2>/dev/null || { echo "Erreur : MainViewController non branché."; exit 1; }
 
 echo "5/6 Autorisations et langue"
 PL="$APP/Info.plist"
