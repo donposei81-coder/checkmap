@@ -5,7 +5,7 @@
 # Utilisation : ruby natif-ios/configurer-xcode.rb ios/App/App.xcodeproj
 require 'xcodeproj'
 
-APP_ID = 'com.checkmap.app'
+APP_ID = 'com.aminerifi.checkmap'
 WIDGET = 'MonQuartierWidget'
 IOS = '17.0'
 

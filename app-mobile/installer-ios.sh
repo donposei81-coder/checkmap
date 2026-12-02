@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_ID="${APP_ID:-com.checkmap.app}"
+APP_ID="${APP_ID:-com.aminerifi.checkmap}"
 [ "$(uname)" = "Darwin" ] || { echo "Ce script se lance sur un Mac."; exit 1; }
 command -v xcodebuild >/dev/null || { echo "Installez Xcode depuis l'App Store, puis relancez."; exit 1; }
 command -v node >/dev/null || { echo "Installez Node.js (https://nodejs.org), puis relancez."; exit 1; }
@@ -28,7 +28,7 @@ mkdir -p "$WID"
 cp natif-ios/App/CheckMapNatif.swift natif-ios/App/App.entitlements "$APP/"
 cp natif-ios/MonQuartierWidget/* "$WID/"
 for f in "$APP/CheckMapNatif.swift" "$APP/App.entitlements" "$WID/MonQuartierWidget.swift" "$WID/MonQuartierWidget.entitlements"; do
-  sed -i '' "s/group\.com\.checkmap\.app/group.$APP_ID/g" "$f"
+  sed -i '' "s/group\.com\.aminerifi\.checkmap/group.$APP_ID/g" "$f"
 done
 sed -i '' 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="MainViewController" customModule="App" customModuleProvider="target"/' "$APP/Base.lproj/Main.storyboard"
 
