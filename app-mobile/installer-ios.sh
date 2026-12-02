@@ -40,6 +40,22 @@ setkey NSCameraUsageDescription "CheckMap utilise l'appareil photo pour vos phot
 setkey NSPhotoLibraryUsageDescription "CheckMap permet d'ajouter des photos de visite depuis votre photothèque."
 setkey NSPhotoLibraryAddUsageDescription "CheckMap peut enregistrer le bilan d'un quartier dans vos photos."
 setkey CFBundleDevelopmentRegion fr
+setkey CFBundleShortVersionString '$(MARKETING_VERSION)'
+setkey CFBundleVersion '$(CURRENT_PROJECT_VERSION)'
+# Uniquement du HTTPS standard : pas de question sur le chiffrement à chaque envoi
+plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$PL"
+
+echo "   Icône et écran de démarrage CheckMap"
+ICONES="$APP/Assets.xcassets/AppIcon.appiconset"
+rm -f "$ICONES"/*.png
+cp natif-ios/Images/AppIcon-1024.png "$ICONES/AppIcon-1024.png"
+cat > "$ICONES/Contents.json" <<'JSON'
+{ "images" : [ { "filename" : "AppIcon-1024.png", "idiom" : "universal", "platform" : "ios", "size" : "1024x1024" } ],
+  "info" : { "author" : "xcode", "version" : 1 } }
+JSON
+for f in "$APP"/Assets.xcassets/Splash.imageset/*.png; do
+  [ -e "$f" ] && cp natif-ios/Images/Splash-2732.png "$f"
+done
 
 echo "6/6 Cible widget et réglages Xcode"
 if ! ruby -e "require 'xcodeproj'" 2>/dev/null; then
@@ -47,6 +63,9 @@ if ! ruby -e "require 'xcodeproj'" 2>/dev/null; then
 fi
 sed "s/^APP_ID = .*/APP_ID = '$APP_ID'/" natif-ios/configurer-xcode.rb > /tmp/checkmap-configurer-xcode.rb
 ruby /tmp/checkmap-configurer-xcode.rb ios/App/App.xcodeproj
+
+# Sur le Mac de GitHub (envoi automatique), pas d'Xcode à ouvrir
+if [ -n "${CI:-}" ]; then echo "Projet iOS prêt."; exit 0; fi
 
 echo
 echo "Terminé. Dans Xcode (il va s'ouvrir) :"

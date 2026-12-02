@@ -1,0 +1,123 @@
+# Compile l'appli iPhone sur un Mac de GitHub et l'envoie sur App Store Connect (TestFlight).
+# Aucun Mac personnel nécessaire. À lancer à la main : onglet Actions > Envoyer l'appli iPhone > Run workflow.
+# Secrets à créer une fois (Settings > Secrets and variables > Actions) :
+#   ASC_KEY_ID     identifiant de la clé API App Store Connect (10 caractères)
+#   ASC_ISSUER_ID  « Issuer ID » affiché au-dessus de la liste des clés
+#   ASC_KEY_P8     contenu complet du fichier AuthKey_XXXX.p8 (rôle Admin, pour la signature dans le cloud)
+name: Envoyer l'appli iPhone
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Numéro de version affiché sur l''App Store (ex. 1.0, 1.1)'
+        required: true
+        default: '1.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone
+  cancel-in-progress: false
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM_ID: HZFX7BD7YK
+      VERSION: ${{ inputs.version }}
+      # Numéro de compilation : augmente à chaque lancement, comme l'exige Apple
+      BUILD: ${{ github.run_number }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les secrets
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          manque=""
+          [ -n "$ASC_KEY_ID" ] || manque="$manque ASC_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || manque="$manque ASC_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || manque="$manque ASC_KEY_P8"
+          if [ -n "$manque" ]; then
+            echo "::error::Secrets manquants :$manque (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/cle"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/cle/AuthKey.p8"
+          grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/cle/AuthKey.p8" || { echo "::error::ASC_KEY_P8 doit contenir tout le fichier .p8, lignes BEGIN et END comprises."; exit 1; }
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/cle/AuthKey.p8" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Outils
+        run: |
+          xcodebuild -version
+          security find-certificate -a -c "Apple Development" -Z | awk '/SHA-1/{print $3}' | sort > "$RUNNER_TEMP/certs-avant.txt" || true
+
+      - name: Préparer le projet iOS (Capacitor, widget, Siri, icône)
+        working-directory: app-mobile
+        run: |
+          chmod +x installer-ios.sh
+          ./installer-ios.sh
+
+      - name: Compiler et signer (archive)
+        working-directory: app-mobile/ios/App
+        run: |
+          if [ -d App.xcworkspace ]; then PROJET="-workspace App.xcworkspace"; else PROJET="-project App.xcodeproj"; fi
+          xcodebuild $PROJET -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/CheckMap.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            -quiet archive
+
+      - name: Envoyer sur App Store Connect
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/CheckMap.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "### Envoyée : CheckMap $VERSION (build $BUILD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Elle apparaît dans App Store Connect > TestFlight après 10 à 30 minutes de traitement par Apple." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Supprimer les certificats temporaires
+        if: always() && env.ASC_KEY_PATH != ''
+        continue-on-error: true
+        run: |
+          pip3 install --quiet --break-system-packages pyjwt cryptography 2>/dev/null || pip3 install --quiet pyjwt cryptography
+          SERIES=""
+          for h in $(security find-certificate -a -c "Apple Development" -Z | awk '/SHA-1/{print $3}'); do
+            grep -qx "$h" "$RUNNER_TEMP/certs-avant.txt" 2>/dev/null && continue
+            s=$(security find-certificate -a -c "Apple Development" -Z -p | awk -v h="$h" '/SHA-1/{ok=($3==h)} ok' | openssl x509 -noout -serial 2>/dev/null | cut -d= -f2)
+            SERIES="$SERIES $s"
+          done
+          python3 app-mobile/ci/nettoyer-certificats.py $SERIES
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/cle"

@@ -5,7 +5,16 @@ L'appli iPhone reprend `index.html` tel quel, avec en plus :
 - trois raccourcis Siri : « Score de mon quartier avec CheckMap », « Analyse ce quartier avec CheckMap », « Analyse une adresse avec CheckMap » ;
 - le partage natif du bilan (image, PDF) et la position via iOS.
 
-## Ce qu'il faut
+## Sans Mac : envoi automatique depuis GitHub
+Le fichier `.github/workflows/iphone.yml` compile l'appli sur un Mac de GitHub et l'envoie sur App Store Connect (TestFlight).
+
+1. Dans App Store Connect : *Utilisateurs et accès* > *Intégrations* > *Clés API d'App Store Connect* > *+*, rôle **Admin**. Télécharger le fichier `.p8` (une seule fois possible), noter l'*ID de la clé* et l'*Issuer ID*.
+2. Sur GitHub : *Settings* > *Secrets and variables* > *Actions* > *New repository secret*, créer `ASC_KEY_ID`, `ASC_ISSUER_ID` et `ASC_KEY_P8` (tout le contenu du fichier `.p8`).
+3. Onglet *Actions* > *Envoyer l'appli iPhone* > *Run workflow*, indiquer le numéro de version.
+
+La signature est automatique (certificat de distribution géré par Apple dans le cloud) ; le numéro de compilation augmente tout seul à chaque lancement.
+
+## Ce qu'il faut (avec un Mac)
 - Un Mac avec Xcode (App Store) et Node.js (https://nodejs.org).
 - Un compte Apple Developer (99 € par an) pour installer sur un iPhone hors câble et publier sur l'App Store.
 
