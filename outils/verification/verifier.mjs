@@ -253,6 +253,38 @@ for (const a of ADRESSES) {
   await ctx.close();
 }
 
+// 6. CheckMap complet sur téléphone : écoles et collèges (Éducation nationale), rentabilité locative (DVF et Carte des loyers)
+{
+  const s = { nom: 'ecoles-rentabilite', appareil: 'téléphone' }; rapport.scenarios.push(s);
+  const ctx = await contexte(true), page = await ctx.newPage(); suivre(page, s);
+  const montrer = async id => { await page.evaluate(i => document.getElementById(i).scrollIntoView({ block: 'start' }), id); await pause(800); };
+  await page.goto(SITE + 'index.html#lat=48.86745&lon=2.36362&r=800');
+  await attendreScore(page);
+  await page.evaluate(() => document.getElementById('panel').classList.add('open'));
+  // sans achat : nombre d'établissements, détail verrouillé
+  await montrer('secEcoles');
+  await page.waitForFunction(() => /à moins de 2 km|ne répond pas/.test(document.getElementById('ficheEcoles').innerText), null, { timeout: 30000 }).catch(() => {});
+  s.ecolesGratuit = await page.evaluate(() => document.getElementById('ficheEcoles').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 400));
+  await page.click('#edBtn').catch(() => {}); await pause(400);
+  s.verrouEcoles = await page.evaluate(() => { const d = document.getElementById('paywDlg'); return d && !d.hidden ? [...d.querySelectorAll('.pw-c.on')].map(x => x.dataset.pack).join(',') : ''; });
+  await capture(page, 'achat-ecoles');
+  await page.evaluate(() => { document.getElementById('paywDlg').hidden = true; setPremium(true); });
+  await page.waitForFunction(() => /Indice social/.test(document.getElementById('ficheEcoles').innerText) && !document.querySelector('#ficheEcoles .spin'), null, { timeout: 45000 }).catch(() => {});
+  s.ecoles = await page.evaluate(() => document.getElementById('ficheEcoles').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 6000));
+  await montrer('secEcoles'); await capture(page, 'ecoles');
+  // rentabilité : attend le prix du secteur (DVF), puis ouvre le calcul
+  // ouvert tout de suite : le prix du secteur (DVF, service lent) doit se remplir tout seul en arrivant
+  await page.click('#rtBtn').catch(() => {});
+  await page.waitForFunction(() => /Rendement brut/.test((document.getElementById('rtOut') || {}).innerText || '') || /ne répond pas|Pas assez/.test(document.getElementById('fichePrice').innerText), null, { timeout: 120000 }).catch(() => {});
+  s.prix = await page.evaluate(() => document.getElementById('fichePrice').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 200));
+  s.prixAuto = await page.evaluate(() => /Rendement brut/.test(document.getElementById('rtOut').innerText));
+  // sans prix du secteur (service DVF en panne) : le calcul marche avec un prix saisi
+  if (!s.prixAuto) { await page.fill('#rtprix', '300000'); await pause(300); }
+  s.rentabilite = await page.evaluate(() => document.getElementById('ficheRenta').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 1200));
+  await montrer('ficheRenta'); await capture(page, 'rentabilite');
+  await ctx.close();
+}
+
 // Contrôles : le parcours échoue si l'un d'eux ne passe pas
 const problemes = [];
 for (const s of rapport.scenarios) {
@@ -279,6 +311,13 @@ for (const s of rapport.scenarios) {
     if (!/^Trouvé/.test((an.texte || {}).resultat || '') || !/Lyon/.test((an.texte || {}).adresse || '')) problemes.push(`annonce (texte) : ${JSON.stringify(an.texte)}`);
     if (!/^Trouvé/.test((an['lien-ville-quartier'] || {}).resultat || '') || !/Bordeaux/.test((an['lien-ville-quartier'] || {}).adresse || '')) problemes.push(`annonce (lien) : ${JSON.stringify(an['lien-ville-quartier'])}`);
     if (!/Copiez/.test((an['lien-sans-lieu'] || {}).resultat || '')) problemes.push(`annonce (lien sans lieu) : ${JSON.stringify(an['lien-sans-lieu'])}`);
+  }
+  if (s.nom === 'ecoles-rentabilite') {
+    if (!/à moins de 2 km/.test(s.ecolesGratuit || '') || /Indice social \(IPS\) \d/.test(s.ecolesGratuit || '')) problemes.push(`écoles sans achat : ${(s.ecolesGratuit || '').slice(0, 200)}`);
+    if (s.verrouEcoles !== 'vivre') problemes.push(`écoles : détail non verrouillé ou mauvaise vitrine (${s.verrouEcoles})`);
+    if (!/Indice social \(IPS\) \d/.test(s.ecoles || '') || !/Brevet 20\d\d : \d+ %/.test(s.ecoles || '') || !/Carte scolaire/.test(s.ecoles || '')) problemes.push(`écoles avec l'achat : ${(s.ecoles || '').slice(0, 300)}`);
+    if (!s.prixAuto && !/ne répond pas|Pas assez/.test(s.prix || '')) problemes.push(`rentabilité : prix du secteur non repris (${s.prix})`);
+    if (!/Rendement brut \| [\d,]+ %/.test(s.rentabilite || '') || !/Carte des loyers/.test(s.rentabilite || '') || !/pas un conseil en investissement/.test(s.rentabilite || '')) problemes.push(`rentabilité : ${(s.rentabilite || '').slice(0, 300)}`);
   }
   if (s.nom === 'plan-et-categorie') {
     if (!s.bandeau) problemes.push('catégorie seule : pas de bandeau sur la carte');
