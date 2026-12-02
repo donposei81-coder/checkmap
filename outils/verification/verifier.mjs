@@ -270,12 +270,16 @@ for (const a of ADRESSES) {
   await capture(page, 'achat-ecoles');
   await page.evaluate(() => { document.getElementById('paywDlg').hidden = true; setPremium(true); });
   await page.waitForFunction(() => /Indice social/.test(document.getElementById('ficheEcoles').innerText) && !document.querySelector('#ficheEcoles .spin'), null, { timeout: 45000 }).catch(() => {});
-  s.ecoles = await page.evaluate(() => document.getElementById('ficheEcoles').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 1500));
+  s.ecoles = await page.evaluate(() => document.getElementById('ficheEcoles').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 6000));
   await montrer('secEcoles'); await capture(page, 'ecoles');
   // rentabilité : attend le prix du secteur (DVF), puis ouvre le calcul
-  await page.waitForFunction(() => /Appartements|Pas assez|ne répond pas/.test(document.getElementById('fichePrice').innerText), null, { timeout: 60000 }).catch(() => {});
+  // ouvert tout de suite : le prix du secteur (DVF, service lent) doit se remplir tout seul en arrivant
   await page.click('#rtBtn').catch(() => {});
-  await page.waitForFunction(() => /Rendement brut|manquant/.test((document.getElementById('rtOut') || {}).innerText || '') && !/en cours/.test(document.getElementById('ficheRenta').innerText), null, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => /Rendement brut/.test((document.getElementById('rtOut') || {}).innerText || '') || /ne répond pas|Pas assez/.test(document.getElementById('fichePrice').innerText), null, { timeout: 120000 }).catch(() => {});
+  s.prix = await page.evaluate(() => document.getElementById('fichePrice').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 200));
+  s.prixAuto = await page.evaluate(() => /Rendement brut/.test(document.getElementById('rtOut').innerText));
+  // sans prix du secteur (service DVF en panne) : le calcul marche avec un prix saisi
+  if (!s.prixAuto) { await page.fill('#rtprix', '300000'); await pause(300); }
   s.rentabilite = await page.evaluate(() => document.getElementById('ficheRenta').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 1200));
   await montrer('ficheRenta'); await capture(page, 'rentabilite');
   await ctx.close();
@@ -312,6 +316,7 @@ for (const s of rapport.scenarios) {
     if (!/à moins de 2 km/.test(s.ecolesGratuit || '') || /Indice social \(IPS\) \d/.test(s.ecolesGratuit || '')) problemes.push(`écoles sans achat : ${(s.ecolesGratuit || '').slice(0, 200)}`);
     if (s.verrouEcoles !== 'vivre') problemes.push(`écoles : détail non verrouillé ou mauvaise vitrine (${s.verrouEcoles})`);
     if (!/Indice social \(IPS\) \d/.test(s.ecoles || '') || !/Brevet 20\d\d : \d+ %/.test(s.ecoles || '') || !/Carte scolaire/.test(s.ecoles || '')) problemes.push(`écoles avec l'achat : ${(s.ecoles || '').slice(0, 300)}`);
+    if (!s.prixAuto && !/ne répond pas|Pas assez/.test(s.prix || '')) problemes.push(`rentabilité : prix du secteur non repris (${s.prix})`);
     if (!/Rendement brut \| [\d,]+ %/.test(s.rentabilite || '') || !/Carte des loyers/.test(s.rentabilite || '') || !/pas un conseil en investissement/.test(s.rentabilite || '')) problemes.push(`rentabilité : ${(s.rentabilite || '').slice(0, 300)}`);
   }
   if (s.nom === 'plan-et-categorie') {
