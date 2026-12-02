@@ -264,7 +264,15 @@ button{cursor:pointer}
 #adOut .hint{margin:8px 0 0}
 .acc-wc{margin:8px 0 0;font-size:14px;line-height:1.4}
 .payw{gap:10px;padding-bottom:18px}.payw p{margin:0;font-size:15px;line-height:1.4}
-.pw-why{font-weight:700}.pw-l{margin:0;padding-left:20px;font-size:15px;line-height:1.6}
+.pw-why{font-weight:700}.pw-why:empty{display:none}
+.pw-g{display:grid;gap:8px}
+.pw-c{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+.pw-c h3{margin:0 0 4px;font-size:15px;font-weight:800}
+.pw-c ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.45}
+.pw-c li{margin:2px 0}
+.pw-c.on{border-color:var(--mag);background:color-mix(in srgb,var(--mag) 7%,var(--panel))}
+.pw-c.on h3::after{content:'Votre demande';margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--mag);color:#fff;font-size:11px;font-weight:800;vertical-align:2px}
+.payw{max-height:min(92vh,760px);overflow:auto}
 #paywAct{display:grid;gap:8px}#paywAct .row{display:flex;gap:8px}#paywAct input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;text-transform:uppercase}
 .pill{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#ffd34d,#ffb300);color:#5a3500;font-size:11px;font-weight:800;vertical-align:middle}
 #ficheAcc .btn,#ficheSoir .btn{margin-top:10px}
@@ -296,18 +304,41 @@ button{cursor:pointer}
 .pr{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:4px 0}
 .pr b{font-size:17px;text-align:right}
 .pr small{grid-column:2;text-align:right;color:var(--mute);font-size:13px}
-.alerts{background:var(--soft,#f1f5f9);border-radius:12px;padding:10px 12px;margin:4px 0 10px;font-size:14px}
-.alerts ul{margin:6px 0 0;padding-left:18px}
-.alerts li{margin:4px 0}
-#alertBtn{margin:4px 0 10px;width:100%;white-space:normal;text-align:left}
-#libBtn.dot{position:relative}
-#libBtn.dot::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff2d7a;border:2px solid #fff}
-.tp{font-size:13px;color:var(--mute);margin-top:2px}
-#peakBtn{margin-top:8px}
 .marque{margin-top:12px;border-top:1px solid var(--line,#e5e7eb);padding-top:10px}
 .marque summary{cursor:pointer;font-weight:700;min-height:32px}
 .marque input{width:100%;box-sizing:border-box}
 #histBtn{margin-top:8px}
+.ed-sum{margin:0 0 6px;font-size:14px;font-weight:700}
+.ed-l{list-style:none;margin:0;padding:0}
+.ed-l li{display:grid;gap:1px;padding:7px 0;border-top:1px solid color-mix(in srgb,var(--u1) 16%,var(--line));font-size:14px;line-height:1.35}
+.ed-l li:first-child{border-top:0}
+.ed-l small{color:var(--mute);font-size:13px}
+.ed-i{font-size:13px}.ed-i i{font-style:normal;color:var(--mute)}.ed-i em{font-style:normal;color:var(--mute);margin-left:6px;font-size:12px}
+.teaser{position:relative;margin:6px 0 8px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.teaser .tz{display:grid;gap:4px;padding:10px 12px;font-size:13px;filter:blur(3.5px);user-select:none}
+.ed-warn{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:#fff4e5;color:#7a4300;font-size:13.5px;line-height:1.4}
+.how{margin:8px 0 2px;font-size:13.5px;line-height:1.45}
+.how summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.how p{margin:4px 0}
+#edBtn,#rtBtn{width:100%;white-space:normal}
+.rt-k{margin:0 0 6px}
+.rt-g{display:grid;gap:8px}
+.rt-f{display:grid;gap:2px;font-size:14px}
+.rt-f > span:first-child{font-weight:700}
+.rt-in{display:flex;align-items:center;gap:6px}
+.rt-in input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;background:var(--land);color:var(--ink)}
+.rt-in i{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.rt-f small{color:var(--mute);font-size:12.5px;line-height:1.35}
+.rt-r{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.rt-r > div{display:grid;padding:10px;border-radius:12px;background:var(--soft)}
+.rt-r span{font-size:13px;color:var(--mute);font-weight:700}
+.rt-r b{font-size:24px;font-weight:800;color:var(--ink)}
+.rt-r small{font-size:12.5px;color:var(--mute)}
+.rt-d{margin:4px 0;font-size:13.5px}
+.rt-t{margin:4px 0;font-size:13.5px;padding:7px 10px;border-radius:10px}
+.rt-t0{background:#ffe6cc;color:#7a3300}.rt-t1{background:#fff6d6;color:#6b4e00}.rt-t2{background:#e8f5ec;color:#145c2e}
+.rt-none{margin:10px 0 4px;font-size:14px;font-weight:700}
+.rt-legal{margin:8px 0 0}
 .ph{margin-top:10px}
 .ph ul{list-style:none;margin:6px 0 0;padding:0}
 .ph li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;padding:2px 0;font-size:14px}
@@ -499,6 +530,11 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
     <section class="uni info" id="secPrice" style="--u1:#c98a00;--u2:#f2b705">
       <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5"/><path d="M6 9v11h12V9"/><path d="M14.3 12.2a2.6 2.6 0 1 0 0 4.1M9.6 13.6h3.4M9.6 15h3.4"/></svg>Prix de l'immobilier</h2>
       <div id="fichePrice"><p class="hint">Choisissez une adresse.</p></div>
+      <div id="ficheRenta"></div>
+    </section>
+    <section class="uni info" id="secEcoles" style="--u1:#17804a;--u2:#2fae6b">
+      <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 5l9 5.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/><path d="M12 5V2.5h3"/></svg>Écoles, collèges et lycées</h2>
+      <div id="ficheEcoles"><p class="hint">Choisissez une adresse.</p></div>
     </section>
     <section class="uni info" id="secEnv" style="--u1:#4f63d9;--u2:#1fb5c9">
       <h2><svg class="uico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-4v13l-4-4H4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>Bruit et qualité de l'air</h2>
@@ -550,7 +586,7 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
         <button class="btn" id="shareBtn" type="button">Copier le lien</button>
       </div>
     </section>
-    <p class="credits">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL), extraits Geofabrik mis à jour chaque semaine. Fond de carte <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (style CheckMap), plan <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> en secours. Adresses, itinéraires et zones de marche : Géoplateforme de l'IGN (Licence Ouverte). Bruit : routes et voies ferrées de la BD TOPO (IGN) et plans d'exposition au bruit des aéroports (DGAC). Qualité de l'air : <a href="https://www.ineris.fr/" target="_blank" rel="noopener">Ineris</a>, concentrations annuelles par commune (Licence Ouverte). Distances à vol d'oiseau, temps de marche estimés avec 30 % de détour.</p>
+    <p class="credits">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL), extraits Geofabrik mis à jour chaque semaine. Fond de carte <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (style CheckMap), plan <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> en secours. Adresses, itinéraires et zones de marche : Géoplateforme de l'IGN (Licence Ouverte). Bruit : routes et voies ferrées de la BD TOPO (IGN) et plans d'exposition au bruit des aéroports (DGAC). Qualité de l'air : <a href="https://www.ineris.fr/" target="_blank" rel="noopener">Ineris</a>, concentrations annuelles par commune (Licence Ouverte). Écoles, collèges et lycées : annuaire, indices de position sociale et indicateurs de résultats du <a href="https://data.education.gouv.fr/" target="_blank" rel="noopener">ministère de l'Éducation nationale</a> (Licence Ouverte). Prix : DVF (Cerema). Loyers : Carte des loyers 2025 du ministère chargé du Logement (<a href="https://www.data.gouv.fr/" target="_blank" rel="noopener">data.gouv.fr</a>, Licence Ouverte). Distances à vol d'oiseau, temps de marche estimés avec 30 % de détour.</p>
     <p class="legal"><a href="confidentialite.html">Confidentialité</a><a href="assistance.html">Assistance</a></p>
   </div>
 </aside>
@@ -597,9 +633,13 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
   <div class="dlgc payw">
     <div class="dlgh"><b id="paywT">CheckMap complet</b><button type="button" id="paywClose" aria-label="Fermer">×</button></div>
     <p class="pw-why" id="paywWhy"></p>
-    <p>Un seul achat, pour toujours :</p>
-    <ul class="pw-l"><li>Comparer 2 ou 3 adresses côte à côte</li><li>Bilan PDF à imprimer ou à envoyer, à votre marque si vous le souhaitez</li><li>Trouver le quartier d'une annonce immobilière</li><li>Historique des prix de l'immobilier, année par année</li><li>Trajets aux heures de pointe</li><li>Alertes : commerces qui ouvrent ou ferment près de vos adresses suivies</li><li>Favoris illimités (3 sans achat)</li></ul>
-    <p class="hint">Le score, les catégories, la carte, l'accessibilité, le bruit, l'air et le partage restent gratuits.</p>
+    <p class="pw-once"><b>Achat unique, pour toujours.</b> Pas d'abonnement, rien à renouveler.</p>
+    <div class="pw-g">
+      <section class="pw-c" data-pack="vivre"><h3>Pour choisir où vivre</h3><ul><li>Écoles, collèges et lycées du secteur, avec l'indice social et les résultats au brevet et au bac</li><li>Comparer 2 ou 3 adresses côte à côte</li><li>Trouver le quartier d'une annonce immobilière</li></ul></section>
+      <section class="pw-c" data-pack="acheter"><h3>Pour acheter ou louer</h3><ul><li>Historique des prix sur 10 ans</li><li>Rentabilité locative : rendement brut et net, loyer du secteur pré-rempli</li></ul></section>
+      <section class="pw-c" data-pack="trace"><h3>Pour garder une trace</h3><ul><li>Bilan PDF à imprimer ou à envoyer, à votre marque si vous le souhaitez</li><li>Favoris illimités (3 sans achat)</li></ul></section>
+    </div>
+    <p class="hint">Le score, les catégories, la carte, les risques, les prix récents, les transports, l'accessibilité, le bruit, l'air et le partage restent gratuits.</p>
     <div id="paywAct"></div>
   </div>
 </div>
@@ -2065,7 +2105,7 @@ function renderCompare(){
     box.innerHTML += btn + '<div class="btns" style="margin-top:8px"><button type="button" class="btn sm" id="clearCmp">Effacer la comparaison</button></div>';
   }
   const pb = $('#pinBtn');
-  if (pb) pb.onclick = () => { if (!needPremium('Comparer des adresses fait partie de CheckMap complet.')) return; if (pinCmp()) toast(`Adresse ${CMP_K[S.cmp.length - 1]} gardée. Cherchez ou touchez une autre adresse sur la carte.`); };
+  if (pb) pb.onclick = () => { if (!needPremium('Comparer des adresses fait partie de CheckMap complet.', 'comparer')) return; if (pinCmp()) toast(`Adresse ${CMP_K[S.cmp.length - 1]} gardée. Cherchez ou touchez une autre adresse sur la carte.`); };
   const cl = $('#clearCmp'); if (cl) cl.onclick = () => { S.cmp = []; drawCmp(); render(); };
 }
 $('#compare').addEventListener('click', e => { const b = e.target.closest('[data-unpin]'); if (b) unpinCmp(+b.dataset.unpin); });
@@ -2206,7 +2246,7 @@ $('#adForm').addEventListener('submit', async e => {
   e.preventDefault();
   const raw = $('#adText').value.trim(), out = $('#adOut');
   if (!raw) return $('#adText').focus();
-  if (!needPremium('Trouver le quartier d\'une annonce fait partie de CheckMap complet.')) return;
+  if (!needPremium('Trouver le quartier d\'une annonce fait partie de CheckMap complet.', 'annonce')) return;
   const { list, url } = adCandidates(raw);
   if (!list.length) { out.innerHTML = `<p class="note">${url ? AD_NONE : 'Aucune adresse, ville ou code postal trouvés dans ce texte. Ajoutez la ville ou le code postal du bien.'}</p>`; return; }
   const btn = $('#adForm').querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Recherche…';
@@ -2228,11 +2268,19 @@ $('#adForm').addEventListener('submit', async e => {
 
 /* ============================================================
    CheckMap complet : achat unique dans l'appli iPhone (StoreKit, plugin « Achats » de app-mobile).
-   Payant : comparaison d'adresses, bilan PDF (et à sa marque), annonce immobilière, historique des prix,
-   trajets aux heures de pointe, alertes près des adresses suivies, favoris au-delà de 3. Tout le reste est gratuit.
+   Payant, présenté en trois vitrines dans la fenêtre d'achat :
+   - choisir où vivre : écoles et collèges du secteur, comparaison d'adresses, annonce immobilière ;
+   - acheter ou louer : historique des prix sur 10 ans, rentabilité locative ;
+   - garder une trace : bilan PDF (et à sa marque), favoris au-delà de 3.
+   Tout le reste est gratuit.
    Sur le site : mêmes fonctions verrouillées, avec un lien vers l'appli ; un code d'essai les débloque sur cet appareil.
    ============================================================ */
 const APP_STORE_URL = '';   // lien de l'appli sur l'App Store, une fois publiée
+// Prix affiché sur le site. Dans l'appli, c'est le prix renvoyé par l'App Store qui s'affiche (il change selon le pays).
+// Produit App Store : <identifiant de l'appli>.complet (achat non consommable), voir app-mobile/README.md.
+const PRIX_COMPLET = '4,99 €';
+// Fonction payante → vitrine mise en avant dans la fenêtre d'achat
+const PACK_DE = { comparer: 'vivre', annonce: 'vivre', ecoles: 'vivre', historique: 'acheter', rentabilite: 'acheter', pdf: 'trace', marque: 'trace', favoris: 'trace' };
 const ESSAI = 'a47336c6850a8b84a454d961611be2a38f179fd45078b78c1b19d75ba1a7d728';   // empreinte SHA-256 du code d'essai
 const ACHAT = nativePlugin('Achats');
 const PREMIUM = { on: !!store.get('cm:complet', false), prix: null };
@@ -2240,6 +2288,7 @@ function setPremium(on){ PREMIUM.on = !!on; store.set('cm:complet', PREMIUM.on);
 function renderPremium(){
   if (S.fiche) renderFiche();
   if (S.trips) renderTrips();
+  if (typeof loadEcoles === 'function' && S.ecoles) loadEcoles(true);
   for (const id of ['secCompare', 'secAd']) {
     const h = document.querySelector(`#${id} .card-h h2`); if (!h) continue;
     const p = h.querySelector('.pill');
@@ -2247,18 +2296,20 @@ function renderPremium(){
     if (!PREMIUM.on && !p) h.insertAdjacentHTML('beforeend', '<span class="pill">Complet</span>');
   }
 }
-function needPremium(why){
+function needPremium(why, what){
   if (PREMIUM.on) return true;
-  openPaywall(why); return false;
+  openPaywall(why, what); return false;
 }
-function openPaywall(why){
+function openPaywall(why, what){
   $('#paywWhy').textContent = why || '';
+  const pack = PACK_DE[what] || '';
+  document.querySelectorAll('#paywDlg .pw-c').forEach(c => c.classList.toggle('on', c.dataset.pack === pack));
   const act = $('#paywAct');
   if (ACHAT) {
     act.innerHTML = `<button type="button" class="btn dark" id="pwBuy">Débloquer${PREMIUM.prix ? ' pour ' + esc(PREMIUM.prix) : ''}</button><button type="button" class="btn" id="pwRestore">Restaurer mes achats</button>`;
     if (!PREMIUM.prix) ACHAT.produit().then(r => { PREMIUM.prix = r.prix; const b = $('#pwBuy'); if (b) b.textContent = 'Débloquer pour ' + r.prix; }).catch(() => {});
   } else {
-    act.innerHTML = `<p>${APP_STORE_URL ? `Disponible dans <a href="${APP_STORE_URL}" target="_blank" rel="noopener">l'appli CheckMap pour iPhone</a>.` : 'Bientôt dans l\'appli CheckMap pour iPhone.'}</p>` +
+    act.innerHTML = `<p>${APP_STORE_URL ? `${PRIX_COMPLET} dans <a href="${APP_STORE_URL}" target="_blank" rel="noopener">l'appli CheckMap pour iPhone</a>.` : `Bientôt dans l'appli CheckMap pour iPhone, ${PRIX_COMPLET}.`}</p>` +
       '<form id="pwCode" class="row" autocomplete="off"><input id="pwIn" aria-label="Code d\'essai" placeholder="Code d\'essai" autocapitalize="characters"><button type="submit" class="btn">Valider</button></form>';
   }
   $('#paywDlg').hidden = false;
@@ -2292,8 +2343,6 @@ if (ACHAT) {
   ACHAT.addListener('change', r => setPremium(r.complet));
 }
 renderPremium();
-setTimeout(() => checkAlerts(false).catch(() => {}), 8000);
-if (store.get('cm:alertes:vu', true) === false) markAlerts(true);
 
 /* Feuille mobile */
 function openSheet(open){ $('#panel').classList.toggle('open', open); }
@@ -2375,7 +2424,7 @@ async function send(text){
       wait.innerHTML = `<p>Je n'ai pas reconnu de besoin, d'adresse ou de distance dans votre phrase.</p><p>Essayez par exemple : « écoles et parcs à 10 min à pied près de la gare de Nantes », « ajoute les pharmacies », « sans voiture ».</p>`;
       return;
     }
-    if (plan.compare && S.center && plan.address && needPremium('Comparer des adresses fait partie de CheckMap complet.')) { pinCmp(); tags.push('Comparaison'); }
+    if (plan.compare && S.center && plan.address && needPremium('Comparer des adresses fait partie de CheckMap complet.', 'comparer')) { pinCmp(); tags.push('Comparaison'); }
     if (plan.radius) { S.r = plan.radius.r; circle.setRadius(S.r); drawCmp(); tags.push(`Rayon ${fmtDist(S.r)} ≈ ${walkMin(S.r)} min`); }
     if (plan.cats) S.active = new Set(plan.cats);
     plan.packs.forEach(p => tags.push('Pack ' + PACKS[p].name));
@@ -2542,27 +2591,6 @@ function tripLine(r){
   if (MODES.every(m => skip[m.id])) return '<span>Trop loin pour un trajet du quotidien</span>';
   return MODES.filter(m => !skip[m.id]).map(m => r.t[m.id] == null ? `<span>${m.name} …</span>` : `<span>${m.name} <b>${r.est[m.id] ? '≈ ' : ''}${fmtMin(r.t[m.id])}</b></span>`).join('');
 }
-// Heures de pointe (CheckMap complet) : estimations à partir du trajet hors trafic.
-// Voiture : temps hors trafic majoré selon la ville (embouteillages du matin, ordres de grandeur des indices de trafic).
-// Transports : marche jusqu'à l'arrêt, attente moyenne selon les passages entre 7 h et 9 h, puis trajet à vitesse moyenne de réseau.
-const METROS = [[48.857, 2.352, 25000, 1.6], [45.764, 4.836, 12000, 1.45], [43.297, 5.381, 12000, 1.5], [50.629, 3.057, 10000, 1.4], [43.605, 1.444, 10000, 1.45],
-  [44.838, -0.579, 10000, 1.45], [43.703, 7.266, 9000, 1.45], [47.218, -1.554, 9000, 1.35], [48.573, 7.752, 8000, 1.35], [43.611, 3.877, 8000, 1.4], [48.111, -1.68, 7000, 1.3], [45.188, 5.724, 7000, 1.35]];
-function peakFactor(a, b){
-  let f = 1.2;
-  for (const [la, lo, r, k] of METROS) if (dist(a, [la, lo]) < r || dist(b, [la, lo]) < r) f = Math.max(f, k);
-  return f;
-}
-function peakLine(r){
-  if (!r.t || r.t.car == null || r.d < 300) return '';
-  const p = myPlaces.find(x => x.id === r.id), f = S.fiche && S.fiche.freq, out = [];
-  out.push(`voiture ≈ ${fmtMin(r.t.car * peakFactor(S.center, p ? p.c : S.center))}`);
-  if (f && f.perHour && r.d > 800 && r.d < 60000) {
-    const stop = f.routes && f.routes[0] ? f.routes[0].d : 300;
-    const tc = (stop + 300) * 1.3 / WALK_MPM + 30 / f.perHour + 2 + r.d * 1.3 / 330;
-    out.push(`transports ≈ ${fmtMin(tc)} (${f.perHour} passages par heure près d'ici)`);
-  }
-  return `<div class="tp">Heure de pointe (7 h-9 h) : ${out.join(' · ')}</div>`;
-}
 function renderTrips(){
   const box = $('#trips');
   if (!myPlaces.length) {
@@ -2572,9 +2600,9 @@ function renderTrips(){
   const rows = (S.trips && S.trips.rows) || [];
   box.innerHTML = myPlaces.map(p => {
     const k = KINDS[p.kind] || KINDS.autre, r = rows.find(x => x.id === p.id) || { t: {}, est: {} };
-    return `<div class="trip"><span class="tk" style="--k:${k.color}">${k.letter}</span><div class="tm"><b>${esc(p.name)}</b><div class="tt">${tripLine(r)}</div>${PREMIUM.on ? peakLine(r) : ''}</div><button type="button" class="x" data-del-place="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`;
-  }).join('') + (PREMIUM.on ? '' : `<button type="button" class="btn sm" id="peakBtn">Aux heures de pointe <span class="pill">Complet</span></button>`) +
-    `<p class="hint" style="margin:6px 0 0">Trajets calculés sur le réseau routier de l'IGN, hors trafic (marche 5 km/h, vélo 15 km/h).${PREMIUM.on ? ' Heures de pointe : estimations (trafic du matin et passages des transports près de l\'adresse).' : ''}</p>`;
+    return `<div class="trip"><span class="tk" style="--k:${k.color}">${k.letter}</span><div class="tm"><b>${esc(p.name)}</b><div class="tt">${tripLine(r)}</div></div><button type="button" class="x" data-del-place="${p.id}" aria-label="Retirer ${esc(p.name)}">×</button></div>`;
+  }).join('') +
+    `<p class="hint" style="margin:6px 0 0">Trajets calculés sur le réseau routier de l'IGN, hors trafic (marche 5 km/h, vélo 15 km/h).</p>`;
 }
 $('#trips').addEventListener('click', e => {
   const b = e.target.closest('[data-del-place]'); if (!b) return;
@@ -2589,7 +2617,6 @@ $('#placeKinds').addEventListener('click', e => {
   $('#placeKinds').querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   if (!$('#placeName').value || Object.values(KINDS).some(k => k.name === $('#placeName').value)) $('#placeName').value = KINDS[placeKind].name;
 });
-$('#trips').addEventListener('click', e => { if (e.target.closest('#peakBtn') && needPremium('Les trajets aux heures de pointe font partie de CheckMap complet.')) renderTrips(); });
 $('#addPlaceBtn').addEventListener('click', () => {
   if (myPlaces.length >= 6) return toast('6 lieux maximum. Retirez-en un pour en ajouter un autre.');
   $('#placeForm').hidden = false; $('#placeName').value = KINDS[placeKind].name; $('#placeAddr').focus();
@@ -2752,7 +2779,7 @@ async function loadFiche(){
   if (S.fiche && S.fiche.key === key) return renderFiche();
   const f = S.fiche = { key, risks: null, price: null, lines: null, freq: null, url: null, err: {} };
   renderFiche();
-  const done = () => { if (S.fiche === f) { renderFiche(); if (PREMIUM.on && S.trips) renderTrips(); saveHistory(); } };
+  const done = () => { if (S.fiche === f) { renderFiche(); saveHistory(); } };
   loadRisks(c).then(r => { f.risks = r.risks; f.url = r.url; }).catch(() => { f.err.risks = true; }).finally(done);
   loadPrices(c).then(v => { f.price = v; }).catch(() => { f.err.price = true; }).finally(done);
   loadFreq(c).catch(() => null)
@@ -2762,7 +2789,7 @@ async function loadFiche(){
 $('#fichePrice').addEventListener('click', e => {
   if (!e.target.closest('#histBtn')) return;
   const f = S.fiche; if (!f || f.histP || !S.center) return;
-  if (!needPremium('L\'historique des prix fait partie de CheckMap complet.')) return;
+  if (!needPremium('L\'historique des prix fait partie de CheckMap complet.', 'historique')) return;
   f.histP = true; renderFiche();
   loadPriceHistory(S.center.slice()).then(h => { f.hist = h; }).catch(() => { f.err.hist = true; }).finally(() => { if (S.fiche === f) renderFiche(); });
 });
@@ -2822,12 +2849,335 @@ function renderFiche(){
   $('#ficheRisks').innerHTML = risksHtml(f);
   $('#fichePrice').innerHTML = priceHtml(f);
   const ln = $('#ficheLines'); if (ln) ln.innerHTML = linesHtml();
+  // Rentabilité : formulaire ouvert gardé tel quel (saisie en cours), prix du secteur ajouté dès qu'il arrive
+  const rt = S.renta;
+  if (PREMIUM.on && rt && rt.key === f.key) { if (!rt.priced && f.price) { rt.priced = true; rtPrefill(rt); renderRenta(); } }
+  else renderRenta();
 }
 $('#brief').addEventListener('click', e => {
   const b = e.target.closest('[data-to]'); if (!b) return;
   if (isMobile()) openSheet(true);
   const t = document.getElementById(b.dataset.to);
   if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), isMobile() ? 320 : 0);
+});
+
+/* ============================================================
+   Écoles, collèges et lycées (CheckMap complet)
+   Données ouvertes de l'Éducation nationale (data.education.gouv.fr, Licence Ouverte v2.0), lues en direct, sans clé :
+   - Annuaire de l'éducation : établissements ouverts, public ou privé, position.
+   - Indices de position sociale (IPS) : écoles (depuis 2022), collèges et lycées (depuis 2023), avec les moyennes du département.
+   - Indicateurs de valeur ajoutée : brevet des collèges, bac des lycées généraux et technologiques.
+   Aucun classement : des indicateurs sourcés, avec leurs limites. Il n'existe pas de résultats publiés pour les écoles.
+   Sans achat : le nombre d'établissements autour de l'adresse, le détail reste verrouillé.
+   ============================================================ */
+const EDU = 'https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/';
+const EDU_R = { ecole: 1000, second: 2000 };   // rayons fixes : écoles à 1 km, collèges et lycées à 2 km
+const EDU_SETS = {
+  annuaire: 'fr-en-annuaire-education',
+  ipsEcole: 'fr-en-ips-ecoles-ap2022', ipsCollege: 'fr-en-ips-colleges-ap2023', ipsLycee: 'fr-en-ips-lycees-ap2023',
+  brevet: 'fr-en-indicateurs-valeur-ajoutee-colleges', bac: 'fr-en-indicateurs-de-resultat-des-lycees-gt_v2'
+};
+const eduUrl = (set, q) => EDU + set + '/records?' + Object.entries(q).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+const eduNum = v => v == null || v === '' || isNaN(+v) ? null : +v;
+const LYCEE_NAT = [[/GENERAL ET TECHNOLOGIQUE/, 'Lycée général et technologique'], [/POLYVALENT/, 'Lycée polyvalent'], [/PROFESSIONNEL/, 'Lycée professionnel'],
+  [/AGRICOLE/, 'Lycée agricole'], [/ENSEIGNEMENT GENERAL/, 'Lycée général'], [/TECHNOLOGIQUE/, 'Lycée technologique']];
+function eduLevel(r){
+  if (r.type_etablissement === 'Ecole') {
+    const m = +r.ecole_maternelle === 1, e = +r.ecole_elementaire === 1;
+    return m && e ? 'Maternelle et élémentaire' : m ? 'Maternelle' : e ? 'Élémentaire' : 'École';
+  }
+  if (r.type_etablissement === 'Collège') return 'Collège';
+  const n = String(r.libelle_nature || '');
+  return (LYCEE_NAT.find(([re]) => re.test(n)) || [0, 'Lycée'])[1];
+}
+const eduStatut = r => r.statut_public_prive === 'Public' ? 'Public' : /HORS CONTRAT/.test(r.type_contrat_prive || '') ? 'Privé hors contrat' : 'Privé sous contrat';
+async function eduAround(c, types, m){
+  const pt = `geom'POINT(${c[1].toFixed(6)} ${c[0].toFixed(6)})'`;
+  const j = await fetchJSON(eduUrl(EDU_SETS.annuaire, {
+    select: `identifiant_de_l_etablissement,nom_etablissement,type_etablissement,statut_public_prive,type_contrat_prive,ecole_maternelle,ecole_elementaire,libelle_nature,distance(position,${pt}) as d`,
+    where: `within_distance(position,${pt},${m}m) and type_etablissement in (${types.map(t => `"${t}"`).join(',')}) and etat="OUVERT"`,
+    order_by: 'd', limit: 80
+  }), {}, 15000);
+  // Les « sections » d'un lycée polyvalent sont des doublons du lycée lui-même
+  return (j.results || []).filter(r => !/^SECTION/.test(r.libelle_nature || '')).map(r => ({
+    uai: r.identifiant_de_l_etablissement, name: r.nom_etablissement, type: r.type_etablissement, level: eduLevel(r), statut: eduStatut(r), d: Math.round(r.d || 0)
+  }));
+}
+// Dernière valeur publiée pour chaque établissement (les jeux contiennent une ligne par année)
+async function eduLatest(set, uais, yearField, select){
+  const out = new Map();
+  for (let i = 0; i < uais.length; i += 20) {
+    const part = uais.slice(i, i + 20);
+    const j = await fetchJSON(eduUrl(set, { select, where: `uai in (${part.map(u => `"${u}"`).join(',')})`, order_by: yearField + ' desc', limit: 100 }), {}, 15000);
+    for (const r of j.results || []) if (!out.has(r.uai)) out.set(r.uai, r);
+  }
+  return out;
+}
+const eduAvgCache = new Map();
+function eduDeptAvg(set, field, yearField, dep, year){
+  const k = set + dep + year;
+  if (!eduAvgCache.has(k)) eduAvgCache.set(k, fetchJSON(eduUrl(set, { select: `avg(${field}) as m,count(*) as k`, where: `code_departement="${dep}" and year(${yearField})=${year}`, limit: 1 }), {}, 15000)
+    .then(j => { const r = (j.results || [])[0]; return r && r.k >= 3 ? r.m : null; }).catch(() => null));
+  return eduAvgCache.get(k);
+}
+async function loadEcolesDetail(e){
+  const all = [...e.ecoles, ...e.second], by = t => all.filter(x => x.type === t).map(x => x.uai);
+  const [ipsE, ipsC, ipsL, bre, bac] = await Promise.all([
+    eduLatest(EDU_SETS.ipsEcole, by('Ecole'), 'rentree_scolaire', 'uai,rentree_scolaire,ips,ips_departemental,departement'),
+    eduLatest(EDU_SETS.ipsCollege, by('Collège'), 'rentree_scolaire', 'uai,rentree_scolaire,ips,ips_departemental,departement'),
+    eduLatest(EDU_SETS.ipsLycee, by('Lycée'), 'rentree_scolaire', 'uai,rentree_scolaire,type_de_lycee,ips_etab,ips_departemental_legt,ips_departemental_lpo,ips_departemental_lp,departement'),
+    eduLatest(EDU_SETS.brevet, by('Collège'), 'session', 'uai,session,taux_de_reussite_g,va_du_taux_de_reussite_g,nb_candidats_g,code_departement'),
+    eduLatest(EDU_SETS.bac, by('Lycée'), 'annee', 'uai,annee,taux_reu_total,va_reu_total,taux_men_total,presents_total,code_departement')
+  ]);
+  for (const x of all) {
+    const ip = x.type === 'Ecole' ? ipsE.get(x.uai) : x.type === 'Collège' ? ipsC.get(x.uai) : ipsL.get(x.uai);
+    if (ip) {
+      const t = String(ip.type_de_lycee || '').toLowerCase();
+      x.ips = eduNum(x.type === 'Lycée' ? ip.ips_etab : ip.ips);
+      x.ipsDep = eduNum(x.type === 'Lycée' ? ip['ips_departemental_' + t] : ip.ips_departemental);
+      x.ipsYear = ip.rentree_scolaire; x.dep = ip.departement;
+    }
+    const b = x.type === 'Collège' ? bre.get(x.uai) : x.type === 'Lycée' ? bac.get(x.uai) : null;
+    if (b) {
+      const y = parseInt(x.type === 'Collège' ? b.session : b.annee, 10);
+      const taux = eduNum(x.type === 'Collège' ? b.taux_de_reussite_g : b.taux_reu_total);
+      if (taux != null && y) x.res = { exam: x.type === 'Collège' ? 'Brevet' : 'Bac', year: y, taux, va: eduNum(x.type === 'Collège' ? b.va_du_taux_de_reussite_g : b.va_reu_total),
+        n: eduNum(x.type === 'Collège' ? b.nb_candidats_g : b.presents_total), dep: b.code_departement };
+    }
+  }
+  // Moyenne des collèges (ou lycées) du département la même année
+  await Promise.all(all.filter(x => x.res && x.res.dep).map(async x => {
+    x.res.depAvg = await (x.type === 'Collège' ? eduDeptAvg(EDU_SETS.brevet, 'taux_de_reussite_g', 'session', x.res.dep, x.res.year) : eduDeptAvg(EDU_SETS.bac, 'taux_reu_total', 'annee', x.res.dep, x.res.year));
+  }));
+}
+let ecolesSeen = false;
+function loadEcoles(force){
+  const box = $('#ficheEcoles'); if (!box) return;
+  if (!S.center) { box.innerHTML = '<p class="hint">Choisissez une adresse.</p>'; return; }
+  const c = S.center.slice(), key = placeKey(c);
+  let e = S.ecoles;
+  if (!e || e.key !== key) {
+    // Chargement seulement quand la section approche de l'écran : rien au premier affichage
+    if (!force && !ecolesSeen) { S.ecoles = null; box.innerHTML = '<p class="hint">Écoles à moins de 1 km, collèges et lycées à moins de 2 km.</p>'; return; }
+    e = S.ecoles = { key, ecoles: null, second: null, err: false, detail: null };
+    Promise.all([eduAround(c, ['Ecole'], EDU_R.ecole), eduAround(c, ['Collège', 'Lycée'], EDU_R.second)])
+      .then(([a, b]) => { e.ecoles = a; e.second = b; })
+      .catch(() => { e.err = true; })
+      .finally(() => { if (S.ecoles === e) renderEcoles(); });
+  }
+  if (PREMIUM.on && e.ecoles && !e.detail) {
+    e.detail = 'wait';
+    loadEcolesDetail(e).then(() => { e.detail = 'ok'; }).catch(() => { e.detail = 'err'; }).finally(() => { if (S.ecoles === e) renderEcoles(); });
+  }
+  renderEcoles();
+}
+if ('IntersectionObserver' in window) new IntersectionObserver((en, ob) => {
+  if (en.some(x => x.isIntersecting)) { ecolesSeen = true; ob.disconnect(); loadEcoles(); }
+}, { rootMargin: '400px' }).observe($('#secEcoles'));
+else ecolesSeen = true;
+const ipsWord = (v, m) => v == null || m == null ? '' : v >= m + 10 ? 'plus favorisé que la moyenne du département' : v <= m - 10 ? 'moins favorisé que la moyenne du département' : 'proche de la moyenne du département';
+function ecoleRow(x){
+  const head = `<b>${esc(x.name)}</b><small>${esc(x.level)} · ${esc(x.statut)} · 🚶 ${walkMin(x.d)} min (${fmtDist(x.d)})</small>`;
+  if (!PREMIUM.on) return `<li>${head}</li>`;
+  const ips = x.ips != null ? `<span class="ed-i">Indice social (IPS) <b>${String(x.ips).replace('.', ',')}</b>${x.ipsDep != null ? ` · département ${String(x.ipsDep).replace('.', ',')}` : ''} <i>${esc(ipsWord(x.ips, x.ipsDep))}</i><em>${esc(x.ipsYear || '')}</em></span>`
+    : `<span class="ed-i">Indice social : non publié${/hors contrat/.test(x.statut) ? ' (établissement hors contrat)' : ''}</span>`;
+  const r = x.res, res = !r ? (x.type === 'Ecole' ? '' : `<span class="ed-i">${x.type === 'Collège' ? 'Brevet' : 'Bac'} : pas de résultat publié${x.type === 'Lycée' ? ' (publiés pour les lycées généraux et technologiques)' : ''}</span>`)
+    : `<span class="ed-i">${r.exam} ${r.year} : <b>${Math.round(r.taux)} %</b> de réussite${r.n ? ` (${r.n} candidats)` : ''}${r.depAvg != null ? ` · moyenne des ${r.exam === 'Brevet' ? 'collèges' : 'lycées'} du département ${Math.round(r.depAvg)} %` : ''}${r.va != null ? ` · valeur ajoutée ${r.va > 0 ? '+' : ''}${r.va} point${Math.abs(r.va) > 1 ? 's' : ''}` : ''}</span>`;
+  return `<li>${head}${ips}${res}</li>`;
+}
+function renderEcoles(){
+  const box = $('#ficheEcoles'), e = S.ecoles; if (!box || !e) return;
+  if (e.err) { box.innerHTML = '<p class="hint">Le service de l\'Éducation nationale ne répond pas pour le moment.</p><button type="button" class="btn sm" id="edRetry">Réessayer</button>'; return; }
+  if (!e.ecoles) { box.innerHTML = ficheWait('Recherche des établissements (Éducation nationale)…'); return; }
+  const col = e.second.filter(x => x.type === 'Collège'), lyc = e.second.filter(x => x.type === 'Lycée');
+  const count = (n, one, many, none) => n ? `${n} ${n > 1 ? many : one}` : none;
+  const sum = `<p class="ed-sum">${count(e.ecoles.length, 'école', 'écoles', 'Aucune école')} à moins de 1 km, ${count(col.length, 'collège', 'collèges', 'aucun collège')} et ${count(lyc.length, 'lycée', 'lycées', 'aucun lycée')} à moins de 2 km.</p>`.replace('>1 école', '>Une école');
+  if (!e.ecoles.length && !e.second.length) { box.innerHTML = sum + '<p class="hint">D\'après l\'annuaire de l\'Éducation nationale.</p>'; return; }
+  if (!PREMIUM.on) {
+    // Aperçu : les noms des plus proches, sans les indicateurs
+    const near = [e.ecoles[0], col[0], lyc[0]].filter(Boolean);
+    box.innerHTML = sum + (near.length ? `<ul class="ed-l">${near.map(ecoleRow).join('')}</ul>` : '') +
+      `<div class="teaser" aria-hidden="true"><div class="tz"><span>Indice social (IPS) ●●● · département ●●●</span><span>Brevet ●●●● : ●● % de réussite · moyenne du département ●● %</span><span>Bac ●●●● : ●● % · valeur ajoutée ●● points</span></div></div>` +
+      `<button type="button" class="btn sm" id="edBtn">Indice social, brevet et bac de chaque établissement <span class="pill">Complet</span></button>`;
+    return;
+  }
+  const wait = e.detail === 'wait' ? ficheWait('Indice social et résultats…') : e.detail === 'err' ? '<p class="hint">Indice social et résultats indisponibles pour le moment.</p>' : '';
+  const block = (title, list, empty) => `<h3>${title}</h3>` + (list.length ? `<ul class="ed-l">${list.slice(0, 8).map(ecoleRow).join('')}</ul>${list.length > 8 ? `<p class="hint" style="margin:2px 0 0">+ ${list.length - 8} autre${list.length - 8 > 1 ? 's' : ''}, plus loin.</p>` : ''}` : `<p class="hint">${empty}</p>`);
+  box.innerHTML = sum + wait +
+    block('Écoles maternelles et élémentaires', e.ecoles, 'Aucune école à moins de 1 km.') +
+    block('Collèges', col, 'Aucun collège à moins de 2 km.') +
+    block('Lycées', lyc, 'Aucun lycée à moins de 2 km.') +
+    `<p class="ed-warn"><b>Carte scolaire :</b> l'école et le collège publics dépendent de l'adresse exacte. Vérifiez le secteur auprès de la mairie (écoles) ou du département et du rectorat (collèges). Le plus proche n'est pas forcément celui du secteur.</p>` +
+    `<details class="how"><summary>Comment lire ces chiffres</summary>
+      <p><b>Indice de position sociale (IPS)</b> : il résume le milieu social des familles des élèves (professions des parents). Plus il est haut, plus les familles sont favorisées. Il ne mesure pas la qualité de l'enseignement.</p>
+      <p><b>Brevet et bac</b> : taux de réussite de l'établissement. La <b>valeur ajoutée</b> est l'écart, calculé par le ministère, entre ce taux et celui attendu compte tenu des élèves accueillis (âge, milieu social). Sur de petits effectifs, ces chiffres varient beaucoup d'une année à l'autre.</p>
+      <p>Il n'existe pas de résultats publiés pour les écoles maternelles et élémentaires. Les établissements privés hors contrat ne publient pas ces indicateurs. CheckMap ne classe pas les établissements.</p>
+      <p>Source : ministère de l'Éducation nationale, data.education.gouv.fr (annuaire de l'éducation, IPS, indicateurs de valeur ajoutée), Licence Ouverte v2.0. Distances à vol d'oiseau, marche estimée avec 30 % de détour.</p>
+    </details>`;
+}
+$('#ficheEcoles').addEventListener('click', e => {
+  if (e.target.closest('#edRetry')) { S.ecoles = null; loadEcoles(true); }
+  if (e.target.closest('#edBtn') && needPremium('Le détail des écoles, collèges et lycées fait partie de CheckMap complet.', 'ecoles')) loadEcoles(true);
+});
+
+/* ============================================================
+   Rentabilité locative (CheckMap complet)
+   - Prix : médiane des ventes DVF autour de l'adresse (déjà affichée dans « Prix de l'immobilier »).
+   - Loyer : « Carte des loyers » du ministère chargé du Logement (loyers d'annonce par commune, charges comprises),
+     lue en direct sur l'API tabulaire de data.gouv.fr. Licence Ouverte. Nouvelle édition chaque année : remplacer les
+     identifiants ci-dessous par ceux du jeu « Carte des loyers - Indicateurs de loyers d'annonce par commune en AAAA ».
+   - Calcul : rendement brut = loyers d'une année / prix d'achat ; rendement net = (loyers encaissés - charges - taxe foncière)
+     / (prix + frais d'achat). Fourchette : intervalle de prédiction fourni avec chaque loyer. Avant impôts, sans crédit.
+   ============================================================ */
+const LOYERS = {
+  edition: 2025, page: 'https://www.data.gouv.fr/datasets/carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025',
+  res: { app12: '14a1fe11-b2d1-49b3-9f6b-83d12df9482c', app3: '5e3b28a4-cf56-43a3-ae79-43cceeb27f8c', mai: '129f764d-b613-44e4-952c-5ff50a8c9b73' }
+};
+const RT_KINDS = {
+  app12: { name: 'Appartement 1 ou 2 pièces', surface: 35, prix: 'appart', charges: 20 },
+  app3: { name: 'Appartement 3 pièces et plus', surface: 65, prix: 'appart', charges: 20 },
+  mai: { name: 'Maison', surface: 95, prix: 'maison', charges: 10 }
+};
+const communeCache = new Map();
+function communeOf(c){
+  const k = placeKey(c);
+  if (!communeCache.has(k)) {
+    const p = fetchJSON(`${GEO}reverse?lat=${c[0].toFixed(6)}&lon=${c[1].toFixed(6)}&index=address&limit=1`, {}, 8000).then(j => {
+      const q = j.features && j.features[0] && j.features[0].properties;
+      return q ? { code: String(first(q.citycode) || ''), city: first(q.city) || '' } : null;
+    });
+    communeCache.set(k, p); p.catch(() => communeCache.delete(k));
+  }
+  return communeCache.get(k);
+}
+const loyerCache = new Map();
+function loadLoyer(code, kind){
+  const k = code + kind;
+  if (!loyerCache.has(k)) {
+    const p = fetchJSON(`https://tabular-api.data.gouv.fr/api/resources/${LOYERS.res[kind]}/data/?INSEE_C__exact=${encodeURIComponent(code)}&page_size=1`, {}, 12000)
+      .then(j => {
+        const r = (j.data || [])[0]; if (!r || !(r.loypredm2 > 0)) return null;
+        return { m2: r.loypredm2, lo: r['lwr.IPm2'], hi: r['upr.IPm2'], type: r.TYPPRED, nCom: +r.nbobs_com || 0, nZone: +r.nbobs_mail || 0, r2: +r.R2_adj || 0, name: r.LIBGEO };
+      });
+    loyerCache.set(k, p); p.catch(() => loyerCache.delete(k));
+  }
+  return loyerCache.get(k);
+}
+// Fiabilité : nombre d'annonces derrière le loyer, nombre de ventes derrière le prix
+function rtTrust(rt){
+  const why = [];
+  const l = rt.loyer, nV = rt.nVentes;
+  let lv = 2;
+  if (rt.edit.loyer) why.push('loyer saisi par vous');
+  else if (!l) { lv = 0; why.push('pas de loyer publié pour cette commune'); }
+  else if (l.type !== 'commune' || l.nCom < 30) { lv = Math.min(lv, 0); why.push(`loyer estimé à partir des communes voisines (${l.nCom} annonce${l.nCom > 1 ? 's' : ''} dans la commune)`); }
+  else if (l.nCom < 100 || l.r2 < 0.6) { lv = Math.min(lv, 1); why.push(`loyer basé sur ${l.nCom} annonces dans la commune`); }
+  else why.push(`loyer basé sur ${l.nCom.toLocaleString('fr-FR')} annonces dans la commune`);
+  if (rt.edit.prix) why.push('prix saisi par vous');
+  else if (!nV) { lv = 0; why.push('pas assez de ventes autour de l\'adresse'); }
+  else if (nV < 10) { lv = Math.min(lv, 0); why.push(`seulement ${nV} vente${nV > 1 ? 's' : ''} autour de l'adresse`); }
+  else if (nV < 30) { lv = Math.min(lv, 1); why.push(`${nV} ventes autour de l'adresse`); }
+  else why.push(`${nV} ventes autour de l'adresse`);
+  return { lv, text: ['Faible', 'Moyenne', 'Bonne'][lv], why: why.join(', ') };
+}
+function rtPrefill(rt){
+  const k = RT_KINDS[rt.kind], p = S.fiche && S.fiche.key === rt.key ? S.fiche.price : null;
+  const ppm = p ? p[k.prix] : null;
+  rt.nVentes = p ? (k.prix === 'appart' ? p.nA : p.nM) : 0;
+  if (!rt.edit.surface) rt.v.surface = k.surface;
+  if (!rt.edit.prix) rt.v.prix = ppm ? (Math.round(ppm * rt.v.surface / 1000) * 1000).toLocaleString('fr-FR') : '';
+  if (!rt.edit.loyer) rt.v.loyer = rt.loyer ? (Math.round(rt.loyer.m2 * 10) / 10).toLocaleString('fr-FR') : '';
+  if (!rt.edit.charges) rt.v.charges = k.charges;
+  rt.ppm = ppm;
+}
+function openRenta(){
+  if (!S.center) return;
+  const c = S.center.slice(), key = placeKey(c);
+  if (S.renta && S.renta.key === key) return renderRenta();
+  const rt = S.renta = { key, kind: 'app12', loyer: null, loyerP: 'wait', code: null, city: '', edit: {}, v: { notaire: 8, vac: 1, tf: '' } };
+  rtPrefill(rt); renderRenta(); rtLoadLoyer(rt);
+}
+function rtLoadLoyer(rt){
+  rt.loyerP = 'wait'; rt.loyer = null;
+  const kind = rt.kind;
+  communeOf(S.center.slice()).then(cm => {
+    if (!cm || !cm.code) return null;
+    rt.code = cm.code; rt.city = cm.city;
+    return loadLoyer(cm.code, kind);
+  }).then(l => { if (rt.kind === kind) { rt.loyer = l; rt.loyerP = l ? 'ok' : 'none'; } })
+    .catch(() => { if (rt.kind === kind) rt.loyerP = 'err'; })
+    .finally(() => { if (S.renta === rt && rt.kind === kind) { rtPrefill(rt); renderRenta(); } });
+}
+const rtNum = v => { const n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) && n >= 0 ? n : null; };
+const fmtPct = v => (Math.round(v * 10) / 10).toLocaleString('fr-FR') + ' %';
+function rtField(id, label, val, unit, step, hint){
+  return `<label class="rt-f"><span>${label}</span><span class="rt-in"><input id="${id}" inputmode="decimal" value="${esc(val ?? '')}" data-k="${id.slice(2)}" step="${step}"><i>${unit}</i></span>${hint ? `<small>${hint}</small>` : ''}</label>`;
+}
+function renderRenta(){
+  const box = $('#ficheRenta'); if (!box) return;
+  if (!S.fiche) { box.innerHTML = ''; return; }
+  if (!PREMIUM.on || !S.renta || S.renta.key !== S.fiche.key) {
+    box.innerHTML = `<h3>Rentabilité locative</h3><p class="hint" style="margin:0 0 6px">Rendement brut et net d'un achat pour louer à cette adresse, avec le loyer du secteur pré-rempli.</p>` +
+      `<button type="button" class="btn sm" id="rtBtn">Calculer la rentabilité${PREMIUM.on ? '' : ' <span class="pill">Complet</span>'}</button>`;
+    return;
+  }
+  const rt = S.renta, v = rt.v, l = rt.loyer;
+  const loyerHint = rt.loyerP === 'wait' ? 'Loyer du secteur en cours de lecture…'
+    : l ? `Loyer d'annonce charges comprises à ${esc(l.name || rt.city)} : ${fmtEur2(l.m2)}/m² (souvent entre ${fmtEur2(l.lo)} et ${fmtEur2(l.hi)}). Carte des loyers ${LOYERS.edition}.`
+    : rt.loyerP === 'err' ? 'Le service de data.gouv.fr ne répond pas : saisissez le loyer visé.' : 'Données insuffisantes pour cette commune : saisissez le loyer visé.';
+  const prixHint = rt.ppm ? `Prix médian du secteur (${fmtEur(rt.ppm)}/m², DVF) × surface. Remplacez-le par le prix demandé.` : S.fiche.price ? 'Pas assez de ventes autour : saisissez le prix demandé.' : 'Prix du secteur en cours de calcul…';
+  box.innerHTML = `<h3>Rentabilité locative</h3>
+    <div class="chips rt-k" role="group" aria-label="Type de logement">${Object.entries(RT_KINDS).map(([k, x]) => `<button type="button" class="chip" data-rk="${k}" aria-pressed="${k === rt.kind}">${x.name}</button>`).join('')}</div>
+    <div class="rt-g">
+      ${rtField('rtsurface', 'Surface', v.surface, 'm²', 1)}
+      ${rtField('rtprix', 'Prix d\'achat', v.prix, '€', 1000, prixHint)}
+      ${rtField('rtloyer', 'Loyer', v.loyer, '€/m²/mois', 0.1, loyerHint)}
+    </div>
+    <details class="how rt-h"><summary>Hypothèses (modifiables)</summary><div class="rt-g">
+      ${rtField('rtnotaire', 'Frais d\'achat (notaire)', v.notaire, '% du prix', 0.5, 'Environ 7 à 8 % dans l\'ancien, 2 à 3 % dans le neuf.')}
+      ${rtField('rtcharges', 'Charges, assurance, entretien', v.charges, '% des loyers', 1, 'Le loyer du secteur inclut les charges : elles sont déduites ici.')}
+      ${rtField('rttf', 'Taxe foncière', v.tf, '€ par an', 50, 'Vide : un mois de loyer, ordre de grandeur courant. Le montant exact figure sur l\'avis de taxe du vendeur.')}
+      ${rtField('rtvac', 'Logement vide', v.vac, 'mois par an', 0.5, 'Entre deux locataires.')}
+    </div></details>
+    <div id="rtOut" aria-live="polite"></div>
+    <p class="hint rt-legal">Estimation indicative, pas un conseil en investissement. Avant impôts, sans crédit ni travaux. Sources : DVF (ventes), Carte des loyers ${LOYERS.edition} du ministère chargé du Logement (data.gouv.fr, Licence Ouverte).</p>`;
+  rtCompute();
+}
+const fmtEur2 = v => (Math.round(v * 10) / 10).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' €';
+function rtCompute(){
+  const out = $('#rtOut'), rt = S.renta; if (!out || !rt) return;
+  const n = k => rtNum(rt.v[k]);
+  const surface = n('surface'), prix = n('prix'), m2 = n('loyer'), notaire = n('notaire') ?? 0, charges = n('charges') ?? 0, vac = Math.min(12, n('vac') ?? 0);
+  if (!surface || !prix || !m2) { out.innerHTML = `<p class="rt-none">${!m2 ? 'Loyer manquant' : !prix ? 'Prix manquant' : 'Surface manquante'} : complétez le champ pour voir le rendement.</p>`; return; }
+  const tfIn = n('tf');
+  const calc = rm2 => {
+    const an = rm2 * surface * 12, tf = tfIn != null && String(rt.v.tf).trim() !== '' ? tfIn : an / 12;
+    const net = an * (12 - vac) / 12 - an * charges / 100 - tf;
+    return { brut: an / prix * 100, net: net / (prix * (1 + notaire / 100)) * 100, an, tf, mois: rm2 * surface };
+  };
+  const mid = calc(m2);
+  // Fourchette : intervalle de la Carte des loyers, appliqué au loyer retenu ; sans données, ± 10 %
+  const l = rt.loyer, kLo = l && l.lo > 0 ? l.lo / l.m2 : 0.9, kHi = l && l.hi > 0 ? l.hi / l.m2 : 1.1;
+  const lo = calc(m2 * kLo), hi = calc(m2 * kHi), tr = rtTrust(rt);
+  out.innerHTML = `<div class="rt-r">
+      <div><span>Rendement brut</span><b>${fmtPct(mid.brut)}</b><small>de ${fmtPct(lo.brut)} à ${fmtPct(hi.brut)}</small></div>
+      <div><span>Rendement net estimé</span><b>${fmtPct(mid.net)}</b><small>de ${fmtPct(lo.net)} à ${fmtPct(hi.net)}</small></div>
+    </div>
+    <p class="rt-d">Loyer estimé ${fmtEur(mid.mois)} par mois charges comprises, soit ${fmtEur(mid.an)} par an. Taxe foncière retenue : ${fmtEur(mid.tf)}.</p>
+    <p class="rt-t rt-t${tr.lv}"><b>Fiabilité : ${tr.text}</b> · ${esc(tr.why)}.</p>`;
+}
+$('#ficheRenta').addEventListener('click', e => {
+  if (e.target.closest('#rtBtn')) { if (needPremium('La rentabilité locative fait partie de CheckMap complet.', 'rentabilite')) openRenta(); return; }
+  const b = e.target.closest('[data-rk]'); if (!b || !S.renta || S.renta.kind === b.dataset.rk) return;
+  const rt = S.renta; rt.kind = b.dataset.rk; rt.edit.surface = rt.edit.loyer = rt.edit.charges = false; if (!rt.edit.prix) rt.v.prix = '';
+  rtPrefill(rt); renderRenta(); rtLoadLoyer(rt);
+});
+$('#ficheRenta').addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k || !S.renta) return;
+  const rt = S.renta; rt.v[k] = e.target.value; rt.edit[k] = true;
+  // la surface change le prix pré-rempli (prix au m² du secteur × surface)
+  if (k === 'surface' && !rt.edit.prix && rt.ppm) { const s = rtNum(e.target.value); if (s) { rt.v.prix = (Math.round(rt.ppm * s / 1000) * 1000).toLocaleString('fr-FR'); const p = $('#rtprix'); if (p) p.value = rt.v.prix; } }
+  rtCompute();
 });
 
 /* ============================================================
@@ -3158,7 +3508,7 @@ const lib = $('#lib');
 let libTab = 'favs', libUrls = [];
 function openLib(open){
   lib.hidden = !open;
-  if (open) { $('#chat').hidden = true; $('#fab').hidden = false; renderLib(); markAlerts(false); }
+  if (open) { $('#chat').hidden = true; $('#fab').hidden = false; renderLib(); }
 }
 $('#libBtn').addEventListener('click', () => openLib(true));
 $('#libClose').addEventListener('click', () => openLib(false));
@@ -3174,10 +3524,9 @@ async function renderLib(){
     body.innerHTML = `<p class="hint" style="padding:8px 2px">${libTab === 'favs' ? 'Aucun favori pour l\'instant. Analysez une adresse puis touchez « Enregistrer ».' : 'Les adresses que vous analysez apparaîtront ici, même hors connexion.'}</p>`;
     return;
   }
-  body.innerHTML = (libTab === 'favs' ? alertsHtml() : '') + list.map(x => `<button type="button" class="li" data-open="${esc(x.id)}">${scoreBadge(x.score)}<span><b>${esc(x.label || 'Adresse sans nom')}</b><small>${fmtDate(x.ts)}${x.note ? ' · note' : ''}${x.photos ? ` · ${x.photos} photo${x.photos > 1 ? 's' : ''}` : ''}</small></span></button>`).join('');
+  body.innerHTML = list.map(x => `<button type="button" class="li" data-open="${esc(x.id)}">${scoreBadge(x.score)}<span><b>${esc(x.label || 'Adresse sans nom')}</b><small>${fmtDate(x.ts)}${x.note ? ' · note' : ''}${x.photos ? ` · ${x.photos} photo${x.photos > 1 ? 's' : ''}` : ''}</small></span></button>`).join('');
 }
 $('#libBody').addEventListener('click', async e => {
-  if (e.target.closest('#alertBtn')) { if (needPremium('Les alertes près de vos favoris font partie de CheckMap complet.')) { renderLib(); checkAlerts(true).then(renderLib); } return; }
   const b = e.target.closest('[data-open]'); if (!b) return;
   if (libTab === 'favs') return showFav(b.dataset.open);
   const h = await DB.get('history', b.dataset.open); if (!h) return;
@@ -3240,51 +3589,9 @@ async function shrink(file, max = 1600){
   } catch { return file; }
 }
 const FAV_FREE = 3;   // favoris sans achat
-/* Alertes (CheckMap complet) : commerces, santé et services qui apparaissent ou disparaissent à moins de 500 m
-   d'un favori. Vérifié à l'ouverture de l'appli, une fois par jour ; les lieux sont recalculés chaque semaine. */
-const WATCH_R = 500, WATCH_U = new Set(['alim', 'sante', 'services']);
-async function watchKeys(c){
-  const { places } = await getPlaces(c, WATCH_R);
-  const m = {};
-  for (const p of places) {
-    const cat = CATS[p[2]]; if (!cat || !WATCH_U.has(cat.u) || cat.id === 'banc' || !p[3] || dist(c, [p[0], p[1]]) > WATCH_R) continue;
-    m[cat.id + '|' + norm(p[3])] = p[3];
-  }
-  return m;
-}
-async function checkAlerts(force){
-  if (!PREMIUM.on) return;
-  const last = store.get('cm:alertes:ts', 0);
-  if (!force && Date.now() - last < 20 * 3600e3) return;
-  store.set('cm:alertes:ts', Date.now());
-  const favs = (await DB.all('favs')).sort((a, b) => b.ts - a.ts).slice(0, 15), alerts = store.get('cm:alertes', []);
-  let n = 0;
-  for (const f of favs) {
-    if (!f.c) continue;
-    let now; try { now = await watchKeys(f.c); } catch { continue; }
-    const old = f.watch && f.watch.keys;
-    if (old) {
-      const ok = Object.keys(old).length, nk = Object.keys(now).length;
-      const opened = Object.keys(now).filter(k => !(k in old)), closed = Object.keys(old).filter(k => !(k in now));
-      // données incomplètes (réseau, tuiles en cours de publication) : on n'alerte pas
-      if (nk < ok * 0.6) continue;
-      if (opened.length || closed.length) {
-        alerts.unshift({ id: f.id, label: f.label, ts: Date.now(), opened: opened.slice(0, 8).map(k => [CAT[k.split('|')[0]].one, now[k]]), closed: closed.slice(0, 8).map(k => [CAT[k.split('|')[0]].one, old[k]]) });
-        n++;
-      }
-    }
-    f.watch = { ts: Date.now(), keys: now }; await DB.put('favs', f);
-  }
-  store.set('cm:alertes', alerts.slice(0, 30));
-  if (n) { toast(`Du nouveau près de ${n} de vos adresses suivies. Voir « Mes adresses ».`); markAlerts(true); }
-}
-function markAlerts(on){ $('#libBtn').classList.toggle('dot', !!on); store.set('cm:alertes:vu', !on); }
-function alertsHtml(){
-  if (!PREMIUM.on) return `<button type="button" class="btn sm" id="alertBtn">Alertes : commerces qui ouvrent ou ferment près de vos favoris <span class="pill">Complet</span></button>`;
-  const a = store.get('cm:alertes', []).slice(0, 6), it = l => l.map(([one, name]) => `${esc(name)} (${esc(one)})`).join(', ');
-  return `<div class="alerts"><b>Alertes près de vos favoris</b>` + (a.length ? `<ul>${a.map(x => `<li><b>${esc(x.label || 'Favori')}</b> · ${fmtDate(x.ts)}${x.opened.length ? `<br>Nouveau : ${it(x.opened)}` : ''}${x.closed.length ? `<br>N'apparaît plus : ${it(x.closed)}` : ''}</li>`).join('')}</ul>`
-    : '<p class="hint" style="margin:2px 0 0">Rien de nouveau pour l\'instant. CheckMap vérifie chaque jour les commerces, la santé et les services à moins de 500 m de vos favoris.</p>') + '</div>';
-}
+// Les alertes près des favoris ont été retirées (décembre 2026) : on efface ce qu'elles avaient gardé sur l'appareil.
+for (const k of ['cm:alertes', 'cm:alertes:ts', 'cm:alertes:vu']) store.del(k);
+DB.all('favs').then(l => l.filter(f => f.watch).forEach(f => { delete f.watch; DB.put('favs', f); })).catch(() => {});
 async function findFav(){ if (!S.center) return null; const k = placeKey(S.center); return (await DB.all('favs')).find(f => f.key === k) || null; }
 async function updateFavBtn(){
   const f = await findFav();
@@ -3295,11 +3602,10 @@ $('#favBtn').addEventListener('click', async () => {
   if (!S.center) return;
   const f = await findFav();
   if (f) { libTab = 'favs'; openLib(true); return showFav(f.id); }
-  if (!PREMIUM.on && (await DB.all('favs')).length >= FAV_FREE && !needPremium(`Vous avez déjà ${FAV_FREE} favoris : les favoris illimités font partie de CheckMap complet.`)) return;
+  if (!PREMIUM.on && (await DB.all('favs')).length >= FAV_FREE && !needPremium(`Vous avez déjà ${FAV_FREE} favoris : les favoris illimités font partie de CheckMap complet.`, 'favoris')) return;
   const snap = snapshot();
   try {
     const fav = { id: 'f' + Date.now().toString(36), ...snap, note: '', photos: 0 };
-    if (PREMIUM.on) try { fav.watch = { ts: Date.now(), keys: await watchKeys(snap.c) }; } catch {}
     await DB.put('favs', fav);
     toast('Adresse ajoutée à vos favoris. Ajoutez une note ou des photos de visite.'); updateFavBtn();
   } catch { toast('Impossible d\'enregistrer sur cet appareil (navigation privée ?).'); }
@@ -3435,7 +3741,7 @@ $('#bilanDlg').addEventListener('click', e => { if (e.target.id === 'bilanDlg') 
 $('#bilanShare').addEventListener('click', () => { if (bilanBlob) shareFile(bilanBlob, fileName('png'), 'Bilan CheckMap : ' + S.label); });
 $('#bilanPdf').addEventListener('click', async () => {
   if (!bilanBlob) return;
-  if (!needPremium('Le bilan PDF fait partie de CheckMap complet. L\'image du bilan reste gratuite.')) return;
+  if (!needPremium('Le bilan PDF fait partie de CheckMap complet. L\'image du bilan reste gratuite.', 'pdf')) return;
   const b = $('#bilanPdf'); b.disabled = true; b.textContent = 'Création du PDF…';
   try {
     if (!pdfLib) { await loadScript('lib/jspdf/jspdf.umd.min.js'); pdfLib = window.jspdf; }
@@ -3461,7 +3767,7 @@ async function redrawBilan(){
 }
 $('#marqueBox').addEventListener('toggle', e => {
   if (!e.target.open) return;
-  if (!needPremium('Le bilan à votre marque fait partie de CheckMap complet.')) { e.target.open = false; return; }
+  if (!needPremium('Le bilan à votre marque fait partie de CheckMap complet.', 'marque')) { e.target.open = false; return; }
   fillMarque();
 });
 $('#marqueForm').addEventListener('submit', async e => {
@@ -3481,7 +3787,7 @@ $('#marqueForm').addEventListener('submit', async e => {
 $('#mqDel').addEventListener('click', async () => { store.set('cm:marque', null); fillMarque(); await redrawBilan(); toast('Marque retirée du bilan.'); });
 
 /* Raccordement au cycle d'analyse */
-function onCenterChange(){ closeRoute(); updateFavBtn(); computeTrips(); loadFiche(); loadEnv(); loadIso(); }
+function onCenterChange(){ closeRoute(); updateFavBtn(); computeTrips(); loadFiche(); loadEnv(); loadIso(); loadEcoles(); }
 drawMyPlaces(); renderTrips();
 
 /* ============================================================
