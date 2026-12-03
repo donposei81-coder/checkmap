@@ -14,6 +14,16 @@ fs.mkdirSync(SORTIE, { recursive: true });
 
 const rapport = { site: SITE, debut: new Date().toISOString(), scenarios: [] };
 const pause = ms => new Promise(r => setTimeout(r, ms));
+// Attente d'une condition dans la page. page.waitForFunction de Playwright passe par eval(),
+// que la politique de sécurité de l'appli (CSP) interdit : on interroge la page à intervalles réguliers.
+async function attendre(page, fn, arg, { timeout = 30000 } = {}){
+  const fin = Date.now() + timeout;
+  for (;;) {
+    try { if (await page.evaluate(fn, arg)) return true; } catch {}
+    if (Date.now() > fin) throw new Error('délai dépassé');
+    await pause(250);
+  }
+}
 // Captures en JPEG ; avec AFFICHER_CAPTURES=1 elles sont aussi écrites dans le journal (base64), lisibles sans télécharger l'artefact
 const captures = [];
 async function capture(page, nom){
@@ -68,6 +78,8 @@ function suivre(page, s){
   page.on('requestfailed', r => s.erreurs.push(`échec ${r.url().slice(0, 150)} ${(r.failure() || {}).errorText || ''}`));
   page.on('response', r => { if (r.status() >= 400) s.erreurs.push(`${r.status()} ${r.url().slice(0, 150)}`); });
   page.on('pageerror', e => s.erreurs.push(`js ${e.message}`));
+  // Toute ressource refusée par la politique de sécurité (CSP) est signalée
+  page.on('console', m => { if (/Content Security Policy/.test(m.text())) s.erreurs.push(`js CSP ${m.text().slice(0, 200)}`); });
   page.on('console', m => { if (m.type() === 'error') s.erreurs.push(`console ${m.text().slice(0, 200)}`); });
 }
 const etat = page => page.evaluate(() => {
@@ -87,7 +99,7 @@ const etat = page => page.evaluate(() => {
   };
 });
 async function attendreScore(page){
-  await page.waitForFunction(() => /\d/.test(document.getElementById('scoreV').textContent) || !document.getElementById('err').hidden, null, { timeout: 70000 }).catch(() => {});
+  await attendre(page, () => /\d/.test(document.getElementById('scoreV').textContent) || !document.getElementById('err').hidden, null, { timeout: 70000 }).catch(() => {});
 }
 
 // 1. Parcours sur téléphone, à plusieurs adresses
@@ -110,8 +122,8 @@ for (const a of ADRESSES) {
   await page.goto(SITE + 'index.html' + a.hash);
   await attendreScore(page);
   s.secondesScore = (Date.now() - t0) / 1000;
-  await page.waitForFunction(() => { const q = document.getElementById('q15'); return q && !q.hidden; }, null, { timeout: 30000 }).catch(() => {});
-  await page.waitForFunction(() => !/…/.test(document.getElementById('trips').innerText), null, { timeout: 30000 }).catch(() => {});
+  await attendre(page, () => { const q = document.getElementById('q15'); return q && !q.hidden; }, null, { timeout: 30000 }).catch(() => {});
+  await attendre(page, () => !/…/.test(document.getElementById('trips').innerText), null, { timeout: 30000 }).catch(() => {});
   await pause(6000);
   Object.assign(s, await etat(page));
   await capture(page, `${a.nom}-telephone`);
@@ -138,7 +150,7 @@ for (const a of ADRESSES) {
   await pause(1000);
   s.lienExterne = await page.evaluate(() => !!document.querySelector('.leaflet-popup a[href*="openstreetmap.org/directions"]'));
   await page.evaluate(() => { const b = document.querySelector('.pop [data-route]'); if (b) b.click(); });
-  await page.waitForFunction(() => document.querySelector('path.route') || !/Calcul/.test(document.getElementById('focus').innerText), null, { timeout: 20000 }).catch(() => {});
+  await attendre(page, () => document.querySelector('path.route') || !/Calcul/.test(document.getElementById('focus').innerText), null, { timeout: 20000 }).catch(() => {});
   await pause(3000);
   s.itineraire = await page.evaluate(() => ({ trace: document.querySelectorAll('path.route').length, bandeau: document.getElementById('focus').innerText.replace(/\s*\n+\s*/g, ' | ') }));
   await capture(page, 'itineraire');
@@ -167,7 +179,7 @@ for (const a of ADRESSES) {
   await attendreScore(page);
   for (const q of ['15 rue nationale lille', 'montmartre', 'gare de lyon', 'place bellecour', 'tour eiffel', 'hopital rennes', '5 avenue anatole france', 'fort-de-france']) {
     await page.fill('#q', ''); await page.type('#q', q, { delay: 30 });
-    await page.waitForFunction(() => !document.getElementById('sugg').hidden && document.querySelector('#sugg li'), null, { timeout: 12000 }).catch(() => {});
+    await attendre(page, () => !document.getElementById('sugg').hidden && document.querySelector('#sugg li'), null, { timeout: 12000 }).catch(() => {});
     await pause(900);
     s.suggestions[q] = await page.$$eval('#sugg li', l => l.map(x => x.innerText.replace(/\s*\n\s*/g, ' / ')));
   }
@@ -175,7 +187,7 @@ for (const a of ADRESSES) {
   for (const q of ['15 rue nationale lille', '10 rue de la paix paris', 'mairie de bordeaux']) {
     const avant = await page.evaluate(() => location.hash);
     await page.fill('#q', q); await page.press('#q', 'Enter');
-    await page.waitForFunction(h => location.hash !== h, avant, { timeout: 15000 }).catch(() => {});
+    await attendre(page, h => location.hash !== h, avant, { timeout: 15000 }).catch(() => {});
     await attendreScore(page); await pause(1500);
     s.recherches[q] = await page.evaluate(() => ({ adresse: document.getElementById('placeLabel').textContent, position: location.hash.slice(0, 40), score: document.getElementById('scoreV').textContent }));
   }
@@ -204,14 +216,14 @@ for (const a of ADRESSES) {
 {
   const s = { nom: 'bas-du-panneau', appareil: 'ordinateur' }; rapport.scenarios.push(s);
   const ctx = await contexte(false), page = await ctx.newPage(); suivre(page, s);
-  const envPret = () => page.waitForFunction(() => document.getElementById('ficheEnv').innerText.length > 40 && !document.querySelector('#ficheEnv .spin'), null, { timeout: 45000 }).catch(() => {});
+  const envPret = () => attendre(page, () => document.getElementById('ficheEnv').innerText.length > 40 && !document.querySelector('#ficheEnv .spin'), null, { timeout: 45000 }).catch(() => {});
   const montrer = async id => { await page.evaluate(i => document.getElementById(i).scrollIntoView({ block: 'start' }), id); await pause(600); };
   await page.goto(SITE + 'index.html#lat=48.86745&lon=2.36362&r=800');
   await attendreScore(page); await envPret();
   s.bruitAir = await page.evaluate(() => document.getElementById('ficheEnv').innerText.replace(/\s*\n+\s*/g, ' | '));
   await montrer('secEnv'); await capture(page, 'bruit-air');
   // accessibilité et soirée
-  await page.waitForFunction(() => !document.querySelector('#ficheSoir .spin'), null, { timeout: 20000 }).catch(() => {});
+  await attendre(page, () => !document.querySelector('#ficheSoir .spin'), null, { timeout: 20000 }).catch(() => {});
   s.accessibilite = await page.evaluate(() => document.getElementById('ficheAcc').innerText.replace(/\s*\n+\s*/g, ' | '));
   s.soir = await page.evaluate(() => document.getElementById('ficheSoir').innerText.replace(/\s*\n+\s*/g, ' | '));
   await montrer('secAcc'); await capture(page, 'accessibilite');
@@ -232,7 +244,7 @@ for (const a of ADRESSES) {
   await page.click('#pinBtn').catch(() => {});
   const avant = await page.evaluate(() => location.hash);
   await page.fill('#q', 'place bellecour lyon'); await page.press('#q', 'Enter');
-  await page.waitForFunction(h => location.hash !== h, avant, { timeout: 15000 }).catch(() => {});
+  await attendre(page, h => location.hash !== h, avant, { timeout: 15000 }).catch(() => {});
   await attendreScore(page); await envPret(); await pause(1500);
   s.comparaison = await page.evaluate(() => ({ colonnes: Math.max(0, document.querySelectorAll('#compare thead th').length - 1), lignes: [...document.querySelectorAll('#compare tbody tr')].slice(0, 7).map(r => r.innerText.replace(/\s+/g, ' ').trim()) }));
   await montrer('secCompare'); await capture(page, 'comparaison');
@@ -245,8 +257,8 @@ for (const a of ADRESSES) {
   ]) {
     const h0 = await page.evaluate(() => location.hash);
     await page.fill('#adText', txt); await page.click('#adForm [type=submit]');
-    await page.waitForFunction(() => document.querySelector('#adOut .ad-ok, #adOut .note'), null, { timeout: 25000 }).catch(() => {});
-    if (await page.$('#adOut .ad-ok')) { await page.waitForFunction(h => location.hash !== h, h0, { timeout: 15000 }).catch(() => {}); await attendreScore(page); }
+    await attendre(page, () => document.querySelector('#adOut .ad-ok, #adOut .note'), null, { timeout: 25000 }).catch(() => {});
+    if (await page.$('#adOut .ad-ok')) { await attendre(page, h => location.hash !== h, h0, { timeout: 15000 }).catch(() => {}); await attendreScore(page); }
     s.annonces[nom] = await page.evaluate(() => ({ resultat: document.getElementById('adOut').innerText.replace(/\s*\n+\s*/g, ' | '), adresse: document.getElementById('placeLabel').textContent }));
     if (nom === 'texte') { await montrer('secAd'); await capture(page, 'annonce'); }
   }
@@ -263,19 +275,19 @@ for (const a of ADRESSES) {
   await page.evaluate(() => document.getElementById('panel').classList.add('open'));
   // sans achat : nombre d'établissements, détail verrouillé
   await montrer('secEcoles');
-  await page.waitForFunction(() => /à moins de 2 km|ne répond pas/.test(document.getElementById('ficheEcoles').innerText), null, { timeout: 30000 }).catch(() => {});
+  await attendre(page, () => /à moins de 2 km|ne répond pas/.test(document.getElementById('ficheEcoles').innerText), null, { timeout: 30000 }).catch(() => {});
   s.ecolesGratuit = await page.evaluate(() => document.getElementById('ficheEcoles').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 400));
   await page.click('#edBtn').catch(() => {}); await pause(400);
   s.verrouEcoles = await page.evaluate(() => { const d = document.getElementById('paywDlg'); return d && !d.hidden ? [...d.querySelectorAll('.pw-c.on')].map(x => x.dataset.pack).join(',') : ''; });
   await capture(page, 'achat-ecoles');
   await page.evaluate(() => { document.getElementById('paywDlg').hidden = true; setPremium(true); });
-  await page.waitForFunction(() => /Indice social/.test(document.getElementById('ficheEcoles').innerText) && !document.querySelector('#ficheEcoles .spin'), null, { timeout: 45000 }).catch(() => {});
+  await attendre(page, () => /Indice social/.test(document.getElementById('ficheEcoles').innerText) && !document.querySelector('#ficheEcoles .spin'), null, { timeout: 45000 }).catch(() => {});
   s.ecoles = await page.evaluate(() => document.getElementById('ficheEcoles').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 6000));
   await montrer('secEcoles'); await capture(page, 'ecoles');
   // rentabilité : attend le prix du secteur (DVF), puis ouvre le calcul
   // ouvert tout de suite : le prix du secteur (DVF, service lent) doit se remplir tout seul en arrivant
   await page.click('#rtBtn').catch(() => {});
-  await page.waitForFunction(() => /Rendement brut/.test((document.getElementById('rtOut') || {}).innerText || '') || /ne répond pas|Pas assez/.test(document.getElementById('fichePrice').innerText), null, { timeout: 120000 }).catch(() => {});
+  await attendre(page, () => /Rendement brut/.test((document.getElementById('rtOut') || {}).innerText || '') || /ne répond pas|Pas assez/.test(document.getElementById('fichePrice').innerText), null, { timeout: 120000 }).catch(() => {});
   s.prix = await page.evaluate(() => document.getElementById('fichePrice').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 200));
   s.prixAuto = await page.evaluate(() => /Rendement brut/.test(document.getElementById('rtOut').innerText));
   // sans prix du secteur (service DVF en panne) : le calcul marche avec un prix saisi
