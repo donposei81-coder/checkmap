@@ -463,6 +463,14 @@ body.lagon .leaflet-bar{border:0!important;border-radius:12px;overflow:hidden;bo
 body.lagon .leaflet-bar a{color:#0b8fae}
 body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
 
+/* Bascule rapide carte ⇄ sélection */
+#vsw{position:fixed;z-index:1400;left:414px;bottom:36px;display:flex;gap:2px;padding:4px;border-radius:999px;background:#1b2a3a;box-shadow:0 8px 22px rgba(19,36,46,.35)}
+#vsw button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+#vsw button[aria-pressed=true]{background:#fff;color:#1b2a3a}
+#vsw .n{min-width:20px;padding:1px 6px;border-radius:999px;background:#ff3d8b;color:#fff;font-size:12px;text-align:center}
+#panel{transition:transform .25s ease}
+body.nopanel #panel{transform:translateX(calc(-100% - 20px))}
+body.nopanel #vsw{left:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Mobile : feuille du bas */
@@ -481,6 +489,10 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
   .leaflet-control-attribution{max-width:calc(100vw - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #fab{bottom:calc(var(--peek) + 34px + env(safe-area-inset-bottom));right:12px;height:52px;padding:0 16px 0 13px;font-size:15px}
   #panel.open ~ #fab{display:none}
+  #vsw{left:12px;bottom:calc(var(--peek) + 34px + env(safe-area-inset-bottom))}
+  #panel.open ~ #vsw{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom))}
+  #panel.open .body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.nopanel #panel{transform:none}
   .sheet{inset:0;width:auto;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .libb{display:none}
   #chat{inset:0;width:auto;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -606,6 +618,7 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
   </div>
 </aside>
 
+<div id="vsw" role="group" aria-label="Affichage"><button type="button" data-v="map" aria-pressed="true">Carte</button><button type="button" data-v="sel" aria-pressed="false">Sélection <span class="n" id="vswN"></span></button></div>
 <div class="focus" id="focus" hidden role="status"></div>
 <div class="status" id="status" hidden><span class="spin"></span><span id="statusT">Chargement des lieux…</span></div>
 <div class="err" id="err" role="alert" hidden><span id="errMsg"></span><button class="btn sm" id="retry" type="button">Réessayer</button></div>
@@ -2112,6 +2125,7 @@ function renderPacks(){
   $('#packs').innerHTML = Object.entries(PACKS).map(([k, p]) => `<button type="button" class="chip" data-pack="${k}" aria-pressed="${eq(p.cats)}">${esc(p.name)}</button>`).join('') +
     `<button type="button" class="chip" data-pack="all" aria-pressed="${S.active.size === CATS.length}">Tout</button>` +
     `<button type="button" class="chip none" data-pack="none" aria-pressed="${S.active.size === 0}">Aucun</button>`;
+  $('#vswN').textContent = S.active.size;
 }
 $('#packs').addEventListener('click', e => {
   const b = e.target.closest('[data-pack]'); if (!b) return;
@@ -2425,7 +2439,28 @@ if (ACHAT) {
 renderPremium();
 
 /* Feuille mobile */
-function openSheet(open){ $('#panel').classList.toggle('open', open); }
+function openSheet(open){
+  $('#panel').classList.toggle('open', open); syncVsw();
+  // Feuille refermée : on revient en haut, l'adresse et le score restent visibles au-dessus de la carte
+  if (!open) setTimeout(() => { $('#body').scrollTop = 0; }, 300);
+}
+/* Bascule carte ⇄ sélection : sur téléphone, ouvre ou referme la feuille ; sur ordinateur, masque ou montre le panneau */
+function selShown(){ return isMobile() ? $('#panel').classList.contains('open') : !document.body.classList.contains('nopanel'); }
+function syncVsw(){
+  const sel = selShown();
+  $('#vsw [data-v=map]').setAttribute('aria-pressed', !sel);
+  $('#vsw [data-v=sel]').setAttribute('aria-pressed', sel);
+}
+$('#vsw').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const sel = b.dataset.v === 'sel';
+  if (isMobile()) openSheet(sel);
+  else { document.body.classList.toggle('nopanel', !sel); syncVsw(); setTimeout(() => map.invalidateSize(), 300); }
+  // La sélection s'ouvre directement sur les packs et les catégories
+  if (sel) setTimeout(() => { const t = $('#packs'); if (t) t.previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, isMobile() ? 320 : 0);
+});
+addEventListener('resize', syncVsw);
+syncVsw();
 $('#grab').addEventListener('click', () => openSheet(!$('#panel').classList.contains('open')));
 {
   let y0 = null;
