@@ -15,6 +15,19 @@ async function trim(){
   const c = await caches.open(TILES), keys = await c.keys();
   for (let i = 0; i < keys.length - MAX_TILES; i++) await c.delete(keys[i]);
 }
+// Le ménage du cache est regroupé (une fois toutes les 30 s au plus) au lieu d'être fait à chaque tuile
+let trimT = null;
+function trimSoon(){ if (!trimT) trimT = setTimeout(() => { trimT = null; trim(); }, 30000); }
+// Une tuile en cache depuis moins de 7 jours est servie telle quelle : pas de nouveau téléchargement,
+// moins de réseau mobile et de batterie. Au-delà, elle est rafraîchie en arrière-plan.
+const FRESH_MS = 7 * 24 * 3600 * 1000;
+const isFresh = r => { const t = +r.headers.get('x-cm-ts'); return t > 0 && Date.now() - t < FRESH_MS; };
+// Date de mise en cache notée sur la copie (impossible sur une réponse opaque, rafraîchie comme avant)
+function stamp(r){
+  if (r.type === 'opaque') return r;
+  const h = new Headers(r.headers); h.set('x-cm-ts', String(Date.now()));
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -25,7 +38,8 @@ self.addEventListener('fetch', e => {
   if (url.host === 'tiles.openfreemap.org' || url.host === 'data.geopf.fr') {
     e.respondWith(caches.open(TILES).then(async c => {
       const hit = await c.match(req);
-      const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') { c.put(req, r.clone()); trim(); } return r; }).catch(() => hit);
+      if (hit && isFresh(hit)) return hit;
+      const net = fetch(req).then(r => { if (r.ok || r.type === 'opaque') { c.put(req, stamp(r.clone())); trimSoon(); } return r; }).catch(() => hit);
       return hit || net;
     }));
     return;
