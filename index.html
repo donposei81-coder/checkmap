@@ -175,6 +175,20 @@ button{cursor:pointer}
 .lines h3,.uni.info h3{font-size:13.5px;margin:8px 0 6px;color:color-mix(in srgb,var(--u1) 75%,#1b2a3a);font-weight:800}
 .uni.info{margin-top:16px}
 .uni.info > div{padding:8px 0 8px}
+/* Blocs d'infos repliés par défaut : une ligne de résumé, le détail au toucher */
+.fold-t{display:flex;align-items:center;gap:8px;width:100%;min-height:26px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-shadow:inherit}
+.fold-t .chev{flex:none;margin-left:auto;margin-right:4px;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.fold-t[aria-expanded=true] .chev{transform:translateY(2px) rotate(-135deg)}
+.uni.info.shut > div{display:none}
+.uni.info:not(.shut) > .peek{display:none}
+.peek{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0;padding:8px 0 7px;font-size:13.5px;color:var(--mute);cursor:pointer;min-height:22px}
+.peek .pk{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:600}
+.peek .lv{padding:2px 7px}
+.peek .pk-m{margin-left:auto;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--u1) 75%,#1b2a3a)}
+.lines .fold-t{color:color-mix(in srgb,var(--u1) 75%,#1b2a3a);min-height:40px}
+.lines .fold-t .peek-i{font-weight:700;color:var(--mute);font-size:12.5px}
+.lines.shut .fold-b{display:none}
+.chip.none[aria-pressed=false]{color:var(--mute)}
 /* Résumé de l'adresse sous le score */
 .brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .bt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;border:1.5px solid var(--line);background:var(--land);border-radius:12px;padding:7px 9px;min-height:72px;line-height:1.2}
@@ -421,6 +435,7 @@ body.lagon .chip:hover{background:color-mix(in srgb,var(--k) 8%,#fff)}
 body.lagon .chip[aria-pressed=true]{background:linear-gradient(135deg,var(--k),color-mix(in srgb,var(--k) 60%,#fff));border-color:transparent;color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--k) 35%,transparent)}
 body.lagon .chip[data-pack=famille]{--k:#12b05a}body.lagon .chip[data-pack=sansvoiture]{--k:#2f62ff}body.lagon .chip[data-pack=senior]{--k:#ff2f7e}body.lagon .chip[data-pack=etudiant]{--k:#ff7a00}body.lagon .chip[data-pack=electrique]{--k:#00a6e8}body.lagon .chip[data-pack=sportif]{--k:#8b5cf6}
 body.lagon .chip[data-pack=all][aria-pressed=true]{background:linear-gradient(100deg,#ff7a00,#ff2f7e,#8b5cf6,#2f62ff,#12b05a)}
+body.lagon .chip[data-pack=none]{--k:#64748b}
 body.lagon .chip[data-kind=travail]{--k:#2f62ff}body.lagon .chip[data-kind=ecole]{--k:#ff7a00}body.lagon .chip[data-kind=famille]{--k:#ff2f7e}body.lagon .chip[data-kind=sport]{--k:#10b39c}body.lagon .chip[data-kind=autre]{--k:#8b5cf6}
 body.lagon .card{position:relative;overflow:hidden;border:0;background:#fff;box-shadow:0 6px 20px rgba(27,60,90,.09)}
 body.lagon .card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--k1,#14afd0),var(--k2,#ff3d8b))}
@@ -448,6 +463,14 @@ body.lagon .leaflet-bar{border:0!important;border-radius:12px;overflow:hidden;bo
 body.lagon .leaflet-bar a{color:#0b8fae}
 body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
 
+/* Bascule rapide carte ⇄ sélection */
+#vsw{position:fixed;z-index:1400;left:414px;bottom:36px;display:flex;gap:2px;padding:4px;border-radius:999px;background:#1b2a3a;box-shadow:0 8px 22px rgba(19,36,46,.35)}
+#vsw button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:none;color:#fff;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+#vsw button[aria-pressed=true]{background:#fff;color:#1b2a3a}
+#vsw .n{min-width:20px;padding:1px 6px;border-radius:999px;background:#ff3d8b;color:#fff;font-size:12px;text-align:center}
+#panel{transition:transform .25s ease}
+body.nopanel #panel{transform:translateX(calc(-100% - 20px))}
+body.nopanel #vsw{left:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* Mobile : feuille du bas */
@@ -466,6 +489,10 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
   .leaflet-control-attribution{max-width:calc(100vw - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #fab{bottom:calc(var(--peek) + 34px + env(safe-area-inset-bottom));right:12px;height:52px;padding:0 16px 0 13px;font-size:15px}
   #panel.open ~ #fab{display:none}
+  #vsw{left:12px;bottom:calc(var(--peek) + 34px + env(safe-area-inset-bottom))}
+  #panel.open ~ #vsw{left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom))}
+  #panel.open .body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.nopanel #panel{transform:none}
   .sheet{inset:0;width:auto;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .libb{display:none}
   #chat{inset:0;width:auto;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -591,6 +618,7 @@ body.lagon .leaflet-popup-content-wrapper{border-radius:14px;overflow:hidden}
   </div>
 </aside>
 
+<div id="vsw" role="group" aria-label="Affichage"><button type="button" data-v="map" aria-pressed="true">Carte</button><button type="button" data-v="sel" aria-pressed="false">Sélection <span class="n" id="vswN"></span></button></div>
 <div class="focus" id="focus" hidden role="status"></div>
 <div class="status" id="status" hidden><span class="spin"></span><span id="statusT">Chargement des lieux…</span></div>
 <div class="err" id="err" role="alert" hidden><span id="errMsg"></span><button class="btn sm" id="retry" type="button">Réessayer</button></div>
@@ -1047,6 +1075,8 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
   del(k){ try { localStorage.removeItem(k); } catch {} }
 };
+// Blocs d'infos que la personne a dépliés (repliés par défaut)
+const unfolded = new Set(store.get('cm:deplie', []));
 function dist(a, b){
   const R = 6371000, toR = Math.PI / 180;
   const dLat = (b[0] - a[0]) * toR, dLon = (b[1] - a[1]) * toR;
@@ -1425,6 +1455,47 @@ if (fromHash.cats) S.active = new Set(fromHash.cats);
 const servedOverHttp = /^https?:$/.test(location.protocol);
 const map = L.map('map', { zoomControl: false, attributionControl: true, maxZoom: 19 }).setView([46.6, 2.4], 6);
 L.control.zoom({ position: 'topright' }).addTo(map);
+
+/* ============================================================
+   France métropolitaine seulement (Corse comprise)
+   ============================================================ */
+// Contour simplifié de la métropole et de la Corse (centièmes de degré : lat, lon, lat, lon…), d'après les
+// contours administratifs (france-geojson, Licence Ouverte) ; une marge de 2 km garde les côtes et les frontières.
+const FR_RINGS = [[4750,713,4749,699,4745,700,4743,694,4741,694,4741,692,4736,688,4737,701,4734,706,4733,705,4729,694,4724,696,4720,688,4716,686,4711,674,4709,674,4707,669,4705,671,4704,670,4700,663,4697,650,4693,643,4689,646,4680,643,4679,646,4658,611,4655,616,4646,607,4644,609,4642,606,4637,617,4629,610,4625,612,4622,598,4620,596,4619,599,4613,596,4615,605,4614,613,4622,628,4626,631,4625,627,4628,624,4637,630,4637,634,4634,639,4640,651,4641,672,4638,681,4635,677,4628,686,4620,680,4614,680,4612,690,4605,687,4604,689,4607,692,4605,695,4598,702,4592,704,4587,699,4585,694,4584,682,4582,680,4573,681,4565,693,4564,700,4559,698,4558,700,4550,700,4547,710,4543,711,4541,718,4533,713,4533,711,4526,714,4521,707,4523,705,4521,697,4518,695,4517,690,4514,689,4513,685,4516,677,4514,674,4514,668,4510,663,4507,666,4502,667,4502,674,4499,674,4497,676,4491,675,4485,686,4485,691,4486,693,4484,701,4481,702,4479,700,4472,704,4471,707,4468,708,4469,699,4467,696,4463,696,4457,693,4453,685,4448,688,4444,694,4442,689,4436,689,4435,692,4430,696,4428,699,4424,701,4421,716,4414,728,4415,734,4412,736,4415,761,4418,765,4417,768,4413,767,4407,771,4403,766,4400,767,4397,765,4396,760,4390,756,4386,750,4379,753,4372,741,4372,736,4369,730,4369,724,4365,721,4365,716,4356,712,4357,710,4353,695,4348,695,4343,689,4341,678,4342,677,4341,673,4334,671,4328,658,4326,659,4328,668,4327,670,4324,666,4321,667,4316,662,4319,656,4315,650,4315,641,4314,637,4309,637,4312,627,4312,621,4309,616,4303,616,4304,612,4305,613,4308,613,4308,603,4310,601,4312,592,4311,590,4309,592,4305,586,4305,583,4308,580,4311,581,4312,577,4313,578,4314,569,4319,565,4316,560,4321,553,4320,551,4321,534,4325,537,4328,535,4331,536,4336,532,4333,522,4333,504,4343,497,4343,493,4341,486,4337,485,4336,487,4333,486,4335,466,4337,456,4339,456,4340,459,4344,456,4347,417,4349,413,4351,412,4353,414,4355,410,4355,401,4352,391,4344,380,4342,372,4340,373,4339,366,4327,351,4328,339,4323,326,4317,318,4307,309,4296,304,4293,304,4292,306,4263,304,4254,306,4251,314,4251,312,4248,313,4248,315,4244,317,4243,309,4247,304,4247,297,4248,295,4246,292,4246,284,4242,280,4240,267,4239,266,4234,267,4236,258,4233,254,4234,248,4239,244,4244,226,4242,220,4242,216,4236,208,4236,202,4236,199,4245,194,4245,189,4249,180,4249,173,4255,174,4257,179,4259,173,4261,174,4263,161,4266,155,4265,148,4261,148,4260,144,4269,139,4270,135,4272,136,4273,123,4271,116,4277,111,4279,98,4281,96,4279,92,4283,86,4286,71,4284,66,4280,67,4278,64,4271,68,4269,67,4270,53,4269,44,4272,36,4267,29,4272,26,4274,18,4268,-1,4272,-10,4280,-16,4279,-18,4285,-31,4280,-39,4280,-44,4283,-51,4278,-55,4288,-68,4289,-73,4297,-75,4295,-95,4302,-111,4301,-113,4306,-123,4304,-126,4307,-131,4312,-128,4309,-135,4303,-135,4305,-144,4309,-147,4313,-142,4319,-138,4325,-138,4329,-151,4329,-156,4325,-158,4325,-161,4330,-162,4331,-167,4330,-173,4334,-176,4335,-179,4337,-179,4341,-164,4343,-160,4366,-144,4413,-132,4447,-125,4455,-126,4458,-123,4466,-119,4464,-108,4465,-102,4471,-106,4478,-117,4463,-126,4530,-116,4547,-116,4551,-114,4556,-109,4556,-106,4551,-104,4538,-84,4529,-77,4519,-74,4508,-68,4502,-61,4504,-59,4513,-67,4537,-73,4546,-80,4558,-99,4561,-101,4571,-124,4578,-124,4580,-113,4586,-115,4587,-110,4595,-106,4599,-110,4601,-105,4613,-113,4615,-118,4615,-121,4617,-122,4621,-120,4626,-111,4631,-113,4632,-120,4627,-121,4634,-134,4634,-147,4640,-150,4641,-161,4650,-181,4661,-186,4669,-194,4669,-197,4672,-198,4682,-214,4689,-216,4689,-212,4695,-206,4701,-203,4703,-198,4709,-205,4713,-223,4715,-223,4717,-217,4727,-217,4728,-219,4724,-230,4728,-237,4726,-244,4728,-251,4733,-250,4737,-256,4743,-245,4745,-246,4746,-250,4749,-250,4750,-244,4751,-247,4753,-252,4752,-260,4753,-260,4754,-265,4750,-268,4750,-285,4753,-288,4754,-291,4756,-291,4754,-276,4758,-272,4759,-271,4761,-276,4764,-275,4762,-285,4760,-289,4758,-289,4760,-294,4757,-300,4758,-303,4757,-312,4753,-313,4748,-309,4747,-313,4750,-315,4758,-314,4764,-321,4768,-319,4768,-317,4772,-313,4773,-318,4770,-317,4767,-322,4765,-321,4770,-329,4771,-334,4773,-335,4770,-339,4770,-345,4776,-352,4781,-352,4784,-354,4785,-352,4782,-354,4780,-352,4776,-354,4778,-368,4781,-374,4779,-376,4780,-385,4791,-398,4785,-398,4785,-404,4786,-413,4785,-416,4788,-418,4786,-420,4783,-416,4780,-418,4780,-436,4782,-438,4783,-435,4786,-435,4796,-442,4801,-454,4800,-456,4803,-463,4803,-470,4806,-472,4811,-437,4809,-431,4810,-429,4815,-427,4816,-430,4819,-430,4824,-446,4823,-450,4817,-455,4823,-456,4824,-454,4826,-456,4826,-461,4829,-457,4832,-458,4834,-455,4829,-455,4828,-454,4829,-442,4828,-438,4830,-431,4828,-426,4830,-422,4831,-433,4834,-432,4834,-437,4833,-438,4833,-444,4835,-444,4839,-440,4840,-442,4834,-461,4836,-468,4833,-471,4833,-477,4837,-476,4841,-479,4847,-476,4850,-478,4853,-476,4857,-470,4858,-461,4863,-452,4862,-450,4864,-443,4868,-435,4865,-422,4869,-419,4869,-406,4873,-398,4872,-397,4868,-397,4865,-395,4866,-390,4863,-385,4869,-385,4870,-382,4869,-366,4867,-364,4866,-366,4867,-358,4872,-358,4875,-355,4877,-358,4880,-354,4882,-354,4880,-340,4884,-332,4884,-326,4887,-322,4883,-320,4887,-309,4883,-308,4882,-301,4880,-301,4879,-305,4875,-293,4872,-295,4865,-283,4859,-282,4856,-272,4851,-270,4851,-268,4853,-268,4853,-263,4859,-256,4861,-250,4865,-247,4864,-241,4867,-231,4866,-229,4862,-234,4861,-231,4864,-226,4858,-221,4858,-218,4859,-216,4860,-217,4860,-212,4863,-214,4864,-211,4862,-203,4853,-197,4854,-195,4865,-203,4869,-194,4869,-185,4868,-184,4865,-187,4862,-185,4860,-177,4863,-144,4865,-139,4869,-151,4873,-153,4874,-156,4882,-157,4884,-160,4893,-154,4894,-156,4900,-156,4902,-159,4908,-161,4913,-159,4920,-161,4923,-159,4921,-163,4933,-171,4937,-181,4951,-185,4952,-188,4954,-189,4957,-184,4962,-185,4965,-186,4967,-195,4973,-194,4965,-162,4966,-152,4967,-149,4970,-147,4970,-142,4970,-127,4961,-123,4961,-125,4958,-130,4954,-131,4941,-117,4938,-118,4936,-112,4939,-108,4940,-94,4936,-83,4934,-41,4928,-23,4933,0,4940,13,4944,34,4946,12,4951,7,4969,16,4971,19,4974,32,4985,57,4988,79,4992,96,4992,102,4997,121,5011,145,5017,148,5022,155,5019,160,5018,168,5021,166,5022,162,5026,159,5026,155,5028,154,5035,155,5035,164,5040,156,5054,159,5054,162,5057,158,5070,156,5076,160,5087,158,5088,164,5095,178,5109,255,5100,257,5099,261,5095,263,5092,259,5091,261,5081,263,5081,272,5072,281,5072,285,5069,290,5070,292,5074,294,5077,302,5077,309,5079,311,5078,315,5071,321,5070,326,5068,326,5066,324,5061,327,5053,329,5049,338,5053,347,5052,352,5050,350,5050,361,5045,366,5039,367,5037,366,5030,371,5035,375,5035,385,5033,391,5036,403,5030,412,5027,412,5027,421,5026,422,5020,416,5016,415,5014,413,5014,420,5011,420,5008,423,5002,414,4999,416,4998,414,4996,420,4997,431,4994,445,4995,451,4998,457,5000,467,5005,470,5007,468,5014,476,5016,482,5015,488,5013,489,5012,487,5010,487,5010,485,5005,483,5004,484,4997,479,4991,489,4986,485,4984,487,4979,486,4980,500,4978,501,4977,509,4971,513,4971,517,4969,517,4970,527,4965,533,4964,531,4961,531,4963,534,4959,543,4955,544,4954,547,4952,545,4950,547,4955,566,4954,570,4956,577,4954,584,4952,584,4950,587,4949,597,4945,598,4947,612,4950,616,4951,626,4946,636,4947,642,4946,647,4942,655,4940,654,4938,659,4934,657,4930,664,4922,669,4922,672,4921,673,4919,671,4916,674,4915,683,4918,686,4921,684,4922,694,4919,703,4911,705,4914,710,4912,716,4912,728,4915,736,4917,737,4918,745,4917,746,4917,749,4914,749,4910,753,4908,760,4905,764,4904,773,4907,779,4903,787,4906,793,4899,809,4898,822,4897,823,4896,820,4889,814,4881,810,4876,797,4872,796,4864,784,4858,780,4852,781,4849,777,4840,774,4834,775,4831,770,4822,767,4812,758,4803,757,4797,762,4788,756,4785,756,4779,753,4774,755,4770,751,4766,752,4760,759,4758,758,4754,751,4752,753,4748,749,4750,743,4748,742,4748,745,4743,738,4744,734,4742,725,4744,723,4744,717,4749,719,4750,713],[4671,-230,4669,-234,4673,-240,4671,-230],[4695,-220,4696,-226,4699,-230,4701,-229,4703,-228,4701,-222,4698,-223,4693,-215,4691,-215,4691,-217,4695,-220],[4844,-510,4847,-510,4848,-507,4847,-504,4844,-510],[4762,-342,4764,-351,4765,-350,4764,-343,4762,-342],[4737,-319,4736,-316,4733,-314,4731,-306,4728,-310,4729,-322,4732,-325,4737,-326,4737,-319],[4621,-148,4623,-142,4621,-143,4619,-129,4615,-128,4616,-135,4620,-146,4620,-153,4624,-156,4625,-149,4623,-147,4622,-151,4621,-148],[4585,-125,4588,-127,4596,-139,4600,-139,4605,-141,4604,-137,4599,-131,4598,-124,4593,-123,4589,-119,4585,-121,4583,-120,4580,-123,4585,-125],[4302,643,4304,649,4302,647,4302,643],[4299,640,4301,638,4301,642,4299,640],[4302,624,4300,625,4298,621,4300,616,4302,624],[4186,940,4169,940,4168,937,4166,939,4164,937,4161,929,4158,930,4160,932,4160,937,4152,928,4148,929,4144,922,4142,923,4141,925,4137,922,4140,909,4144,910,4147,904,4151,888,4159,878,4163,879,4165,887,4169,891,4171,877,4174,877,4172,872,4175,869,4178,873,4180,871,4181,877,4183,878,4188,878,4189,880,4192,878,4190,861,4193,862,4195,860,4198,867,4201,866,4204,874,4206,874,4206,872,4210,871,4211,866,4216,858,4216,859,4224,856,4226,869,4228,869,4231,862,4235,861,4233,856,4235,855,4238,857,4239,861,4242,861,4242,866,4248,867,4251,867,4252,871,4256,872,4257,876,4256,879,4260,881,4264,892,4264,901,4267,906,4268,905,4271,909,4273,912,4274,922,4267,929,4270,932,4274,935,4280,934,4283,931,4287,933,4290,932,4294,936,4299,934,4301,936,4299,946,4296,945,4279,949,4267,945,4257,953,4243,954,4238,953,4228,956,4210,955,4196,941,4186,940]].map(r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([r[i] / 100, r[i + 1] / 100]); return o; });
+const TERRITOIRES = [
+  { id: 'metro', name: 'France métropolitaine', b: [[41.15, -5.6], [51.3, 9.85]], poly: true },
+];
+const inBox = (c, b) => c[0] >= b[0][0] && c[0] <= b[1][0] && c[1] >= b[0][1] && c[1] <= b[1][1];
+function inMetro(c){
+  const k = Math.cos(c[0] * Math.PI / 180), M = 2 / 111;          // 2 km en degrés de latitude
+  let inside = false, near = Infinity;
+  for (const r of FR_RINGS) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [ya, xa] = r[i], [yb, xb] = r[j];
+    if ((ya > c[0]) !== (yb > c[0]) && c[1] < (xb - xa) * (c[0] - ya) / (yb - ya) + xa) inside = !inside;
+    // distance au segment (longitudes ramenées à l'échelle des latitudes)
+    const ax = xa * k, bx = xb * k, px = c[1] * k, dx = bx - ax, dy = yb - ya;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (c[0] - ya) * dy) / (dx * dx + dy * dy || 1)));
+    near = Math.min(near, Math.hypot(px - ax - t * dx, c[0] - ya - t * dy));
+  }
+  return inside || near < M;
+}
+// Territoire du point, ou null hors de France
+function territoire(c){
+  return c ? TERRITOIRES.find(t => inBox(c, t.b) && (!t.poly || inMetro(c))) || null : null;
+}
+const HORS_FRANCE = 'CheckMap couvre la France métropolitaine uniquement (Corse comprise). Choisissez un lieu en France métropolitaine.';
+// La carte reste sur le territoire du point analysé : on ne peut pas la faire glisser ni dézoomer au-delà
+let terrCur = null;
+function setTerritoire(t, view){
+  if (t === terrCur) { if (view) view(); return; }
+  terrCur = t;
+  map.setMaxBounds(null); map.setMinZoom(0);
+  if (view) view();
+  const b = L.latLngBounds(t.b).pad(0.08);
+  map.setMinZoom(Math.max(3, map.getBoundsZoom(b, false) - (t.poly ? 0 : 1)));
+  map.setMaxBounds(b); map.options.maxBoundsViscosity = 1;
+}
+setTerritoire(TERRITOIRES[0]);
 map.attributionControl.setPrefix(false);
 // Fond de carte sans clé et utilisable dans une appli commerciale : style maison sur les tuiles vectorielles
 // OpenFreeMap (schéma OpenMapTiles) ; en secours (pas de WebGL, tuiles injoignables), le plan de l'IGN.
@@ -1619,7 +1690,15 @@ function fitView(){
 }
 
 async function setCenter(c, label, { fit = true, analyze: run = true } = {}){
+  const t = territoire(c);
+  if (!t) {
+    // Hors de France : on ne lance aucune recherche, le repère revient à sa place
+    if (S.center) centerMarker.setLatLng(S.center);
+    toast(HORS_FRANCE);
+    return false;
+  }
   S.center = c;
+  if (t !== terrCur) { fit = true; setTerritoire(t); }
   centerMarker.setLatLng(c).addTo(map);
   circle.setLatLng(c).setRadius(S.r).addTo(map);
   if (fit) fitView();
@@ -1702,13 +1781,18 @@ async function photonSearch(text, limit, signal){
   });
 }
 // Photon : seulement si la Géoplateforme ne répond pas, ou (recherche validée) si elle ne trouve rien
+// Seuls les lieux en France sont proposés ; « outside » signale une recherche qui n'a trouvé que l'étranger
 async function findPlaces(text, limit, signal, final = false){
-  try { const r = await geoSearch(text, limit, signal); if (r.length || !final) return r; }
-  catch (e) { if (signal && signal.aborted) throw e; }
-  return photonSearch(text, limit, signal);
+  let r = [];
+  try { r = await geoSearch(text, limit, signal); } catch (e) { if (signal && signal.aborted) throw e; r = null; }
+  if (!r || (!r.length && final)) r = await photonSearch(text, limit, signal);
+  const fr = r.filter(i => territoire(i.c));
+  fr.outside = r.length > 0 && !fr.length;
+  return fr;
 }
 async function geocode(text){
-  try { const r = await findPlaces(text, 1, undefined, true); return r[0] || null; } catch { return null; }
+  geocode.outside = false;
+  try { const r = await findPlaces(text, 1, undefined, true); geocode.outside = r.outside; return r[0] || null; } catch { return null; }
 }
 async function reverse(c){
   const tok = ++S.labelTok;
@@ -1753,7 +1837,7 @@ async function loadSugg(v){
 }
 function renderSugg(){
   if (!suggItems.length) {
-    sugg.innerHTML = '<li aria-disabled="true"><small>Aucune suggestion. Appuyez sur Entrée pour lancer la recherche.</small></li>';
+    sugg.innerHTML = `<li aria-disabled="true"><small>${suggItems.outside ? 'Ce lieu est hors de France métropolitaine : CheckMap couvre la France métropolitaine uniquement (Corse comprise).' : 'Aucune suggestion. Appuyez sur Entrée pour lancer la recherche.'}</small></li>`;
   } else {
     sugg.innerHTML = suggItems.map((s, i) => `<li role="option" id="sg${i}" data-i="${i}" aria-selected="${i === suggSel}">${esc(s.main)}<small>${esc(s.sub)}</small></li>`).join('');
   }
@@ -1783,7 +1867,7 @@ $('#searchForm').addEventListener('submit', async e => {
   setStatus('Recherche de l\'adresse…');
   const g = await geocode(v);
   setStatus(null);
-  if (!g) return toast('Adresse introuvable. Essayez avec la ville ou le code postal.');
+  if (!g) return toast(geocode.outside ? HORS_FRANCE : 'Adresse introuvable. Essayez avec la ville ou le code postal.');
   if (isMobile()) openSheet(false);
   setCenter(g.c, g.label);
 });
@@ -1799,7 +1883,7 @@ function locate(){
       : (ok, ko, o) => navigator.geolocation.getCurrentPosition(ok, ko, o);
     get(p => {
       setStatus(null);
-      setCenter([p.coords.latitude, p.coords.longitude], null).then(() => resolve(true));
+      setCenter([p.coords.latitude, p.coords.longitude], null).then(r => resolve(r !== false));
     }, err => {
       setStatus(null);
       toast(err.code === 1 ? 'Accès à la position refusé. Autorisez-le dans le navigateur.' : 'Position introuvable pour le moment.');
@@ -1905,7 +1989,7 @@ function renderCats(){
       : open && cs.some(c => !S.active.has(c.id)) ? '<button type="button" class="more-c" data-fold="' + u.id + '">Masquer les catégories non cochées</button>' : '';
     return `<section class="uni" id="u-${u.id}" style="--u1:${u.c1};--u2:${u.c2}"><h2><label><input type="checkbox" data-uni="${u.id}" ${on === cs.length ? 'checked' : ''} data-ind="${on > 0 && on < cs.length ? 1 : 0}" aria-label="Tout cocher : ${esc(u.name)}">${uniIco(u.ico)}${esc(u.name)}</label><span class="un">${on}/${cs.length}</span></h2>` +
       shown.map(catRow).join('') + more +
-      (u.id === 'mob' ? `<div class="lines" id="ficheLines">${linesHtml()}</div>` : '') + '</section>';
+      (u.id === 'mob' ? `<div class="lines${unfolded.has('ficheLines') ? '' : ' shut'}" id="ficheLines">${linesHtml()}</div>` : '') + '</section>';
   }).join('');
   document.querySelectorAll('#cats input[data-ind="1"]').forEach(i => i.indeterminate = true);
 }
@@ -1920,6 +2004,7 @@ $('#cats').addEventListener('click', e => {
   const un = e.target.closest('[data-unfold]'), fo = e.target.closest('[data-fold]');
   if (un) { keepOpen(un.dataset.unfold); renderCats(); return; }
   if (fo) { S.open.delete(fo.dataset.fold); store.set('cm:open', [...S.open]); renderCats(); return; }
+  if (e.target.closest('[data-fold-lines]')) { setFold('ficheLines', !unfolded.has('ficheLines')); return; }
   const nr = e.target.closest('[data-near]');
   if (nr) { const [id, i] = nr.dataset.near.split('|'); const it = S.stats.per[id].list[+i]; if (it) showPlace(it.p); return; }
   const b = e.target.closest('[data-go]'); if (b) setFocus(b.dataset.go);
@@ -2038,12 +2123,18 @@ function setRadius(r){
 function renderPacks(){
   const eq = ids => ids.length === S.active.size && ids.every(id => S.active.has(id));
   $('#packs').innerHTML = Object.entries(PACKS).map(([k, p]) => `<button type="button" class="chip" data-pack="${k}" aria-pressed="${eq(p.cats)}">${esc(p.name)}</button>`).join('') +
-    `<button type="button" class="chip" data-pack="all" aria-pressed="${S.active.size === CATS.length}">Tout</button>`;
+    `<button type="button" class="chip" data-pack="all" aria-pressed="${S.active.size === CATS.length}">Tout</button>` +
+    `<button type="button" class="chip none" data-pack="none" aria-pressed="${S.active.size === 0}">Aucun</button>`;
+  $('#vswN').textContent = S.active.size;
 }
 $('#packs').addEventListener('click', e => {
   const b = e.target.closest('[data-pack]'); if (!b) return;
-  S.active = new Set(b.dataset.pack === 'all' ? ALL_IDS : PACKS[b.dataset.pack].cats);
+  const k = b.dataset.pack;
+  S.active = new Set(k === 'all' ? ALL_IDS : k === 'none' ? [] : PACKS[k].cats);
+  // Tout décoché : les catégories restent visibles pour en cocher quelques-unes
+  if (k === 'none') UNIVERS.forEach(u => S.open.add(u.id));
   S.focus = null; render();
+  if (k === 'none') toast('Toutes les catégories sont décochées. Cochez celles qui vous intéressent.');
 });
 
 /* Comparaison A / B */
@@ -2348,7 +2439,28 @@ if (ACHAT) {
 renderPremium();
 
 /* Feuille mobile */
-function openSheet(open){ $('#panel').classList.toggle('open', open); }
+function openSheet(open){
+  $('#panel').classList.toggle('open', open); syncVsw();
+  // Feuille refermée : on revient en haut, l'adresse et le score restent visibles au-dessus de la carte
+  if (!open) setTimeout(() => { $('#body').scrollTop = 0; }, 300);
+}
+/* Bascule carte ⇄ sélection : sur téléphone, ouvre ou referme la feuille ; sur ordinateur, masque ou montre le panneau */
+function selShown(){ return isMobile() ? $('#panel').classList.contains('open') : !document.body.classList.contains('nopanel'); }
+function syncVsw(){
+  const sel = selShown();
+  $('#vsw [data-v=map]').setAttribute('aria-pressed', !sel);
+  $('#vsw [data-v=sel]').setAttribute('aria-pressed', sel);
+}
+$('#vsw').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const sel = b.dataset.v === 'sel';
+  if (isMobile()) openSheet(sel);
+  else { document.body.classList.toggle('nopanel', !sel); syncVsw(); setTimeout(() => map.invalidateSize(), 300); }
+  // La sélection s'ouvre directement sur les packs et les catégories
+  if (sel) setTimeout(() => { const t = $('#packs'); if (t) t.previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, isMobile() ? 320 : 0);
+});
+addEventListener('resize', syncVsw);
+syncVsw();
 $('#grab').addEventListener('click', () => openSheet(!$('#panel').classList.contains('open')));
 {
   let y0 = null;
@@ -2448,7 +2560,7 @@ async function send(text){
       ? `J'ai compris un projet « ${esc(plan.packs.map(p => PACKS[p].name.toLowerCase()).join(' + '))} » et activé les catégories utiles.`
       : plan.cats ? 'C\'est noté, la carte est à jour.' : 'Voici le bilan du quartier.';
     wait.innerHTML = `<p>${intro}</p>${tags.length ? `<div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}` +
-      (notFound ? `<p>Je n'ai pas trouvé l'adresse « ${esc(notFound)} ». J'analyse le point actuel.</p>` : '') +
+      (notFound ? `<p>${geocode.outside ? `« ${esc(notFound)} » est hors de France métropolitaine : CheckMap couvre la France métropolitaine uniquement (Corse comprise).` : `Je n'ai pas trouvé l'adresse « ${esc(notFound)} ».`} J'analyse le point actuel.</p>` : '') +
       ($('#err').hidden ? bilanHtml() : '<p>Les données du quartier n\'ont pas pu être chargées (serveurs indisponibles). Réessayez dans un instant.</p>');
     if (plan.compare && S.cmp.length) wait.innerHTML += '<p style="margin-top:6px">Le tableau de comparaison est en bas du panneau.</p>';
   } catch (e) {
@@ -2631,7 +2743,7 @@ $('#placeForm').addEventListener('submit', async e => {
   const btn = $('#placeForm').querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Recherche…';
   const g = await geocode(addr);
   btn.disabled = false; btn.textContent = 'Enregistrer';
-  if (!g) return toast('Adresse introuvable. Ajoutez la ville ou le code postal.');
+  if (!g) return toast(geocode.outside ? HORS_FRANCE : 'Adresse introuvable. Ajoutez la ville ou le code postal.');
   myPlaces.push({ id: 'p' + Date.now().toString(36), kind: placeKind, name: ($('#placeName').value.trim() || KINDS[placeKind].name).slice(0, 40), c: g.c, label: g.label });
   store.set('cm:places', myPlaces);
   $('#placeForm').hidden = true; $('#placeForm').reset();
@@ -2824,7 +2936,11 @@ function linesHtml(){
   else if (f.lines) body = f.lines.length ? f.lines.map(l => `<div class="ln"><span class="lm">${l.mode}</span><span>${l.mode === 'Bus' && l.refs.length > 8 ? l.refs.length + ' lignes' : esc(l.refs.join(' · '))}</span></div>`).join('') + '<p class="hint" style="margin:4px 0 0">Lignes qui s\'arrêtent à moins de 400 m.</p>'
     : '<p class="hint">Aucune ligne de transport en commun à moins de 400 m.</p>';
   else body = f.err.lines ? '<p class="hint">Lignes indisponibles (serveurs OpenStreetMap saturés).</p>' : ficheWait('Recherche des lignes desservies…');
-  return `<h3>Lignes et fréquences</h3>${body}`;
+  const open = unfolded.has('ficheLines');
+  let pk = '';
+  if (f && f.freq) pk = f.freq.routes.length ? `${FREQ_SHORT(f.freq.perHour)} · ${f.freq.routes.length} ligne${f.freq.routes.length > 1 ? 's' : ''}` : 'Aucune ligne';
+  else if (f && f.lines) { const n = f.lines.reduce((k, l) => k + l.refs.length, 0); pk = n ? `${n} ligne${n > 1 ? 's' : ''}` : 'Aucune ligne'; }
+  return `<h3><button type="button" class="fold-t" data-fold-lines aria-expanded="${open}">Lignes et horaires${open || !pk ? '' : ` <span class="peek-i">· ${pk}</span>`}<span class="chev" aria-hidden="true"></span></button></h3><div class="fold-b">${body}</div>`;
 }
 // Résumé sous le score : transports, prix, risques ; chaque case mène au détail
 const FREQ_SHORT = h => h >= 60 ? 'Excellente' : h >= 25 ? 'Très bonne' : h >= 10 ? 'Bonne' : h >= 4 ? 'Moyenne' : h > 0 ? 'Faible' : 'Aucune';
@@ -2857,9 +2973,61 @@ function renderFiche(){
   if (PREMIUM.on && rt && rt.key === f.key) { if (!rt.priced && f.price) { rt.priced = true; rtPrefill(rt); renderRenta(); } }
   else renderRenta();
 }
+/* Blocs d'infos repliés : risques, prix, écoles, bruit et air, accessibilité, soir, lignes de transport.
+   Repliés par défaut ; ceux que la personne ouvre restent ouverts aux prochaines visites. */
+function setFold(id, open){
+  open ? unfolded.add(id) : unfolded.delete(id);
+  store.set('cm:deplie', [...unfolded]);
+  if (id === 'ficheLines') {
+    const ln = $('#ficheLines'); if (!ln) return;
+    ln.classList.toggle('shut', !open); ln.innerHTML = linesHtml(); return;
+  }
+  const sec = document.getElementById(id); if (!sec || !sec.classList.contains('info')) return;
+  sec.classList.toggle('shut', !open);
+  sec.querySelector('.fold-t').setAttribute('aria-expanded', open);
+  if (id === 'secEcoles' && open) loadEcoles(true);
+}
+// Résumé en une ligne de chaque bloc, lu dans son contenu
+const PEEK_LBL = { secEnv: ['Bruit', 'Air'], secAcc: ['Score'], secSoir: ['Ambiance'] };
+function peekHtml(sec){
+  const body = [...sec.children].filter(x => x.tagName === 'DIV');
+  const q1 = sel => body.map(d => d.querySelector(sel)).find(Boolean);
+  const qa = sel => body.flatMap(d => [...d.querySelectorAll(sel)]);
+  const more = '<span class="pk-m">Voir le détail</span>';
+  if (q1('.spin')) return '<span class="spin sm"></span> Chargement…';
+  if (sec.id === 'secRisks' && q1('.risks')) {
+    const k = qa('.risks .lv').filter(l => /\bl[234]\b/.test(l.className)), names = k.slice(0, 2).map(l => l.nextElementSibling.textContent.split(' (')[0]).join(', ');
+    return `<span class="pk"><span class="lv ${k.length ? 'l2' : 'l0'}">${k.length ? k.length + ' à surveiller' : 'Rien de majeur'}</span>${esc(names)}</span>${more}`;
+  }
+  if (sec.id === 'secPrice' && q1('.pr')) {
+    return qa('.pr').filter(r => r.querySelector('b').textContent !== '—').map(r => `<span class="pk">${esc(r.firstElementChild.textContent)} <b>${esc(r.querySelector('b').textContent)}</b></span>`).join('') + more;
+  }
+  if (sec.id === 'secEcoles' && q1('.ed-sum')) return `<span>${esc(q1('.ed-sum').textContent)}</span>`;
+  const sums = qa('.env-sum');
+  if (sums.length) {
+    const lbl = PEEK_LBL[sec.id] || [];
+    return sums.map((x, i) => `<span class="pk">${esc(lbl[i] || '')} <span class="${x.querySelector('.lv').className}" style="${x.querySelector('.lv').getAttribute('style') || ''}">${esc(x.querySelector('.lv').textContent)}</span></span>`).join('') + more;
+  }
+  const h = q1('.hint, .note');
+  return h ? esc(h.textContent) : 'Touchez pour afficher';
+}
+document.querySelectorAll('.uni.info').forEach(sec => {
+  const h = sec.querySelector('h2'), open = unfolded.has(sec.id);
+  h.innerHTML = `<button type="button" class="fold-t" aria-expanded="${open}">${h.innerHTML}<span class="chev" aria-hidden="true"></span></button>`;
+  const peek = document.createElement('p'); peek.className = 'peek'; h.after(peek);
+  sec.classList.toggle('shut', !open);
+  h.firstChild.addEventListener('click', () => setFold(sec.id, sec.classList.contains('shut')));
+  peek.addEventListener('click', () => setFold(sec.id, true));
+  let pend = false;
+  const upd = () => { pend = false; peek.innerHTML = peekHtml(sec); };
+  const mo = new MutationObserver(() => { if (!pend) { pend = true; requestAnimationFrame(upd); } });
+  [...sec.children].filter(x => x.tagName === 'DIV').forEach(d => mo.observe(d, { childList: true, subtree: true, characterData: true }));
+  upd();
+});
 $('#brief').addEventListener('click', e => {
   const b = e.target.closest('[data-to]'); if (!b) return;
   if (isMobile()) openSheet(true);
+  setFold(b.dataset.to, true);
   const t = document.getElementById(b.dataset.to);
   if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), isMobile() ? 320 : 0);
 });
@@ -3797,11 +3965,11 @@ drawMyPlaces(); renderTrips();
    Démarrage
    ============================================================ */
 renderRadii(); renderPacks();
-if (fromHash.c) { q.value = fromHash.label; setCenter(fromHash.c, fromHash.label || null); }
-else if (prefs && Array.isArray(prefs.c)) setCenter(prefs.c, prefs.label || null);
+if (fromHash.c && territoire(fromHash.c)) { q.value = fromHash.label; setCenter(fromHash.c, fromHash.label || null); }
+else if (prefs && Array.isArray(prefs.c) && territoire(prefs.c)) setCenter(prefs.c, prefs.label || null);
 else {
   setCenter([48.86745, 2.36362], 'Place de la République, 75011 Paris');
-  setTimeout(() => toast('Recherchez votre adresse ou utilisez la géolocalisation.'), 1200);
+  setTimeout(() => toast(fromHash.c ? HORS_FRANCE : 'Recherchez votre adresse ou utilisez la géolocalisation.'), 1200);
 }
 addEventListener('hashchange', () => {
   const h = readHash();
