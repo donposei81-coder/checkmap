@@ -58,6 +58,8 @@ async function contexte(mobile){
   const ctx = await browser.newContext(mobile
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', acceptDownloads: true }
     : { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', acceptDownloads: true });
+  // Blocs d'infos repliés par défaut depuis la version 1.1 : dépliés ici pour en lire le contenu
+  await ctx.addInitScript(() => { if (!localStorage.getItem('cm:deplie')) localStorage.setItem('cm:deplie', JSON.stringify(['secRisks', 'secPrice', 'secEcoles', 'secEnv', 'secAcc', 'secSoir'])); });
   // Les fichiers de lieux, de fréquences et de qualité de l'air ne sont pas dans le dépôt : on prend ceux publiés en ligne
   await ctx.route(/\/(lieux|freq|air)\//, async route => {
     const u = new URL(route.request().url());
@@ -273,6 +275,8 @@ for (const a of ADRESSES) {
   await page.goto(SITE + 'index.html#lat=48.86745&lon=2.36362&r=800');
   await attendreScore(page);
   await page.evaluate(() => document.getElementById('panel').classList.add('open'));
+  // blocs d'infos repliés par défaut (version 1.1) : on les déplie comme le ferait la personne
+  await page.evaluate(() => document.querySelectorAll('.uni.info.shut .fold-t').forEach(b => b.click()));
   // sans achat : nombre d'établissements, détail verrouillé
   await montrer('secEcoles');
   await attendre(page, () => /à moins de 2 km|ne répond pas/.test(document.getElementById('ficheEcoles').innerText), null, { timeout: 30000 }).catch(() => {});
@@ -289,7 +293,7 @@ for (const a of ADRESSES) {
   await page.click('#rtBtn').catch(() => {});
   await attendre(page, () => /Rendement brut/.test((document.getElementById('rtOut') || {}).innerText || '') || /ne répond pas|Pas assez/.test(document.getElementById('fichePrice').innerText), null, { timeout: 120000 }).catch(() => {});
   s.prix = await page.evaluate(() => document.getElementById('fichePrice').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 200));
-  s.prixAuto = await page.evaluate(() => /Rendement brut/.test(document.getElementById('rtOut').innerText));
+  s.prixAuto = await page.evaluate(() => /Rendement brut/.test((document.getElementById('rtOut') || {}).innerText || ''));
   // sans prix du secteur (service DVF en panne) : le calcul marche avec un prix saisi
   if (!s.prixAuto) { await page.fill('#rtprix', '300000'); await pause(300); }
   s.rentabilite = await page.evaluate(() => document.getElementById('ficheRenta').innerText.replace(/\s*\n+\s*/g, ' | ').slice(0, 1200));
