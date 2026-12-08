@@ -399,6 +399,27 @@ button{cursor:pointer}
 .dlgc{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);border-radius:18px;padding:14px;box-shadow:var(--sh)}
 .dlgh{display:flex;align-items:center}.dlgh b{flex:1;font-size:17px}
 .dlgh button{width:44px;height:44px;border:0;background:none;font-size:24px;color:var(--ink)}
+/* Écran d'accueil : 3 étapes courtes, affiché à la première ouverture */
+.helpb{margin-left:auto;width:42px;height:42px;font-size:20px;font-weight:800;color:var(--ink)}
+.helpb + .libb{margin-left:8px}
+.acc{width:min(460px,100%);padding:18px 18px 16px}
+.acc .dlgh b{font-size:20px;font-weight:800}
+.acc-st{margin-top:4px}
+.acc-st h3{font-size:16px;margin:12px 0 6px;font-weight:800}
+.acc-st p{margin:0 0 8px;line-height:1.45}
+.acc-st ul{list-style:none;margin:6px 0 0;padding:0}
+.acc-st li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);line-height:1.35}
+.acc-st li:first-child{border-top:0}
+.acc-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--a1,#14afd0),var(--a2,#2f62ff))}
+.acc-sc{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:6px 0 10px;border-radius:12px;background:var(--soft)}
+.acc-sc strong{flex:none;white-space:nowrap;font-size:30px;line-height:1;font-weight:800;color:var(--mag-ink)}
+.acc-sc strong small{font-size:13px;color:var(--mute);font-weight:600}
+.acc-dots{display:flex;justify-content:center;gap:7px;margin:12px 0 10px}
+.acc-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.acc-dots i.on{background:var(--mag);width:22px;border-radius:999px}
+.acc-nav{display:flex;gap:8px;justify-content:space-between}
+.acc-nav .btn{min-width:110px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #bilanPrev{margin-top:6px;min-height:120px;display:grid;place-items:center}
 #bilanPrev img{width:100%;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 
@@ -499,6 +520,7 @@ body.nopanel #vsw{left:14px}
   body.nopanel #panel{transform:none}
   .sheet{inset:0;width:auto;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .libb{display:none}
+  .helpb{margin-left:8px;width:40px;height:40px}
   #chat{inset:0;width:auto;height:auto;border-radius:0;border:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .status,.err{margin-left:0;top:calc(12px + env(safe-area-inset-top))}
   .focus{top:calc(10px + env(safe-area-inset-top));left:10px;right:60px}
@@ -517,6 +539,7 @@ body.nopanel #vsw{left:14px}
     <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="glogo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14afd0"/><stop offset="1" stop-color="#2f62ff"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#glogo)"/><circle cx="32" cy="33.5" r="21" fill="none" stroke="#c9f6ff" stroke-width="2.5" stroke-dasharray="4 3.5"/><path d="M32 11.5c-9.3 0-16.8 7.3-16.8 16.5 0 12.3 16.8 26.8 16.8 26.8S48.8 40.3 48.8 28c0-9.2-7.5-16.5-16.8-16.5z" fill="#d6127e" stroke="#fff" stroke-width="2"/><path d="M25 28.3l5 5 9.5-10.3" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div><h1>CheckMap</h1><div class="tag">Le score de votre futur quartier</div></div>
     <div class="mini" id="mini" aria-hidden="true">–<small>/100</small></div>
+    <button type="button" class="ibtn helpb" id="helpBtn" title="Comment ça marche ?" aria-label="Comment ça marche ? Revoir la présentation de CheckMap">?</button>
     <button type="button" class="ibtn libb" id="libBtn" title="Mes adresses" aria-label="Mes adresses : favoris et historique">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
     </button>
@@ -618,7 +641,7 @@ body.nopanel #vsw{left:14px}
       </div>
     </section>
     <p class="credits">Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a> (ODbL), extraits Geofabrik mis à jour chaque semaine. Fond de carte <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (style CheckMap), plan <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> en secours. Adresses, itinéraires et zones de marche : Géoplateforme de l'IGN (Licence Ouverte). Bruit : routes et voies ferrées de la BD TOPO (IGN) et plans d'exposition au bruit des aéroports (DGAC). Qualité de l'air : <a href="https://www.ineris.fr/" target="_blank" rel="noopener">Ineris</a>, concentrations annuelles par commune (Licence Ouverte). Écoles, collèges et lycées : annuaire, indices de position sociale et indicateurs de résultats du <a href="https://data.education.gouv.fr/" target="_blank" rel="noopener">ministère de l'Éducation nationale</a> (Licence Ouverte). Prix : DVF (Cerema). Loyers : Carte des loyers 2025 du ministère chargé du Logement (<a href="https://www.data.gouv.fr/" target="_blank" rel="noopener">data.gouv.fr</a>, Licence Ouverte). Distances à vol d'oiseau, temps de marche estimés avec 30 % de détour.</p>
-    <p class="legal"><a href="confidentialite.html">Confidentialité</a><a href="assistance.html">Assistance</a></p>
+    <p class="legal"><a href="#" id="helpLink">Comment ça marche</a><a href="confidentialite.html">Confidentialité</a><a href="assistance.html">Assistance</a></p>
   </div>
 </aside>
 
@@ -673,6 +696,37 @@ body.nopanel #vsw{left:14px}
     </div>
     <p class="hint">Le score, les catégories, la carte, les risques, les prix récents, les transports, l'accessibilité, le bruit, l'air et le partage restent gratuits.</p>
     <div id="paywAct"></div>
+  </div>
+</div>
+
+<div id="accDlg" class="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="accT">
+  <div class="dlgc acc">
+    <div class="dlgh"><b id="accT">Bienvenue sur CheckMap</b><button type="button" id="accClose" aria-label="Fermer la présentation">×</button></div>
+    <div class="acc-st" data-step="0">
+      <p><b>CheckMap vous dit si un quartier est pratique au quotidien</b>, avant d'y emménager, d'acheter ou simplement pour mieux le connaître.</p>
+      <p>Autour d'une adresse, l'appli repère sur la carte les commerces, la santé, les écoles, les parcs, les transports et les services, puis calcule un <b>score sur 100</b>.</p>
+      <p>Elle ajoute aussi les risques, les prix de l'immobilier, le bruit, l'air et l'accessibilité de l'adresse.</p>
+    </div>
+    <div class="acc-st" data-step="1" hidden>
+      <h3>Comment lire le score sur 100</h3>
+      <div class="acc-sc"><strong>82<small>/100</small></strong><span>Plus le score est haut, plus on trouve l'essentiel à pied, près de chez soi.</span></div>
+      <p>Chaque catégorie cochée (boulangeries, médecins, écoles, arrêts de bus…) reçoit une note selon <b>la distance du lieu le plus proche</b> et <b>le nombre de lieux</b> dans le rayon choisi.</p>
+      <p>Les besoins essentiels (supermarché, transports, pharmacie…) comptent plus que les autres. Décochez ce qui ne vous concerne pas : le score s'adapte.</p>
+      <p>🚶 Les temps de marche sont estimés à 5 km/h, détours des rues compris.</p>
+    </div>
+    <div class="acc-st" data-step="2" hidden>
+      <h3>Pour commencer</h3>
+      <ul>
+        <li><span class="acc-ic" style="--a1:#2f62ff;--a2:#00b2ff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span><span><b>Tapez une adresse</b> dans la barre de recherche.</span></li>
+        <li><span class="acc-ic" style="--a1:#ff3d8b;--a2:#c04cf0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><b>Touchez la carte</b> ou faites glisser le repère pour changer de point.</span></li>
+        <li><span class="acc-ic" style="--a1:#12b05a;--a2:#8fcc14"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></span><span><b>Géolocalisez-vous</b> avec le bouton cible pour analyser là où vous êtes.</span></li>
+        <li><span class="acc-ic" style="--a1:#ff7a00;--a2:#ffb300"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span><b>Demandez à l'Assistant</b>, en bas à droite : « famille avec enfants, 10 min à pied ».</span></li>
+      </ul>
+      <p class="hint" style="margin-top:10px">Vous pourrez revoir cette présentation avec le bouton « ? » à côté du nom CheckMap.</p>
+    </div>
+    <div class="acc-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <p class="sr-only" id="accPos" aria-live="polite"></p>
+    <div class="acc-nav"><button type="button" class="btn" id="accSkip">Passer</button><button type="button" class="btn dark" id="accNext">Suivant</button></div>
   </div>
 </div>
 
@@ -2389,6 +2443,45 @@ const PRIX_COMPLET = '4,99 €';
 const PACK_DE = { comparer: 'vivre', annonce: 'vivre', ecoles: 'vivre', historique: 'acheter', rentabilite: 'acheter', pdf: 'trace', marque: 'trace', favoris: 'trace' };
 const ESSAI = 'a47336c6850a8b84a454d961611be2a38f179fd45078b78c1b19d75ba1a7d728';   // empreinte SHA-256 du code d'essai
 const ACHAT = nativePlugin('Achats');
+/* Écran d'accueil : affiché une fois, puis à la demande (bouton « ? ») */
+const acc = { i: 0, back: null };
+const ACC_N = 3;
+function accShow(i){
+  acc.i = i;
+  document.querySelectorAll('#accDlg .acc-st').forEach(el => { el.hidden = +el.dataset.step !== i; });
+  document.querySelectorAll('#accDlg .acc-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  $('#accSkip').textContent = i ? 'Retour' : 'Passer';
+  $('#accNext').textContent = i === ACC_N - 1 ? "C'est parti" : 'Suivant';
+  $('#accPos').textContent = `Étape ${i + 1} sur ${ACC_N}`;
+}
+function openAccueil(){
+  acc.back = document.activeElement;
+  accShow(0);
+  $('#accDlg').hidden = false;
+  $('#accNext').focus();
+}
+function closeAccueil(){
+  if ($('#accDlg').hidden) return;
+  $('#accDlg').hidden = true;
+  store.set('cm:accueil', 1);
+  if (acc.back && acc.back.focus && document.contains(acc.back)) acc.back.focus();
+}
+$('#accNext').addEventListener('click', () => { if (acc.i < ACC_N - 1) { accShow(acc.i + 1); $('#accNext').focus(); } else closeAccueil(); });
+$('#accSkip').addEventListener('click', () => { if (acc.i) accShow(acc.i - 1); else closeAccueil(); });
+$('#accClose').addEventListener('click', closeAccueil);
+$('#accDlg').addEventListener('click', e => { if (e.target.id === 'accDlg') closeAccueil(); });
+$('#accDlg').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.stopPropagation(); closeAccueil(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...$('#accDlg').querySelectorAll('button')].filter(b => b.offsetParent);
+  const a = f[0], z = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+  else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+});
+$('#helpBtn').addEventListener('click', openAccueil);
+$('#helpLink').addEventListener('click', e => { e.preventDefault(); openAccueil(); });
+if (!store.get('cm:accueil', 0)) openAccueil();
+
 const PREMIUM = { on: !!store.get('cm:complet', false), prix: null };
 function setPremium(on){ PREMIUM.on = !!on; store.set('cm:complet', PREMIUM.on); renderPremium(); }
 function renderPremium(){

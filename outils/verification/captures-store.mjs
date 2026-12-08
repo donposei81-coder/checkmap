@@ -25,7 +25,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 for (const [nom, w, h] of TAILLES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
   // CheckMap complet débloqué, pour montrer la comparaison et l'historique des prix
-  await ctx.addInitScript(() => { localStorage.setItem('cm:complet', 'true'); });
+  await ctx.addInitScript(() => { localStorage.setItem('cm:complet', 'true'); localStorage.setItem('cm:accueil', '1'); });
   const page = await ctx.newPage();
   const pret = async () => {
     await attendre(page, () => /\d/.test(document.getElementById('scoreV').textContent), null, { timeout: 70000 }).catch(() => {});

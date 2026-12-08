@@ -59,6 +59,8 @@ async function contexte(mobile){
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', acceptDownloads: true }
     : { viewport: { width: 1280, height: 820 }, deviceScaleFactor: 1, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block', acceptDownloads: true });
   // Blocs d'infos repliés par défaut depuis la version 1.1 : dépliés ici pour en lire le contenu
+  // Écran d'accueil déjà vu : il ne masque pas la carte pendant le parcours
+  await ctx.addInitScript(() => { localStorage.setItem('cm:accueil', '1'); });
   await ctx.addInitScript(() => { if (!localStorage.getItem('cm:deplie')) localStorage.setItem('cm:deplie', JSON.stringify(['secRisks', 'secPrice', 'secEcoles', 'secEnv', 'secAcc', 'secSoir'])); });
   // Les fichiers de lieux, de fréquences et de qualité de l'air ne sont pas dans le dépôt : on prend ceux publiés en ligne
   await ctx.route(/\/(lieux|freq|air)\//, async route => {
@@ -119,7 +121,7 @@ const LIEUX = [
 for (const a of ADRESSES) {
   const s = { nom: a.nom, appareil: 'téléphone' }; rapport.scenarios.push(s);
   const ctx = await contexte(true), page = await ctx.newPage(); suivre(page, s);
-  await page.addInitScript(l => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('cm:places', JSON.stringify(l)); sessionStorage.setItem('init', '1'); } }, LIEUX);
+  await page.addInitScript(l => { if (!sessionStorage.getItem('init')) { localStorage.clear(); localStorage.setItem('cm:accueil', '1'); localStorage.setItem('cm:places', JSON.stringify(l)); sessionStorage.setItem('init', '1'); } }, LIEUX);
   const t0 = Date.now();
   await page.goto(SITE + 'index.html' + a.hash);
   await attendreScore(page);
