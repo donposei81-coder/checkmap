@@ -43,6 +43,8 @@ echo "5/6 Autorisations et langue"
 PL="$APP/Info.plist"
 setkey() { plutil -replace "$1" -string "$2" "$PL"; }
 setkey NSLocationWhenInUseUsageDescription "CheckMap utilise votre position pour noter le quartier autour de vous."
+# Demandé par Apple (le module de position sait aussi demander « Toujours ») ; CheckMap ne l'utilise qu'appli ouverte
+setkey NSLocationAlwaysAndWhenInUseUsageDescription "CheckMap utilise votre position pour noter le quartier autour de vous, uniquement quand l'appli est ouverte."
 setkey NSCameraUsageDescription "CheckMap utilise l'appareil photo pour vos photos de visite."
 setkey NSPhotoLibraryUsageDescription "CheckMap permet d'ajouter des photos de visite depuis votre photothèque."
 setkey NSPhotoLibraryAddUsageDescription "CheckMap peut enregistrer le bilan d'un quartier dans vos photos."

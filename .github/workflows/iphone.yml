@@ -58,6 +58,10 @@ jobs:
 
       - name: Outils
         run: |
+          # Xcode le plus récent installé (hors bêta) : Apple exige le dernier SDK iOS
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sed -E 's/.*Xcode_([0-9.]+)\.app/\1 &/' | sort -V | tail -1 | cut -d' ' -f2)
+          [ -n "$XC" ] && sudo xcode-select -s "$XC"
           xcodebuild -version
           security find-certificate -a -c "Apple Development" -Z | awk '/SHA-1/{print $3}' | sort > "$RUNNER_TEMP/certs-avant.txt" || true
 
